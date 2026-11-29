@@ -1,0 +1,29 @@
+---
+id: luc-tnmx
+status: open
+deps: [luc-9w3f, luc-0q33]
+links: []
+created: 2026-11-29T22:17:39Z
+type: task
+priority: 0
+parent: luc-dpqt
+tags: [architecture, cleanup, rebase]
+---
+# Rebase Lucifer onto upstream CPython 3.15t and retire clean-room runtime
+
+Conditional on Kill-Test 1 and Kill-Test 2 passing: replace Lucifer's clean-room runtime (~240k lines) with upstream CPython 3.15.2t + the new free-threaded trace-tree JIT and QSBR/unboxed heap patches.
+
+Delete:
+- runtime/capi/, runtime/compiler/, runtime/interp/, runtime/object/, runtime/prim/, runtime/thread/, runtime/types/
+- lib/kernel/, lib/modules/
+- runtime/jit/ (method/CFG JIT and site purchase ledger; salvage x86-64 encoder helpers only if cleaner than writing fresh)
+
+Keep:
+- tests/kernel/ (972 correctness, thread-race, deopt, weakref, finalizer, monitoring programs)
+- tools/difftest/, tools/fuzzdiff/, tools/libtest/, tools/numpytest/, tools/ftcorpus/, tools/floor, tools/scorecard
+- spike/native-poc branch (for Phase 3 scalar C-wrapper fusion)
+
+## Acceptance Criteria
+
+Clean build of CPython 3.15.2t-based Lucifer passing make check-harness, 100% kernel suite in plain/jit/jit-deopt, 100% difftest, and full 5-card scorecard improvement across Cards 1-4.
+
