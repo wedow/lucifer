@@ -36,3 +36,17 @@ Proposed direction (gated on two falsifiable kill-tests):
 
 Both kill-tests executed with paired 95% confidence intervals and instruction/cycle attribution; clear go/no-go decision recorded before any teardown of the existing runtime.
 
+## Kill-Test Verdicts & Revised Direction (2026-11-30)
+
+- **Kill-Test 1 (`luc-9w3f`, trace-tree JIT on CPython 3.15.2t): GO.**
+  - Unmodified `awfy.Richards`: `218.76 ms` vs `4,628.79 ms` stock (**21.16x** faster) and `195.94 ms` PyPy (**1.116x** PyPy; +4.7% instructions, -10.2% L1-icache misses, -6.8% branch misses).
+  - Unmodified `bm_django_template` (`100x100`, `{{ col|escape }}`): `6.34 ms` vs `46.53 ms` stock (**7.34x** faster, breaking the C-runtime wall by 2.4x past the 3.0x gate; exact SHA-256 parity).
+  - Cold startup parity: `-S -c pass` `1.006x`, `-c pass` `1.009x`; `import json, re, urllib.parse` `1.033x`, `pyflakes` `1.047x`, `black` `1.061x` (all exact output parity; remaining +3-6% CLI overhead is aborted recording on unimplemented opcodes at threshold 512).
+  - 11/11 correctness, deopt, watcher-invalidation, and 4-thread stress tests pass; 116/116 stdlib modules pass with GIL disabled.
+- **Kill-Test 2 (`luc-0q33`, zero-RC QSBR reads / deferred-RC promotion on 8-CPU Flask): NO-GO.**
+  - Cross-thread RC is only **1.76%** of 8-CPU Flask cycles on stock CPython 3.15.2t; QSBR deferred reclamation regressed throughput by `-1.48%` (default GC) and `-7.6%` (tuned GC) by enlarging the live working set.
+  - Real 8-CPU Flask bottlenecks are STW GC pauses (10.9% wall time; raising threshold alone gave +8.2% throughput), `Store.lock` contention (98.4% contended), single-thread interpreter/allocator overhead (37.8% combined), and 4P+4HT SMT IPC drop (`0.829 -> 0.570`).
+- **Revised Architecture (Simpler):**
+  - Proceed with rebasing onto upstream CPython 3.15.2t + in-process free-threaded trace-tree JIT + IR-transparent core ops + unified dict/type/function epoch watchers + unboxed inline fields (`luc-tnmx`), pending owner approval before tearing down the clean-room runtime.
+  - Drop QSBR deferred-RC / immutable promotion completely; address multicore web scaling via trace-tree JIT speedup (reducing per-request CPU and lock-hold time), trace allocation sinking, and GC pause/threshold optimization.
+

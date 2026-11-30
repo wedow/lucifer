@@ -11,7 +11,7 @@ tags: [architecture, cleanup, rebase]
 ---
 # Rebase Lucifer onto upstream CPython 3.15t and retire clean-room runtime
 
-Conditional on Kill-Test 1 and Kill-Test 2 passing: replace Lucifer's clean-room runtime (~240k lines) with upstream CPython 3.15.2t + the new free-threaded trace-tree JIT and QSBR/unboxed heap patches.
+Gated on Kill-Test 1 (GO) and Kill-Test 2 (NO-GO — QSBR deferred-RC dropped): replace Lucifer's clean-room runtime (~240k lines) with upstream CPython 3.15.2t + the free-threaded trace-tree JIT, IR-transparent core ops, unified epoch watchers, and unboxed inline fields (dropping QSBR deferred-RC/immutable promotion, and redirecting multicore web optimization toward trace-level allocation sinking, GC pause tuning, and lock-hold reduction).
 
 Delete:
 - runtime/capi/, runtime/compiler/, runtime/interp/, runtime/object/, runtime/prim/, runtime/thread/, runtime/types/
