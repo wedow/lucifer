@@ -1,6 +1,6 @@
 ---
 id: luc-kvev
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-04T11:33:22Z

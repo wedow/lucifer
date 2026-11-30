@@ -1,6 +1,6 @@
 ---
 id: luc-91fo
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-19T09:03:45Z

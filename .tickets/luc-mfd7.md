@@ -1,6 +1,6 @@
 ---
 id: luc-mfd7
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-11T08:30:07Z

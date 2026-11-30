@@ -1,6 +1,6 @@
 ---
 id: luc-a7v4
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-09T09:18:41Z

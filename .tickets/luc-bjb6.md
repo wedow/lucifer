@@ -1,6 +1,6 @@
 ---
 id: luc-bjb6
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-07T20:05:42Z

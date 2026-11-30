@@ -1,6 +1,6 @@
 ---
 id: luc-z5am
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T19:54:25Z

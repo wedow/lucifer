@@ -1,6 +1,6 @@
 ---
 id: luc-g0um
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-10T02:35:04Z

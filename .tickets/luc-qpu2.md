@@ -1,6 +1,6 @@
 ---
 id: luc-qpu2
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-08T03:57:41Z

@@ -1,6 +1,6 @@
 ---
 id: luc-gevw
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-05T10:37:47Z

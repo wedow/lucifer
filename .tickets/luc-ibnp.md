@@ -1,6 +1,6 @@
 ---
 id: luc-ibnp
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-18T22:46:29Z

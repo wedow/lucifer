@@ -1,6 +1,6 @@
 ---
 id: luc-kyqx
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T08:06:50Z

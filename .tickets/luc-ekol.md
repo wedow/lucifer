@@ -1,6 +1,6 @@
 ---
 id: luc-ekol
-status: open
+status: closed
 deps: []
 links: [luc-p2yt]
 created: 2026-11-07T16:00:23Z

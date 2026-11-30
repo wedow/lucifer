@@ -1,6 +1,6 @@
 ---
 id: luc-j89m
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-17T04:59:54Z

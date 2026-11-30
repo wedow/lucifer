@@ -1,6 +1,6 @@
 ---
 id: luc-l103
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-08T13:44:31Z

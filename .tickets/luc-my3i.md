@@ -1,6 +1,6 @@
 ---
 id: luc-my3i
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-23T05:25:51Z

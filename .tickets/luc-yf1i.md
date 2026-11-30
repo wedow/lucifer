@@ -1,6 +1,6 @@
 ---
 id: luc-yf1i
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-22T04:04:34Z

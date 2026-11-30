@@ -1,6 +1,6 @@
 ---
 id: luc-3b1b
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-19T04:29:01Z

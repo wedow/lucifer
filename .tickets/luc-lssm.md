@@ -1,6 +1,6 @@
 ---
 id: luc-lssm
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-05T03:11:18Z

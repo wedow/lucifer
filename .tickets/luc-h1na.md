@@ -1,6 +1,6 @@
 ---
 id: luc-h1na
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-21T23:45:39Z

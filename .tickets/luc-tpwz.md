@@ -1,6 +1,6 @@
 ---
 id: luc-tpwz
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-03T06:19:17Z

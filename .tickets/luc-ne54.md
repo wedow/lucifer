@@ -1,6 +1,6 @@
 ---
 id: luc-ne54
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T04:33:51Z

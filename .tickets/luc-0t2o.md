@@ -1,6 +1,6 @@
 ---
 id: luc-0t2o
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-03T09:29:21Z

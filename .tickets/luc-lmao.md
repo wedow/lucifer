@@ -1,6 +1,6 @@
 ---
 id: luc-lmao
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-09T05:35:26Z

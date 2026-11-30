@@ -1,6 +1,6 @@
 ---
 id: luc-v0uj
-status: open
+status: closed
 deps: [luc-nsmh]
 links: []
 created: 2026-11-03T01:38:06Z

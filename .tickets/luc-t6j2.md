@@ -1,6 +1,6 @@
 ---
 id: luc-t6j2
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-18T22:46:29Z

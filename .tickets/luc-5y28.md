@@ -1,6 +1,6 @@
 ---
 id: luc-5y28
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-18T20:22:43Z

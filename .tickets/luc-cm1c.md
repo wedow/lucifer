@@ -1,6 +1,6 @@
 ---
 id: luc-cm1c
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T14:16:53Z

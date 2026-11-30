@@ -1,6 +1,6 @@
 ---
 id: luc-5svj
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-06T02:44:23Z

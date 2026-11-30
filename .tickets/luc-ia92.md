@@ -1,6 +1,6 @@
 ---
 id: luc-ia92
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-25T00:08:15Z

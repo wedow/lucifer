@@ -8,7 +8,7 @@ type: epic
 priority: 0
 tags: [design, jit, architecture, rethink]
 ---
-# Architecture rethink: CPython 3.15t base + free-threaded trace-tree JIT + zero-RC QSBR/unboxed heap
+# Architecture rethink: CPython 3.15t base + free-threaded trace-tree JIT
 
 First-principles rethink replacing the parked November 2026 handoff recommendation.
 

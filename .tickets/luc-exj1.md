@@ -1,6 +1,6 @@
 ---
 id: luc-exj1
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-06T05:05:21Z

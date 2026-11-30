@@ -1,6 +1,6 @@
 ---
 id: luc-yzbg
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-18T20:49:46Z

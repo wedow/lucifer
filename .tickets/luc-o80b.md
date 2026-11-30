@@ -1,6 +1,6 @@
 ---
 id: luc-o80b
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-25T12:59:52Z

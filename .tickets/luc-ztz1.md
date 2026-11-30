@@ -1,6 +1,6 @@
 ---
 id: luc-ztz1
-status: open
+status: closed
 deps: [luc-00js]
 links: []
 created: 2026-11-03T02:15:01Z

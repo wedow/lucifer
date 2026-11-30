@@ -1,6 +1,6 @@
 ---
 id: luc-ymb3
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-03T11:39:56Z

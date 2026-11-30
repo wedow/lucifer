@@ -1,6 +1,6 @@
 ---
 id: luc-iama
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-25T17:35:00Z

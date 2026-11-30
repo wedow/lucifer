@@ -1,6 +1,6 @@
 ---
 id: luc-sd3n
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-11T02:46:58Z

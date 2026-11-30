@@ -1,6 +1,6 @@
 ---
 id: luc-hhnm
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-09T02:01:52Z

@@ -1,6 +1,6 @@
 ---
 id: luc-ueic
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-08T19:44:46Z

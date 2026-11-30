@@ -1,6 +1,6 @@
 ---
 id: luc-eiti
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-04T13:15:45Z

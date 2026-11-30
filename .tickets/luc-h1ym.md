@@ -1,6 +1,6 @@
 ---
 id: luc-h1ym
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-05T14:40:17Z

@@ -1,6 +1,6 @@
 ---
 id: luc-3gfm
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-04T13:19:51Z

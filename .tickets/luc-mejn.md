@@ -1,6 +1,6 @@
 ---
 id: luc-mejn
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-04T19:51:51Z

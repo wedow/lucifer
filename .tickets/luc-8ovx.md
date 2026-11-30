@@ -1,6 +1,6 @@
 ---
 id: luc-8ovx
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-19T04:28:56Z

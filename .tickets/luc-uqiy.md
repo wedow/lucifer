@@ -1,6 +1,6 @@
 ---
 id: luc-uqiy
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-21T11:05:56Z

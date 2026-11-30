@@ -1,6 +1,6 @@
 ---
 id: luc-mj6t
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-25T13:32:50Z

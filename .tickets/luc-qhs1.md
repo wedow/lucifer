@@ -1,6 +1,6 @@
 ---
 id: luc-qhs1
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-11T02:47:16Z

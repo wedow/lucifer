@@ -1,6 +1,6 @@
 ---
 id: luc-gq5d
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T02:57:49Z

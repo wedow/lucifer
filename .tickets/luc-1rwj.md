@@ -1,6 +1,6 @@
 ---
 id: luc-1rwj
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T13:54:58Z

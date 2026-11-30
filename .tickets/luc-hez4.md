@@ -1,6 +1,6 @@
 ---
 id: luc-hez4
-status: in_progress
+status: closed
 deps: [luc-v0kt, luc-pfc5, luc-15mf, luc-t0dg, luc-14n0, luc-7hlk]
 links: []
 created: 2026-11-08T22:55:49Z

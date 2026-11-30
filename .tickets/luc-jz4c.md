@@ -1,6 +1,6 @@
 ---
 id: luc-jz4c
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-16T12:28:00Z

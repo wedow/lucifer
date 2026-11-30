@@ -1,6 +1,6 @@
 ---
 id: luc-t0dg
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-06T01:34:14Z

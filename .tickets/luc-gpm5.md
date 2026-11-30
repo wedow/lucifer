@@ -1,6 +1,6 @@
 ---
 id: luc-gpm5
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-11T03:34:57Z

@@ -1,6 +1,6 @@
 ---
 id: luc-deth
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-25T15:43:43Z

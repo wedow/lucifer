@@ -1,6 +1,6 @@
 ---
 id: luc-4sjr
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-03T03:52:06Z

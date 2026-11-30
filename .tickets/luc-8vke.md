@@ -1,6 +1,6 @@
 ---
 id: luc-8vke
-status: open
+status: closed
 deps: [luc-r6ny, luc-00js]
 links: []
 created: 2026-11-03T02:15:01Z

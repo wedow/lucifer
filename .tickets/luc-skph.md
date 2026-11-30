@@ -1,6 +1,6 @@
 ---
 id: luc-skph
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-25T11:57:10Z

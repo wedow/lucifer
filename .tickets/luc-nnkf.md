@@ -1,6 +1,6 @@
 ---
 id: luc-nnkf
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-23T06:15:34Z

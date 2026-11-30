@@ -1,6 +1,6 @@
 ---
 id: luc-85fd
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-07T12:09:04Z

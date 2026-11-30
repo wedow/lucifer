@@ -1,6 +1,6 @@
 ---
 id: luc-z4bn
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-07T01:22:27Z

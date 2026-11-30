@@ -1,6 +1,6 @@
 ---
 id: luc-voki
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-19T02:36:47Z

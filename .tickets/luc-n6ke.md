@@ -1,6 +1,6 @@
 ---
 id: luc-n6ke
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-08T08:03:52Z

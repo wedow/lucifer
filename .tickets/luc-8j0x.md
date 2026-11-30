@@ -1,6 +1,6 @@
 ---
 id: luc-8j0x
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-11T19:49:34Z

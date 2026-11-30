@@ -1,6 +1,6 @@
 ---
 id: luc-346x
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-05T22:34:07Z

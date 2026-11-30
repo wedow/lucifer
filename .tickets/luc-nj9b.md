@@ -1,6 +1,6 @@
 ---
 id: luc-nj9b
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-21T21:00:13Z

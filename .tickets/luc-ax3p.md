@@ -1,6 +1,6 @@
 ---
 id: luc-ax3p
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-15T11:23:26Z

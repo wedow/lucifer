@@ -1,6 +1,6 @@
 ---
 id: luc-bbh3
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-07T11:15:33Z

@@ -1,6 +1,6 @@
 ---
 id: luc-qexw
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-18T19:26:51Z

@@ -1,6 +1,6 @@
 ---
 id: luc-gk3v
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-08T10:05:25Z

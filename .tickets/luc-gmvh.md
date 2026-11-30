@@ -1,6 +1,6 @@
 ---
 id: luc-gmvh
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-17T18:47:24Z

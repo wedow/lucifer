@@ -1,6 +1,6 @@
 ---
 id: luc-p7vb
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-10T03:18:18Z

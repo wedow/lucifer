@@ -1,6 +1,6 @@
 ---
 id: luc-tnmx
-status: open
+status: closed
 deps: [luc-9w3f, luc-0q33]
 links: []
 created: 2026-11-29T22:17:39Z
@@ -27,3 +27,6 @@ Keep:
 
 Clean build of CPython 3.15.2t-based Lucifer passing make check-harness, 100% kernel suite in plain/jit/jit-deopt, 100% difftest, and full 5-card scorecard improvement across Cards 1-4.
 
+## Resolution (2026-11-30)
+
+Completed: retired clean-room runtime, vendored upstream CPython 3.15.2t into `cpython/`, extracted trace-tree JIT into `jit/`, rebuilt `bin/lucifer` cleanly (116/116 stdlib modules, GIL disabled), and verified `make check-jit-unit` (off/on/always/deopt:7) and `make check-harness` (10/10 suites).

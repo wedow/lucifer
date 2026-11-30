@@ -1,6 +1,6 @@
 ---
 id: luc-9jrr
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-10T21:46:54Z

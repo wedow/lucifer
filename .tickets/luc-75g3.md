@@ -1,6 +1,6 @@
 ---
 id: luc-75g3
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T20:52:00Z

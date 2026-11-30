@@ -1,6 +1,6 @@
 ---
 id: luc-9okd
-status: open
+status: closed
 deps: []
 links: [luc-knb1]
 created: 2026-11-19T19:30:00Z

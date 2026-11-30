@@ -1,6 +1,6 @@
 ---
 id: luc-zj23
-status: open
+status: closed
 deps: []
 links: [luc-5ot9]
 created: 2026-11-04T11:33:22Z

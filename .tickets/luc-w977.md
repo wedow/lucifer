@@ -1,6 +1,6 @@
 ---
 id: luc-w977
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-10T16:16:57Z

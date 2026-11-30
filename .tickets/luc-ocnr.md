@@ -1,6 +1,6 @@
 ---
 id: luc-ocnr
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-08T23:25:28Z

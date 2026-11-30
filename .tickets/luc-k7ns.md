@@ -1,6 +1,6 @@
 ---
 id: luc-k7ns
-status: open
+status: closed
 deps: []
 links: [luc-3s7n]
 created: 2026-11-24T04:00:00Z

@@ -1,6 +1,6 @@
 ---
 id: luc-w37d
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-07T15:53:54Z

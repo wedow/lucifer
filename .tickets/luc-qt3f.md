@@ -1,6 +1,6 @@
 ---
 id: luc-qt3f
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-10T17:41:01Z

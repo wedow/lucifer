@@ -1,6 +1,6 @@
 ---
 id: luc-4dnw
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-18T02:25:32Z

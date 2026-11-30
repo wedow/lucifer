@@ -1,6 +1,6 @@
 ---
 id: luc-5jto
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-03T05:38:43Z

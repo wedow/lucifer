@@ -1,6 +1,6 @@
 ---
 id: luc-rho3
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-05T03:33:12Z

@@ -1,6 +1,6 @@
 ---
 id: luc-3t2x
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-09T09:20:20Z

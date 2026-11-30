@@ -1,6 +1,6 @@
 ---
 id: luc-6nyq
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-08T23:57:15Z

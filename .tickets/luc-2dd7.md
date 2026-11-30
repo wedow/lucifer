@@ -1,6 +1,6 @@
 ---
 id: luc-2dd7
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-23T06:48:53Z

@@ -1,6 +1,6 @@
 ---
 id: luc-nqsm
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-16T14:32:30Z

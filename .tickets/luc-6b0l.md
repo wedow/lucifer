@@ -1,6 +1,6 @@
 ---
 id: luc-6b0l
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-22T22:12:37Z

@@ -1,6 +1,6 @@
 ---
 id: luc-yxt9
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-11T03:55:04Z

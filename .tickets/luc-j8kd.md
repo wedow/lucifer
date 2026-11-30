@@ -1,6 +1,6 @@
 ---
 id: luc-j8kd
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-06T05:03:09Z

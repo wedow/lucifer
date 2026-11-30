@@ -1,6 +1,6 @@
 ---
 id: luc-vzka
-status: in_progress
+status: closed
 deps: []
 links: []
 created: 2026-11-07T10:36:17Z

@@ -1,6 +1,6 @@
 ---
 id: luc-fd8e
-status: open
+status: closed
 deps: [luc-tgv3, luc-86vo, luc-00js]
 links: []
 created: 2026-11-03T02:15:01Z

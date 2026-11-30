@@ -1,6 +1,6 @@
 ---
 id: luc-gb1d
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-04T21:42:13Z

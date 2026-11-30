@@ -1,6 +1,6 @@
 ---
 id: luc-wwqe
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-04T17:48:46Z

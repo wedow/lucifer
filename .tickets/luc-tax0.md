@@ -1,6 +1,6 @@
 ---
 id: luc-tax0
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-21T15:19:58Z

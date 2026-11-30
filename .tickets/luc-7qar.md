@@ -1,6 +1,6 @@
 ---
 id: luc-7qar
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-07T14:32:49Z

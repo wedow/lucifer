@@ -1,6 +1,6 @@
 ---
 id: luc-3s7n
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-22T22:12:37Z

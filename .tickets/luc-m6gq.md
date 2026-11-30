@@ -1,6 +1,6 @@
 ---
 id: luc-m6gq
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-04T12:56:43Z

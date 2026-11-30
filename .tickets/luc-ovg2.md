@@ -1,6 +1,6 @@
 ---
 id: luc-ovg2
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-05T14:47:28Z

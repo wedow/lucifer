@@ -1,6 +1,6 @@
 ---
 id: luc-o0vt
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-09T05:45:20Z

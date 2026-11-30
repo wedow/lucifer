@@ -1,6 +1,6 @@
 ---
 id: luc-9bfa
-status: open
+status: closed
 deps: [luc-c702, luc-glgt, luc-krum]
 links: []
 created: 2026-11-03T02:08:47Z

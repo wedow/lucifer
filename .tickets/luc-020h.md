@@ -1,6 +1,6 @@
 ---
 id: luc-020h
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T02:15:26Z

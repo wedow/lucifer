@@ -1,6 +1,6 @@
 ---
 id: luc-w2ra
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-21T05:59:49Z

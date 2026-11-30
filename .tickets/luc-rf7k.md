@@ -1,6 +1,6 @@
 ---
 id: luc-rf7k
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-20T22:30:00Z

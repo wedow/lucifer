@@ -1,6 +1,6 @@
 ---
 id: luc-vsqm
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-03T23:40:11Z

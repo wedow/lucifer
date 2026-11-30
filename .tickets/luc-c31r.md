@@ -1,6 +1,6 @@
 ---
 id: luc-c31r
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-18T20:03:12Z

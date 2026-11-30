@@ -1,6 +1,6 @@
 ---
 id: luc-nsmh
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-03T01:20:08Z

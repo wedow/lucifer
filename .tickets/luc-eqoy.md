@@ -1,6 +1,6 @@
 ---
 id: luc-eqoy
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-10T05:15:07Z

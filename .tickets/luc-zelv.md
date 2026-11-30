@@ -1,6 +1,6 @@
 ---
 id: luc-zelv
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-09T08:58:06Z

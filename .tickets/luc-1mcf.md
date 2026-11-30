@@ -1,6 +1,6 @@
 ---
 id: luc-1mcf
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-03T09:38:16Z

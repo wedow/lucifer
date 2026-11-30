@@ -1,6 +1,6 @@
 ---
 id: luc-0vrh
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-21T14:34:28Z

@@ -1,6 +1,6 @@
 ---
 id: luc-ik8o
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-21T15:52:35Z

@@ -1,6 +1,6 @@
 ---
 id: luc-ey0x
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-04T02:21:57Z

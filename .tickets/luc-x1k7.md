@@ -1,6 +1,6 @@
 ---
 id: luc-x1k7
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-11T22:44:53Z

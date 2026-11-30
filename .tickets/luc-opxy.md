@@ -1,6 +1,6 @@
 ---
 id: luc-opxy
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-07T03:07:55Z

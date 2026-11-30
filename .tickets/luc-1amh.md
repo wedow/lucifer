@@ -1,6 +1,6 @@
 ---
 id: luc-1amh
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-06T04:35:22Z

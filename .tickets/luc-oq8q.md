@@ -1,6 +1,6 @@
 ---
 id: luc-oq8q
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-04T13:20:22Z

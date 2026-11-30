@@ -1,6 +1,6 @@
 ---
 id: luc-8hbd
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-10T03:47:41Z

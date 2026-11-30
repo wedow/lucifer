@@ -1,6 +1,6 @@
 ---
 id: luc-oqb7
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T22:14:49Z

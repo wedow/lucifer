@@ -1,6 +1,6 @@
 ---
 id: luc-fwnf
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-07T10:15:38Z

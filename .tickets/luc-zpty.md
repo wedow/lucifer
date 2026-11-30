@@ -1,6 +1,6 @@
 ---
 id: luc-zpty
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-03T08:13:00Z

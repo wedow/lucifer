@@ -1,6 +1,6 @@
 ---
 id: ls-kdg1
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T08:25:21Z

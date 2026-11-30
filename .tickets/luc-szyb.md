@@ -1,6 +1,6 @@
 ---
 id: luc-szyb
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-25T18:00:05Z

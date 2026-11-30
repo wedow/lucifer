@@ -1,6 +1,6 @@
 ---
 id: luc-wnxe
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-17T03:15:52Z

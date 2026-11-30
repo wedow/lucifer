@@ -1,6 +1,6 @@
 ---
 id: luc-9wov
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-07T17:52:52Z

@@ -1,6 +1,6 @@
 ---
 id: luc-tgv3
-status: open
+status: closed
 deps: [luc-vvqv]
 links: []
 created: 2026-11-03T02:15:01Z

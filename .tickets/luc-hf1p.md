@@ -1,6 +1,6 @@
 ---
 id: luc-hf1p
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-20T12:09:06Z

@@ -1,6 +1,6 @@
 ---
 id: luc-ejx1
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-04T05:56:58Z

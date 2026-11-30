@@ -1,6 +1,6 @@
 ---
 id: luc-ci2x
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-18T21:06:18Z

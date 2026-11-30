@@ -1,6 +1,6 @@
 ---
 id: luc-qbja
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-05T18:48:09Z

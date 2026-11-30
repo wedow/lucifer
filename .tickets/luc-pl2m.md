@@ -1,6 +1,6 @@
 ---
 id: luc-pl2m
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-25T21:31:30Z

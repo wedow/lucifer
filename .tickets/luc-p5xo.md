@@ -1,6 +1,6 @@
 ---
 id: luc-p5xo
-status: open
+status: closed
 deps: [luc-fe77]
 links: []
 created: 2026-11-03T01:39:45Z

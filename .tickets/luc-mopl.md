@@ -1,6 +1,6 @@
 ---
 id: luc-mopl
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-22T22:12:37Z

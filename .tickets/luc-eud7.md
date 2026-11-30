@@ -1,6 +1,6 @@
 ---
 id: luc-eud7
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T01:47:34Z

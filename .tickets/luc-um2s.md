@@ -1,6 +1,6 @@
 ---
 id: luc-um2s
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-11T13:55:19Z

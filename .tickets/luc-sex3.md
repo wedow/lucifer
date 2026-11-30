@@ -1,6 +1,6 @@
 ---
 id: luc-sex3
-status: open
+status: closed
 deps: [luc-66sy]
 links: []
 created: 2026-11-03T02:15:01Z

@@ -1,6 +1,6 @@
 ---
 id: luc-0wyz
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-11-24T19:18:43Z

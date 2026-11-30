@@ -1,6 +1,6 @@
 ---
 id: luc-uexr
-status: open
+status: closed
 deps: []
 links: [luc-m3wi, luc-p2yt, luc-9ags, luc-o8i6, luc-j2vs, luc-4yfw, luc-n6yj, luc-6ljp, luc-r1pk, luc-mltz, luc-xtmp, luc-po0x]
 created: 2026-11-08T14:06:52Z

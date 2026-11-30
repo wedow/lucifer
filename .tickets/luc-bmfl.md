@@ -1,6 +1,6 @@
 ---
 id: luc-bmfl
-status: open
+status: closed
 deps: [luc-00js, luc-86vo]
 links: []
 created: 2026-11-03T01:39:45Z
