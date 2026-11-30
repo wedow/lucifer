@@ -236,7 +236,7 @@ def measure_pyperf(command, argv, site, reference, warmups=WARMUPS):
 def measure_cli(command, argv, site, reference):
     walls, check, status = [], None, "ok"
     with tempfile.TemporaryDirectory() as temp:
-        Path(temp, "src").symlink_to(ROOT / "third_party/cpython")
+        Path(temp, "src").symlink_to(ROOT / "cpython")
         for i in range(RUNS + 1):
             status, out, _, wall = execute(command + argv, site, temp, TIMEOUT)
             # A CLI program may exit 1 to report findings; only the output and exit code matter.

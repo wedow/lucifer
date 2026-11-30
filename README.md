@@ -1,14 +1,37 @@
 # Lucifer
 
-A CPython-compatible Python with a JIT and true multicore parallelism, built on lessons from a Smalltalk VM with template and optimizing tiers, deoptimization, type feedback, flat object layout and a many-core scheduler.
+A fast, free-threaded drop-in Python built directly on upstream CPython 3.15.2t with an in-process x86-64 trace-tree JIT.
 
-The bar:
-- numpy's own test suite passes against an unmodified numpy build, with the full C-API (non-limited) from day one.
-- No GIL. Production Python behaves correctly, not just toy programs.
-- The standard library, built-in types included, is mostly Python compiled by the JIT over a small set of native primitives.
-- Every speed claim is measured against CPython, PyPy and free-threaded CPython, across a broad corpus, never one benchmark.
+## Design Goals
 
-The daily scorecards compare Lucifer with the named reference runtimes. Lower time ratios are faster. Higher throughput ratios are faster for the Flask CPU layouts. Each timing score reports its propagated interval and program coverage.
+- **100% drop-in CPython 3.15t compatibility**: full C-API, unmodified `cp315t` wheels (NumPy, Django, Flask, Pydantic, etc.), full standard library, GIL disabled by default.
+- **PyPy-class pure-Python & web-app speed**: in-process trace-tree JIT (`jit/`) compiling linear hot paths across calls, descriptors, and generators, with side-exit bridges, mid-trace deoptimization back to CPython Tier 1, unified dict/type/function epoch watchers, unboxed inline object fields, and IR-transparent lowering for hot core operations.
+- **Zero cold-startup tax**: native CPython startup and stdlib when cold; JIT activates only on hot loops.
+- **Measured honestly**: paired interleaved benchmarks against stock CPython 3.15.2t and PyPy across compute, web, CLI/startup, and native workloads, with binary-level differential verification.
+
+## Layout
+
+- `jit/` — Lucifer's in-process free-threaded trace-tree JIT (`lu_jit.h`, `lu_record.c`, `lu_opt.c`, `lu_emit_x64.c`).
+- `cpython/` — Upstream CPython 3.15.2 with minimal JIT hooks (~80 lines across `ceval.c`, `generated_cases.c.h`, `codeobject.c`, `dictobject.c`, `pylifecycle.c`, `Makefile.pre.in`).
+- `tests/` — JIT correctness/deopt tests (`tests/jit/`), binary-level kernel & differential suites (`tests/kernel/`, `tests/diff/`), and harness tests (`tests/harness/`).
+- `tools/` — Conformance floor (`tools/floor`), daily scorecard (`tools/scorecard`), differential/fuzz/corpus harnesses.
+- `docs/ARCHITECTURE.md` — Architecture rationale and kill-test evidence.
+
+## Building & Testing
+
+```sh
+make -j"$(nproc)"           # builds bin/lucifer (free-threaded CPython 3.15.2t + trace-tree JIT)
+make check-jit-unit         # runs tests/jit/test_jit.py across off / on / always / deopt:7
+make check-harness          # runs harness unit tests
+```
+
+Runtime flags:
+- `-X lucifer_jit=off` — disable trace-tree JIT (stock CPython 3.15.2t interpreter).
+- `-X lucifer_jit=on` — default trace-tree JIT (loop threshold 512).
+- `-X lucifer_jit=always` — aggressive compilation (loop threshold 2) for testing.
+- `-X lucifer_stress=deopt:N` — force a mid-trace guard deoptimization every N guard checks.
+
+## Historical Baseline (Retired Clean-Room v1)
 
 <!-- stats:begin -->
 | Metric | Score | Counts | Date |
@@ -30,4 +53,4 @@ The daily scorecards compare Lucifer with the named reference runtimes. Lower ti
 | Differential programs matching CPython (worst measured JIT mode) | 100.0% | 193 of 193, 2 modes (worst lane) | 2026-11-28 |
 <!-- stats:end -->
 
-License: MIT (see LICENSE). Vendored third-party code under `third_party/` keeps its own license.
+License: MIT (see LICENSE). Vendored upstream CPython under `cpython/` and benchmarks under `third_party/` keep their own licenses.

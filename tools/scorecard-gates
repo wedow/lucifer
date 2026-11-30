@@ -16,8 +16,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKS = ('check-fast-float', 'check-blocking', 'check-globals', 'check-capi',
-          'check-kernel', 'check-kernel-jit', 'check-embed', 'check-jit')
+CHECKS = ('check-jit', 'check-kernel', 'check-kernel-jit')
 FIELDS = ('program', 'status', 'score', 'counts', 'date', 'detail')
 KERNEL_COUNT = re.compile(r'^(\d+)/(\d+) checks pass \(([\w-]+)\)$', re.M)
 FAILURE_ID = re.compile(r'^(?:FAIL |unexplained writable global: )([A-Za-z_][A-Za-z0-9_.-]*)(?=[:\s]|$)', re.M)
@@ -132,8 +131,6 @@ def run_gates(day, logs):
     yield lanes('differential', diff, ('always', 'deopt'), day.isoformat())
 
     if day.isoweekday() == 6:
-        code = run('oracle-exts', ['make', 'oracle-exts', *flags])
-        yield result('oracle-exts', code)
         code = run('run-libtest', [sys.executable, 'tools/libtest/run.py', 'run', '--python',
                                    runtime, '--runtime', 'lucifer', '--source', 'installed',
                                    '--raw-dir', str(logs / 'libtest'), '--jobs', os.getenv('LIBTEST_JOBS', '6')],
@@ -167,16 +164,6 @@ def run_gates(day, logs):
         lines = (line for line in file if line.startswith(('suite\t', 'libtest\t', 'numpytest\t')))
         board = csv.DictReader(lines, delimiter='\t')
         yield from weekly_counts(board if not code and 'suite' in (board.fieldnames or []) else [])
-
-    code = run('abi-audit', ['make', 'abi-audit', *flags])
-    yield result('abi-audit', code)
-    audit = re.search(r'functions:\s+(\d+) implemented, \d+ stubs, of (\d+)',
-                      (logs / 'abi-audit.log').read_text(errors='replace'))
-    if audit and int(audit[2]):
-        passed, total = map(int, audit.groups())
-        yield share('capi', passed, total, f'{passed:,} of {total:,}', day.isoformat())
-    else:
-        yield incomplete('capi', 'ABI audit produced no implementation count')
 
 
 def main():

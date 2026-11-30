@@ -182,23 +182,11 @@ def whole(corpus):
     return lambda mode, flags, work, log: {"all": lambda: corpus(mode, flags, work, log)}
 
 
-@whole
-def capi(mode, flags, work, log):
-    """make check-capi, its two halves apart: a failure in one leaves the other's tests run."""
-    return output_lines("".join(make(half, log, LUCIFER_FLAGS=shlex.join(flags))
-                                for half in ("check-capi-ext", "check-capi-so")))
-
-
-@whole
-def embed(mode, flags, work, log):
-    """The embedding program; an embedder passes no command-line flags, so every mode runs the default."""
-    return {"embed": "PASS" if "PASS embed" in make("check-embed", log) else "FAIL"}
-
-
 def difftest(mode, flags, work, log):
     """A unit per ID prefix: a directory of tests/diff, and the corpus by first letter."""
     corpus = "tests/diff/corpus/"
-    ids = manifest(ROOT / "results/difftest/expected.tsv")
+    inv = json.loads((ROOT / "tests/diff/inventory.json").read_text())
+    ids = [entry["id"] for entry in inv["cases"]] if isinstance(inv, dict) and "cases" in inv else list(inv)
     prefixes = sorted({i[:len(corpus) + 1] if i.startswith(corpus) else i.rsplit("/", 1)[0] + "/" for i in ids})
 
     def unit(prefix):
@@ -213,32 +201,8 @@ def difftest(mode, flags, work, log):
 
 @whole
 def jitcheck(mode, flags, work, log):
-    out = run(["python3", "tools/jitcheck", "--lucifer", env("LUCIFER", "bin/lucifer"), "--oracle", env("ORACLE_T"),
-               "--modes", JITCHECK_MODES[mode]], log)
-    return {k.split(" ")[0]: v for k, v in output_lines(out).items()}
-
-
-@whole
-def compiler(mode, flags, work, log):
-    """Marshaled code per file of each compilercheck corpus; the files listed as differing fail."""
-    out = run([env("HOST_PYTHON"), "tools/compilercheck", "--lucifer", lucifer(flags), "--oracle", env("ORACLE_T"),
-               "--show", "1000000"], log)
-    rows, name = {}, None
-    for line in out.splitlines():
-        if m := re.match(r"(\w+): \d+ of \d+ files marshal identically", line):
-            name = m[1]
-            rows.update({f"{name}:{p}": "PASS" for p in compilercheck_corpus(name)})
-        elif name and line.startswith("    "):
-            rows[f"{name}:{line.strip().split(': ', 1)[0]}"] = "FAIL"
-    return rows
-
-
-def compilercheck_corpus(name):
-    import importlib.machinery, importlib.util
-    loader = importlib.machinery.SourceFileLoader("compilercheck", str(ROOT / "tools/compilercheck"))
-    module = importlib.util.module_from_spec(importlib.util.spec_from_loader("compilercheck", loader))
-    loader.exec_module(module)
-    return [str(p.relative_to(ROOT)) for p in module.corpus(name)]
+    out = run([env("LUCIFER", "bin/lucifer"), *flags, "tests/jit/test_jit.py"], log)
+    return {"test_jit": "PASS" if "PASS test_jit" in out else "FAIL"}
 
 
 def libtest(mode, flags, work, log):
@@ -382,11 +346,8 @@ def workloads(mode, flags, work, log):
 
 CORPORA = {
     "kernel": kernel,
-    "capi": capi,
-    "embed": embed,
     "difftest": difftest,
     "jitcheck": jitcheck,
-    "compiler": compiler,
     "fuzzdiff": fuzzdiff,
     "workloads": workloads,
     "libtest": libtest,
@@ -462,8 +423,6 @@ def run_targets(targets, runs, jobs):
         work.mkdir(parents=True, exist_ok=True)
         path = out / "summary.json"
         notes[out] = json.loads(path.read_text()) if path.exists() else {}
-        # The oracle's _testcapi and friends beside the standard library: kernel, capi and Lib/test import them.
-        make("oracle-exts", work / "oracle-exts.log")
         for name in corpora:
             target = (mode, name, out)
             logs[target] = work / f"{name}.log"
@@ -575,13 +534,13 @@ def changed_paths(base):
 
 
 def slice_modes(paths):
-    """Tests and docs alone: no slice. The tier alone: the slice compiled, at first call and with failing
-    guards. Anything else (the interpreter, the kernel, lib/, the C-API, tools, results), or no change
-    at all: the slice in those modes and with the tier off too."""
+    """Tests and docs alone: no slice. jit/ alone: the slice compiled, at first call and with failing
+    guards. Anything else (cpython/, tools/, results/), or no change at all: the slice in those modes
+    and with the tier off too."""
     light = lambda p: p.startswith(("tests/", "docs/", ".tickets/")) or p.endswith(".md")
     if paths and all(map(light, paths)):
         return []
-    if paths and all(light(p) or p.startswith("runtime/jit/") for p in paths):
+    if paths and all(light(p) or p.startswith("jit/") for p in paths):
         return ["jit", "deopt"]
     return ["off", "jit", "deopt"]
 

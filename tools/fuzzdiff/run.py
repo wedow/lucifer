@@ -86,7 +86,7 @@ def prepare(work):
         (cpython / 'Grammar').mkdir(parents=True)
         shutil.copy(fetch(lock['python.gram'], work), cpython / 'Grammar/python.gram')
         for part in ('Lib', 'Tools'):
-            (cpython / part).symlink_to(ROOT / 'third_party/cpython' / part)
+            (cpython / part).symlink_to(ROOT / 'cpython' / part)
     return tree / 'difftest', cpython
 
 

@@ -87,8 +87,7 @@ else:
 
     def test_daily_records_every_gate_and_dates_correctness_counts(self):
         rows, calls = self.record('2026-11-25')
-        for target in ('check-fast-float', 'check-blocking', 'check-globals', 'check-capi',
-                       'check-kernel', 'check-kernel-jit', 'check-embed', 'check-jit', 'abi-audit'):
+        for target in ('check-jit', 'check-kernel', 'check-kernel-jit'):
             self.assertTrue(any(call[:2] == ['make', target] and 'ORACLE_T=oracle' in call
                                 and 'HOST_PYTHON=host-python' in call for call in calls), target)
         self.assertEqual(rows['check-kernel-jit']['status'], 'fail')
@@ -97,7 +96,6 @@ else:
         self.assertEqual(rows['kernel']['score'], '90.0%')
         self.assertIn('3 modes', rows['kernel']['counts'])
         self.assertEqual(rows['differential']['score'], '100.0%')
-        self.assertEqual(rows['capi']['score'], '80.0%')
         for suite in ('numpy', 'libtest'):
             self.assertEqual(rows[suite]['date'], '2026-11-15')
             self.assertEqual(rows[suite]['score'], '50.0%')
