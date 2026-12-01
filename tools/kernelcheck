@@ -5,10 +5,11 @@ Run with a host CPython 3.15 (magic 3666). Each tests/kernel/NAME.py is
 compiled by the host into build/tests/kernel/NAME.pyc, then run as
 `INTERPRETER -I -S NAME.pyc` under a 512 KiB RLIMIT_STACK, once on the
 free-threaded oracle and once on bin/lucifer. stdout, stderr and the exit
-status must be identical. Exit status 1 when any program differs. Programs
-run --jobs at once (default: the CPUs the process may use), each in a
-directory of its own, and print in their order; the threads_ programs run
-one at a time after the others.
+status must be identical once each interpreter's own standard-library
+directory, which tracebacks name, reads <stdlib>. Exit status 1 when any
+program differs. Programs run --jobs at once (default: the CPUs the process
+may use), each in a directory of its own, and print in their order; the
+threads_ programs run one at a time after the others.
 
 Programs in RUNS run once per (flags, environment); an environment replaces
 -I -S and the inherited environment. A lane's flags go to the oracle too.
@@ -202,6 +203,18 @@ def run(interpreter, flags, pyc, env, cwd, timeout=None):
     return (child.returncode, child.stdout, child.stderr)
 
 
+def stdlib(interpreter):
+    """The interpreter's standard-library directory."""
+    return subprocess.run([interpreter, "-I", "-S", "-c", "import sysconfig; print(sysconfig.get_path('stdlib'))"],
+                          capture_output=True, timeout=TIMEOUT, check=True).stdout.rstrip(b"\n")
+
+
+def located(result, directory):
+    """A run's result with its interpreter's standard-library directory as <stdlib>: the two interpreters
+    run from equivalent trees in different places."""
+    return (result[0], *(text.replace(directory, b"<stdlib>") for text in result[1:]))
+
+
 def oracle_run(oracle, build, flags, pyc, env, cwd, runs=2):
     """run() on the oracle, from ORACLE_RESULTS when this program (its name is in tracebacks), pyc format, flags,
     environment and input have run on this oracle build before. A new result is kept when RUNS runs agree;
@@ -289,6 +302,7 @@ def main():
     lucifer = str(Path(args.lucifer).resolve())
     ORACLE_RESULTS.mkdir(parents=True, exist_ok=True)
     build = subprocess.run([args.oracle, "-VV"], capture_output=True, text=True, timeout=TIMEOUT, check=True).stdout
+    oracle_lib, our_lib = stdlib(args.oracle), stdlib(lucifer)
     # Each lane's programs run in a directory of its own: lanes run at once and programs write files there.
     cwd = BUILD / "cwd" / args.lane
     cwd.mkdir(parents=True, exist_ok=True)
@@ -317,8 +331,8 @@ def main():
             return 1, (f"FAIL {label}: exit {first[0]}, flag line {head(first)!r} vs {head(oracle)!r}, "
                        f"runs {'differ' if first[1] != second[1] else 'are identical'}")
         label = name if not flags and env is None else f"{name} {flags} {env or ''}".rstrip()
-        oracle = oracle_run(args.oracle, build, LANES[args.lane] + flags, pyc, env, here)
-        ours = run(lucifer, LANES[args.lane] + flags, pyc, env, here)
+        oracle = located(oracle_run(args.oracle, build, LANES[args.lane] + flags, pyc, env, here), oracle_lib)
+        ours = located(run(lucifer, LANES[args.lane] + flags, pyc, env, here), our_lib)
         if oracle == ours:
             return 0, f"PASS {label}"
         return 1, describe(label, oracle, ours)
