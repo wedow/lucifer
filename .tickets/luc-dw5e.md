@@ -23,3 +23,7 @@ From a clean checkout every gate in AGENTS.md runs and reports real results agai
 **2026-12-01T10:15:44Z**
 
 2026-12-01: round 1 landed (5c02c645 oracle tools, 222eb867 differential suite, 24f33dae kernel harness). Round 2 in progress on branch luc-dw5e-floor: tools/floor, tools/libtest, tools/fuzzdiff and the off baseline. Still pinned to 3.14: numpytest, ftcorpus, pypi, bench, scorecard, scorecard-gates, validation/skip-audit, readme/stats.
+
+**2026-12-01T15:48:50Z**
+
+2026-12-01: round 2 landed (cfa81e7d Lib/test harness, 04ddf34e fuzz harness, 87cad93c floor, 6ab0d91c off baseline and quick slice). tools/floor quick runs end to end in off, on, jit and deopt. Round 3: numpytest, ftcorpus, pypi; then bench, scorecard, scorecard-gates, validation/skip-audit, readme/stats and results/corpus-reference.json.

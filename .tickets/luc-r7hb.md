@@ -23,3 +23,7 @@ results/floor/off recorded on CPython 3.15.2t; tools/floor quick passes; Lib/tes
 **2026-12-01T12:23:29Z**
 
 2026-12-01: off baseline recorded on branch luc-dw5e-floor (in review): kernel 958/965, difftest 193/193, fuzz 87914/88000 (47 FAIL are luc-0x1o, 39 ERROR are cases the oracle itself fails), Lib/test 52603 PASS, 3 FAIL, 2 ERROR of 58441 (test_support needs cpython/Doc, which is not vendored; test_freeze errors; test_imaplib two timeout tests; test_threading test_set_and_clear). numpy, the free-threading corpora, PyPI and workloads are not in the baseline until their harnesses are retargeted.
+
+**2026-12-01T15:48:50Z**
+
+2026-12-01: results/floor/off is recorded on master (6ab0d91c) for kernel, difftest, jitcheck, fuzz and Lib/test. First tools/floor quick on master: FAIL, 47,499 floor passes lost. off: kernel 958/965, Lib/test slice 0 lost, fuzz slice 31000/31000. on: kernel 950/965. jit: kernel 945/965, difftest 159/193, Lib/test slice 1998 lost, fuzz slice 8 FAIL. deopt: kernel 908/965, difftest, Lib/test and fuzz slices not passing at all (luc-pyda).

@@ -17,3 +17,9 @@ With the JIT off the kernel suite is 958 of 965. None of the 7 is a JIT fault. T
 
 The kernel jit-off lane is 965 of 965 on repeated runs, with no expected-failure table and no weakened comparison: the two interpreters are run from equivalent layouts, programs that vary on the oracle are made deterministic or removed, and kernel_stack_depth's cause is found and, if it is a runtime difference, ticketed against the runtime.
 
+
+## Notes
+
+**2026-12-01T15:48:50Z**
+
+2026-12-01: until the jit-off lane is clean, tools/floor quick fails on its own baseline for every change that touches cpython/ or tools/. Also found: the stock Lib/test record has 174 NOTRUN (test_peg_generator 98, test_tools 76) because the installed oracle has no source tree beside it, while bin/lucifer runs them; eleven kernel checks (threads_*, trace_opcodes_threads, jit_compile_races_writer) failed and then passed on the gate's retry on a loaded host; one quick run took 3281 s of wall time with 8 jobs, 1293 s of it retrying failed kernel checks one at a time.
