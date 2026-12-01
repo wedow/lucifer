@@ -27,3 +27,7 @@ From a clean checkout every gate in AGENTS.md runs and reports real results agai
 **2026-12-01T15:48:50Z**
 
 2026-12-01: round 2 landed (cfa81e7d Lib/test harness, 04ddf34e fuzz harness, 87cad93c floor, 6ab0d91c off baseline and quick slice). tools/floor quick runs end to end in off, on, jit and deopt. Round 3: numpytest, ftcorpus, pypi; then bench, scorecard, scorecard-gates, validation/skip-audit, readme/stats and results/corpus-reference.json.
+
+**2026-12-01T20:46:56Z**
+
+2026-12-01: round 3 landed (f4b15e85 numpy, 2fefa9ac PyPI corpus, 354d690b free-threading corpus, cb7e89b8 off baselines). What is left of the package corpora is luc-vhc8. Still pinned to 3.14: tools/bench, tools/scorecard, tools/scorecard-gates and tests/harness/test_scorecard_gates.py, tools/validation/skip-audit, tools/readme/stats, results/corpus-reference.json.
