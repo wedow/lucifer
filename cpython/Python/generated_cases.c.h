@@ -8172,7 +8172,8 @@
             int opcode = JUMP_BACKWARD_NO_JIT;
             (void)(opcode);
             #endif
-            _Py_CODEUNIT *const this_instr = next_instr;
+            _Py_CODEUNIT* const this_instr = next_instr;
+            (void)this_instr;
             frame->instr_ptr = next_instr;
             next_instr += 2;
             INSTRUCTION_STATS(JUMP_BACKWARD_NO_JIT);
@@ -8192,14 +8193,15 @@
                 assert(oparg <= INSTR_OFFSET());
                 JUMPBY(-oparg);
             }
+            // _LU_JIT_BACKEDGE
             {
-                /* Lucifer trace-tree JIT hot backedge hook */
                 uint16_t lu_thr = lu_jit_threshold;
                 if (lu_thr != 0) {
                     uint16_t cnt = this_instr[1].cache;
                     if (cnt < lu_thr) {
                         this_instr[1].cache = (uint16_t)(cnt + 1);
-                    } else if (cnt == lu_thr) {
+                    }
+                    else if (cnt == lu_thr) {
                         _PyFrame_SetStackPointer(frame, stack_pointer);
                         frame->instr_ptr = next_instr;
                         int r = _kt_jit_loop_hook(tstate, &frame, &next_instr, &stack_pointer, this_instr);
@@ -8639,19 +8641,20 @@
                         JUMP_TO_LABEL(error);
                     }
                     attr = PyStackRef_FromPyObjectSteal(boxed);
-                } else {
-                #ifdef Py_GIL_DISABLED
-                int increfed = _Py_TryIncrefCompareStackRef(value_ptr, attr_o, &attr);
-                if (!increfed) {
-                    if (true) {
-                        UPDATE_MISS_STATS(LOAD_ATTR);
-                        assert(_PyOpcode_Deopt[opcode] == (LOAD_ATTR));
-                        JUMP_TO_PREDICTED(LOAD_ATTR);
-                    }
                 }
-                #else
-                attr = PyStackRef_FromPyObjectNew(attr_o);
-                #endif
+                else {
+                    #ifdef Py_GIL_DISABLED
+                    int increfed = _Py_TryIncrefCompareStackRef(value_ptr, attr_o, &attr);
+                    if (!increfed) {
+                        if (true) {
+                            UPDATE_MISS_STATS(LOAD_ATTR);
+                            assert(_PyOpcode_Deopt[opcode] == (LOAD_ATTR));
+                            JUMP_TO_PREDICTED(LOAD_ATTR);
+                        }
+                    }
+                    #else
+                    attr = PyStackRef_FromPyObjectNew(attr_o);
+                    #endif
                 }
                 STAT_INC(LOAD_ATTR, hit);
                 o = owner;
@@ -11626,19 +11629,20 @@
                 }
                 UNLOCK_OBJECT(owner_o);
                 o = owner;
-                stack_pointer[-2] = o;
-                stack_pointer += -1;
-                ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
-                _PyFrame_SetStackPointer(frame, stack_pointer);
                 if (old_value != NULL && !_kt_is_tagged_int(old_value)) {
+                    stack_pointer[-2] = o;
+                    stack_pointer += -1;
+                    ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
+                    _PyFrame_SetStackPointer(frame, stack_pointer);
                     Py_DECREF(old_value);
+                    stack_pointer = _PyFrame_GetStackPointer(frame);
+                    stack_pointer += 1;
                 }
-                stack_pointer = _PyFrame_GetStackPointer(frame);
             }
             // _POP_TOP
             {
                 value = o;
-                stack_pointer += -1;
+                stack_pointer += -2;
                 ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
                 _PyFrame_SetStackPointer(frame, stack_pointer);
                 PyStackRef_XCLOSE(value);
@@ -11690,19 +11694,20 @@
                 FT_ATOMIC_STORE_PTR_RELEASE(*(PyObject **)addr, PyStackRef_AsPyObjectSteal(value));
                 UNLOCK_OBJECT(owner_o);
                 o = owner;
-                stack_pointer[-2] = o;
-                stack_pointer += -1;
-                ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
-                _PyFrame_SetStackPointer(frame, stack_pointer);
                 if (old_value != NULL && !_kt_is_tagged_int(old_value)) {
+                    stack_pointer[-2] = o;
+                    stack_pointer += -1;
+                    ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
+                    _PyFrame_SetStackPointer(frame, stack_pointer);
                     Py_DECREF(old_value);
+                    stack_pointer = _PyFrame_GetStackPointer(frame);
+                    stack_pointer += 1;
                 }
-                stack_pointer = _PyFrame_GetStackPointer(frame);
             }
             // _POP_TOP
             {
                 value = o;
-                stack_pointer += -1;
+                stack_pointer += -2;
                 ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
                 _PyFrame_SetStackPointer(frame, stack_pointer);
                 PyStackRef_XCLOSE(value);
@@ -11791,19 +11796,20 @@
                 UNLOCK_OBJECT(dict);
                 STAT_INC(STORE_ATTR, hit);
                 o = owner;
-                stack_pointer[-2] = o;
-                stack_pointer += -1;
-                ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
-                _PyFrame_SetStackPointer(frame, stack_pointer);
                 if (old_value != NULL && !_kt_is_tagged_int(old_value)) {
+                    stack_pointer[-2] = o;
+                    stack_pointer += -1;
+                    ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
+                    _PyFrame_SetStackPointer(frame, stack_pointer);
                     Py_DECREF(old_value);
+                    stack_pointer = _PyFrame_GetStackPointer(frame);
+                    stack_pointer += 1;
                 }
-                stack_pointer = _PyFrame_GetStackPointer(frame);
             }
             // _POP_TOP
             {
                 value = o;
-                stack_pointer += -1;
+                stack_pointer += -2;
                 ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
                 _PyFrame_SetStackPointer(frame, stack_pointer);
                 PyStackRef_XCLOSE(value);

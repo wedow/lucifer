@@ -660,6 +660,8 @@ NON_ESCAPING_FUNCTIONS = (
     "_PyStolenTuple_Free",
     "PyObject_GC_UnTrack",
     "_PyErr_ExceptionMatches",
+    "_kt_box_tagged_int",
+    "_kt_jit_loop_hook",
 )
 
 

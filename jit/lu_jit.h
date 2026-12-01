@@ -53,11 +53,11 @@ _kt_box_tagged_int(PyObject *p)
 }
 
 /* Public hooks into CPython 3.15.2t */
-int _kt_jit_loop_hook(PyThreadState *tstate,
-                      _PyInterpreterFrame **frame_p,
-                      _Py_CODEUNIT **next_instr_p,
-                      _PyStackRef **sp_p,
-                      _Py_CODEUNIT *backedge_instr);
+PyAPI_FUNC(int) _kt_jit_loop_hook(PyThreadState *tstate,
+                                  _PyInterpreterFrame **frame_p,
+                                  _Py_CODEUNIT **next_instr_p,
+                                  _PyStackRef **sp_p,
+                                  _Py_CODEUNIT *backedge_instr);
 void _kt_jit_code_dealloc(PyCodeObject *code);
 
 /* ---- Trace-Tree SSA IR ---- */
@@ -390,7 +390,7 @@ void kt_patch_guard_bridge(KTGuard *g, KTTrace *bridge);
 void kt_free_trace(KTTrace *tr);
 
 /* Runtime JIT configuration (-X lucifer_jit=off|on|always, -X lucifer_stress=deopt:N) */
-extern uint16_t lu_jit_threshold;
+PyAPI_DATA(uint16_t) lu_jit_threshold;
 extern int      lu_jit_stress_deopt;
 void _lu_jit_init_config(const PyConfig *config);
 

@@ -2892,14 +2892,23 @@ dummy_func(
             PyObject **value_ptr = (PyObject**)(((char *)owner_o) + offset);
             PyObject *attr_o = FT_ATOMIC_LOAD_PTR_ACQUIRE(*value_ptr);
             DEOPT_IF(attr_o == NULL);
-            #ifdef Py_GIL_DISABLED
-            int increfed = _Py_TryIncrefCompareStackRef(value_ptr, attr_o, &attr);
-            if (!increfed) {
-                DEOPT_IF(true);
+            if (_kt_is_tagged_int(attr_o)) {
+                PyObject *boxed = _kt_box_tagged_int(attr_o);
+                if (boxed == NULL) {
+                    ERROR_NO_POP();
+                }
+                attr = PyStackRef_FromPyObjectSteal(boxed);
             }
+            else {
+            #ifdef Py_GIL_DISABLED
+                int increfed = _Py_TryIncrefCompareStackRef(value_ptr, attr_o, &attr);
+                if (!increfed) {
+                    DEOPT_IF(true);
+                }
             #else
-            attr = PyStackRef_FromPyObjectNew(attr_o);
+                attr = PyStackRef_FromPyObjectNew(attr_o);
             #endif
+            }
             STAT_INC(LOAD_ATTR, hit);
             o = owner;
             DEAD(owner);
@@ -3132,7 +3141,9 @@ dummy_func(
             UNLOCK_OBJECT(owner_o);
             o = owner;
             DEAD(owner);
-            Py_XDECREF(old_value);
+            if (old_value != NULL && !_kt_is_tagged_int(old_value)) {
+                Py_DECREF(old_value);
+            }
         }
 
         op(_LOCK_OBJECT, (value -- value)) {
@@ -3180,7 +3191,9 @@ dummy_func(
             STAT_INC(STORE_ATTR, hit);
             o = owner;
             DEAD(owner);
-            Py_XDECREF(old_value);
+            if (old_value != NULL && !_kt_is_tagged_int(old_value)) {
+                Py_DECREF(old_value);
+            }
         }
 
         macro(STORE_ATTR_WITH_HINT) =
@@ -3201,7 +3214,9 @@ dummy_func(
             UNLOCK_OBJECT(owner_o);
             INPUTS_DEAD();
             o = owner;
-            Py_XDECREF(old_value);
+            if (old_value != NULL && !_kt_is_tagged_int(old_value)) {
+                Py_DECREF(old_value);
+            }
         }
 
         macro(STORE_ATTR_SLOT) =
@@ -3504,6 +3519,9 @@ dummy_func(
         #if ENABLE_SPECIALIZATION
             if (this_instr->op.code == JUMP_BACKWARD) {
                 uint8_t desired = tstate->interp->jit ? JUMP_BACKWARD_JIT : JUMP_BACKWARD_NO_JIT;
+                if (desired == JUMP_BACKWARD_NO_JIT) {
+                    this_instr[1].cache = 0;
+                }
                 FT_ATOMIC_STORE_UINT8_RELAXED(this_instr->op.code, desired);
                 // Need to re-dispatch so the warmup counter isn't off by one:
                 next_instr = this_instr;
@@ -3541,6 +3559,26 @@ dummy_func(
         #endif
         }
 
+        /* Lucifer trace-tree JIT hot backedge hook */
+        tier1 op(_LU_JIT_BACKEDGE, (--)) {
+            uint16_t lu_thr = lu_jit_threshold;
+            if (lu_thr != 0) {
+                uint16_t cnt = this_instr[1].cache;
+                if (cnt < lu_thr) {
+                    this_instr[1].cache = (uint16_t)(cnt + 1);
+                }
+                else if (cnt == lu_thr) {
+                    _PyFrame_SetStackPointer(frame, stack_pointer);
+                    frame->instr_ptr = next_instr;
+                    int r = _kt_jit_loop_hook(tstate, &frame, &next_instr, &stack_pointer, this_instr);
+                    ERROR_IF(r < 0);
+                    if (r > 0) {
+                        DISPATCH();
+                    }
+                }
+            }
+        }
+
         macro(JUMP_BACKWARD) =
             unused/1 +
             _SPECIALIZE_JUMP_BACKWARD +
@@ -3550,7 +3588,8 @@ dummy_func(
         macro(JUMP_BACKWARD_NO_JIT) =
             unused/1 +
             _CHECK_PERIODIC +
-            JUMP_BACKWARD_NO_INTERRUPT;
+            JUMP_BACKWARD_NO_INTERRUPT +
+            _LU_JIT_BACKEDGE;
 
         macro(JUMP_BACKWARD_JIT) =
             unused/1 +

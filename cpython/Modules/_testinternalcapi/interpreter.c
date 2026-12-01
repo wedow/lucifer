@@ -6,6 +6,7 @@
 #endif
 
 #include "../../Python/ceval.h"
+#include "lu_jit.h"
 
 #include "../../Python/ceval_macros.h"
 
