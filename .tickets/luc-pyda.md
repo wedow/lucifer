@@ -17,3 +17,9 @@ Under -X lucifer_jit=always -X lucifer_stress=deopt:7, 'import json' raises Runt
 
 make check-jit runs all 193 programs in deopt mode and reports the count honestly; the kernel jit-deopt lane has no failure that the jit lane does not have; each distinct cause found has a test in tests/jit that runs under deopt:7.
 
+
+## Notes
+
+**2026-12-01T12:23:29Z**
+
+2026-12-01: the same import failure makes the Lib/test slice NOTRUN (its probe imports json) and every fuzz case FAIL under deopt:7. bigint prints 40320 where 34! is expected.

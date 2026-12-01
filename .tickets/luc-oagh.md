@@ -17,3 +17,9 @@ Kernel programs that enable sys.settrace or sys.monitoring part-way through a lo
 
 The five programs pass in the plain, jit and jit-deopt lanes.
 
+
+## Notes
+
+**2026-12-01T12:23:29Z**
+
+2026-12-01: Lib/test test_sys_settrace has 19 failures under -X lucifer_jit=always ('events did not match', e.g. test_11_tightloop).

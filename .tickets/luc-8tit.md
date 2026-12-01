@@ -17,3 +17,9 @@ With no flags set bin/lucifer dies with signal 11 on tests/kernel/jit_unpack_dis
 
 The four programs pass in the plain, jit and jit-deopt lanes on repeated runs, and each cause has a test in tests/jit.
 
+
+## Notes
+
+**2026-12-01T12:23:29Z**
+
+2026-12-01, from the first Lib/test and fuzz runs with -X lucifer_jit=always: 'Fatal Python error: Segmentation fault' in test_unittest (1102 cases lost), test_shutil (227), test_ipaddress (212), test_sax (192), test_asyncio.test_selector_events (131), test_urllib (106) and test_float (54); the fuzz suite's accel_diff merge cases exit -11 (7 cases). All pass with the JIT off.

@@ -2,7 +2,7 @@
 id: luc-bwto
 status: open
 deps: []
-links: []
+links: [luc-0x1o]
 created: 2026-12-01T10:15:44Z
 type: task
 priority: 1

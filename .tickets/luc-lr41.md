@@ -17,3 +17,9 @@ Not yet attributed to a cause. Kernel, jit lane: ast_module (exit 1; output stop
 
 Each item is either fixed with a test or moved to a ticket naming its cause; none remains here.
 
+
+## Notes
+
+**2026-12-01T12:23:29Z**
+
+2026-12-01, more single failures under -X lucifer_jit=always from the Lib/test slice: test_enum ('__init_subclass__() takes no keyword arguments'), test_shelve ("'Shelf' object is not callable", 3 cases), test_uuid ("'NoneType' object is not callable"), test_pickle and test_clinic (one each); fuzz decimal_diff-s2/725 raises TypeError where the oracle raises nothing. The 'not callable' and argument-count ones may be luc-xt58.
