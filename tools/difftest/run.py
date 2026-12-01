@@ -105,7 +105,7 @@ def command(text):
 
 
 def pinned_oracle(info):
-    return (info.get("version") == [3, 14, 10] and info.get("implementation") == "cpython"
+    return (info.get("version") == [3, 15, 2] and info.get("implementation") == "cpython"
             and info.get("free_threaded") and info.get("gil") is False)
 
 
@@ -252,7 +252,7 @@ def run(args):
     available = all(p["kind"] == "EXIT" for p in probes.values())
     if available and not (pinned_oracle(info) or args.allow_unpinned_oracle):
         available = False
-        probes["oracle"]["reason"] = "requires CPython v3.14.10 free-threaded with GIL disabled"
+        probes["oracle"]["reason"] = "requires CPython v3.15.2 free-threaded with GIL disabled"
     details = {}
     deadline = time.monotonic() + args.budget
     if available:
@@ -299,7 +299,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("collect", "run"))
     parser.add_argument("--python", default="bin/lucifer")
-    parser.add_argument("--oracle", default=os.environ.get("DIFFTEST_ORACLE", "python3.14t"))
+    parser.add_argument("--oracle", default=os.environ.get("DIFFTEST_ORACLE", "python3.15t"))
     parser.add_argument("--runtime", default="lucifer")
     parser.add_argument("--inventory", type=Path, default=ROOT / "tests/diff/inventory.json")
     parser.add_argument("--results", type=Path, default=ROOT / "results/difftest")

@@ -15,8 +15,8 @@ def main():
         "import json,sys,sysconfig; print(json.dumps([list(sys.version_info[:3]),"
         "sys.implementation.name, bool(sysconfig.get_config_var('Py_GIL_DISABLED')),"
         "sys._is_gil_enabled()]))"], timeout=15))
-    if info != [[3, 14, 10], "cpython", True, False]:
-        parser.error("requires the CPython v3.14.10 free-threaded oracle")
+    if info != [[3, 15, 2], "cpython", True, False]:
+        parser.error("requires the CPython v3.15.2 free-threaded oracle")
     if venv.exists():
         parser.error("venv already exists; choose a new directory")
     subprocess.run([str(oracle), "-m", "venv", str(venv)], check=True, timeout=120)

@@ -75,7 +75,7 @@ def main():
     parser.add_argument('--budget', type=positive, default=300)
     args = parser.parse_args()
     args.output = args.output.resolve()
-    if sys.prefix == sys.base_prefix or sys.version_info[:3] != (3, 14, 10) or sys.implementation.name != 'cpython' or not hasattr(sys, '_is_gil_enabled') or sys._is_gil_enabled():
+    if sys.prefix == sys.base_prefix or sys.version_info[:3] != (3, 15, 2) or sys.implementation.name != 'cpython' or not hasattr(sys, '_is_gil_enabled') or sys._is_gil_enabled():
         parser.error('run this generator in the pinned free-threaded oracle venv')
     if hypothesis.__version__ != '6.152.1':
         parser.error('install the hashed requirements.lock')
