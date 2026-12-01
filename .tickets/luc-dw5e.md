@@ -17,3 +17,9 @@ The rebase left most harnesses pinned to 3.14.10 and to flags of the retired run
 
 From a clean checkout every gate in AGENTS.md runs and reports real results against a stock 3.15.2t oracle. No harness names 3.14 or a removed -X option.
 
+
+## Notes
+
+**2026-12-01T10:15:44Z**
+
+2026-12-01: round 1 landed (5c02c645 oracle tools, 222eb867 differential suite, 24f33dae kernel harness). Round 2 in progress on branch luc-dw5e-floor: tools/floor, tools/libtest, tools/fuzzdiff and the off baseline. Still pinned to 3.14: numpytest, ftcorpus, pypi, bench, scorecard, scorecard-gates, validation/skip-audit, readme/stats.

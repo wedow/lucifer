@@ -17,3 +17,9 @@ Compiled field, list-item and dict-slot loads (IR_LOAD_INLINE_OBJ, IR_LIST_GET, 
 
 The reader/writer race above is a test in tests/ that fails before the fix and passes in on, always and deopt modes, repeated enough to be reliable. Every load from a location another thread can write holds the value safely for as long as the trace uses it. Richards and the template render are re-measured afterwards by the coordinator; the earlier numbers do not carry over.
 
+
+## Notes
+
+**2026-12-01T10:15:44Z**
+
+2026-12-01: tests/kernel/threads_iter_exhaust (default mode, every run) and tests/diff/corpus/threads_patch_mid_loop (always mode, some runs) also die with signal 11; they are listed on luc-8tit and may be this bug.

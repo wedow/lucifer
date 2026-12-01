@@ -2,7 +2,7 @@
 id: luc-tf2q
 status: open
 deps: []
-links: []
+links: [luc-pyda]
 created: 2026-12-01T06:37:35Z
 type: bug
 priority: 1
