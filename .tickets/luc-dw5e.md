@@ -1,0 +1,19 @@
+---
+id: luc-dw5e
+status: open
+deps: []
+links: []
+created: 2026-12-01T06:37:35Z
+type: task
+priority: 0
+parent: luc-dpqt
+tags: [gates, harness]
+---
+# conformance: retarget every harness in tools/ from CPython 3.14.10 to 3.15.2t
+
+The rebase left most harnesses pinned to 3.14.10 and to flags of the retired runtime, so the gates named in AGENTS.md cannot run. Order: oracle build, differential suite and kernel harness first; then Lib/test, fuzzdiff and the floor baseline (luc-r7hb); then numpy, free-threading corpus, PyPI corpus and the benchmark and scorecard tools.
+
+## Acceptance Criteria
+
+From a clean checkout every gate in AGENTS.md runs and reports real results against a stock 3.15.2t oracle. No harness names 3.14 or a removed -X option.
+

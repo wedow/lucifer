@@ -17,3 +17,9 @@ Rename remaining prototype kt_*/KT* internal symbols in jit/ and cpython/ hooks 
 
 Zero kt_/KT_ symbols remain; make check-jit-unit and make check-harness pass cleanly; CPython hook diff stays under ~100 lines.
 
+
+## Notes
+
+**2026-12-01T06:37:35Z**
+
+2026-12-01: the hooks were hand-edited into generated_cases.c.h; moving them into bytecodes.c is in progress on branch hooks-bytecodes.

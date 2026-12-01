@@ -1,7 +1,7 @@
 ---
 id: luc-mvt5
 status: open
-deps: []
+deps: [luc-b7is, luc-0ikm]
 links: []
 created: 2026-11-30T06:10:07Z
 type: task

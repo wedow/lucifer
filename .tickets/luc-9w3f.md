@@ -63,3 +63,9 @@ Built directly on upstream CPython 3.15.2t (`--disable-gil --enable-optimization
 ### Assessment
 - **GO.** Core architectural thesis is validated: an in-process free-threaded trace-tree JIT inside CPython 3.15.2t breaks the C-runtime wall on Django templates (7.34x vs stock), reaches within 11.6% of PyPy on Richards (21.16x vs stock, +4.7% instructions), preserves 100% cp315t wheel/C-API compatibility, and keeps empty startup at parity (~1.006-1.009x). The remaining 11.6% Richards gap (prototype codegen/register allocation + loop-invariant `self` reload) and +3.3-6.1% cold-CLI overhead (aborted recording on unimplemented opcodes in `re`/`blib2to3` at threshold 512) are engineering headroom, not structural limits.
 
+
+## Notes
+
+**2026-12-01T06:37:35Z**
+
+Review 2026-12-01: the GO verdict is conditional, not final. Criterion 1 (Richards <= 1.0x PyPy) measured 1.116x and criterion 3 (CLI <= 1.0x stock) measured 1.047x and 1.061x. The measured build also loads object fields without taking a reference (unsound with threads, see the use-after-free ticket) and its recorder has shortcuts shaped to the two measured programs. A rough pass over all 14 AWFY programs showed only Richards, Bounce, Sieve and Permute faster than the interpreter. The kill-test is re-run by the coordinator after both fixes land, on all 14 AWFY programs and the scorecard.

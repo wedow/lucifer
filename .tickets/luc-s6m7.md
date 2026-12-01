@@ -17,3 +17,9 @@ Harden jit/ for heavy multi-threaded workloads on free-threaded CPython 3.15.2t:
 
 ft-cpython and ft-packages stress suites plus multi-threaded compile/deopt/code-GC stress tests pass in always and deopt:7 modes with zero crashes, data races, or unbounded arena growth.
 
+
+## Notes
+
+**2026-12-01T06:37:35Z**
+
+Review 2026-12-01: _kt_jit_loop_hook takes the global JIT mutex on every trace entry, which serialises threads; the lookup must be lock-free. The KT_DEBUG environment switch must go (no environment switches). The 16 MB arena and 4096-entry table are hard limits and must not remain.

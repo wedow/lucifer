@@ -1,7 +1,7 @@
 ---
 id: luc-r7hb
 status: open
-deps: [luc-dllt]
+deps: [luc-dllt, luc-dw5e]
 links: []
 created: 2026-11-30T06:10:07Z
 type: task
