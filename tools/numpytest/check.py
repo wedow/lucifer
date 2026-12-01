@@ -39,8 +39,8 @@ class HarnessChecks(unittest.TestCase):
         wheel = self.cache / "fixture.whl"
         with zipfile.ZipFile(wheel, "w") as archive:
             archive.write(self.site / "fixture.so", "fixture.so")
-        pin = {"version": "1.0", "wheels": {"cp314t": {
-            "filename": wheel.name, "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest()}}}
+        pin = {"version": "1.0", "wheel": {
+            "filename": wheel.name, "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest()}}
         (self.tool / "PIN").write_text(json.dumps(pin))
         self.ids = ['numpy/tests/test_fixture.py::test_a[x.y<&"Ω]', "numpy/tests/test_fixture.py::test_b"]
         directory = self.root / "results/numpytest"
@@ -59,7 +59,7 @@ class HarnessChecks(unittest.TestCase):
             "if mode=='badprobe':print('[]');sys.exit()\n"
             "if mode=='wrongsite':print(json.dumps(dict(numpy='1.0',numpy_file='/different/numpy/__init__.py')));sys.exit()\n"
             "if '-c' in sys.argv:\n"
-            " print(json.dumps(dict(numpy='1.0',numpy_file=os.environ['NUMPYTEST_SITE']+'/numpy/__init__.py',version='3.14.10',free_threaded_build=True,gil_enabled=False)));sys.exit()\n"
+            " print(json.dumps(dict(numpy='1.0',numpy_file=os.environ['NUMPYTEST_SITE']+'/numpy/__init__.py',version='3.15.2',free_threaded_build=True,gil_enabled=False)));sys.exit()\n"
             "ids=" + repr(self.ids) + "\n"
             "shards=json.loads(os.environ['NUMPYTEST_SHARDS'])\n"
             "ids=[i for i in ids if any(i.startswith(s) for s in shards)]\n"

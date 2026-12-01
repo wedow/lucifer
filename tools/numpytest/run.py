@@ -117,8 +117,8 @@ def probe(command, site, work, env):
     return result
 
 
-def verify_artifact(cache, site, abi):
-    wheel = PIN["wheels"][abi]
+def verify_artifact(cache, site):
+    wheel = PIN["wheel"]
     archive = cache / wheel["filename"]
     if digest(archive) != wheel["sha256"]:
         raise ValueError("wheel archive hash mismatch")
@@ -262,7 +262,7 @@ def prepare(args):
     args.venv = args.venv.resolve()
     subprocess.run([args.oracle, "-m", "venv", "--clear", str(args.venv)], check=True)
     python = args.venv / "bin/python"
-    wheel = PIN["wheels"][args.abi]
+    wheel = PIN["wheel"]
     if digest(args.cache / wheel["filename"]) != wheel["sha256"]:
         raise ValueError("wheel archive hash mismatch")
     with tempfile.TemporaryDirectory(prefix="numpytest-install-") as temporary:
@@ -273,7 +273,7 @@ def prepare(args):
                         "--find-links", str(args.cache.resolve()), "--require-hashes",
                         "-r", str(HERE / "requirements.txt"), "-r", str(requirement),
                         *(['-r', str(optional)] if optional.exists() else [])], check=True)
-    site = args.venv / 'lib' / ('python3.14t' if args.abi == 'cp314t' else 'python3.14') / 'site-packages'
+    site = args.venv / 'lib/python3.15t/site-packages'
     prepare_docs(args.cache, site)
 
 
@@ -320,7 +320,7 @@ def run(args):
     if expected and not args.collect:
         # A run refused below must not leave an earlier run's outcomes in place.
         write_manifest(destination, rows)
-    metadata ={"numpy": PIN["version"], "abi": args.abi, "shards": shards,
+    metadata = {"numpy": PIN["version"], "shards": shards,
                 "parallel_threads": 4 if args.parallel else 1, "timeout": args.timeout,
                 "requirements_sha256": digest(HERE / "requirements.txt") if (HERE / "requirements.txt").exists() else None}
     optional_lock = HERE / "optional-requirements.txt"
@@ -329,7 +329,7 @@ def run(args):
     try:
         if not site:
             raise ValueError("site-packages required for an executable runtime")
-        metadata["artifact"] = verify_artifact(args.cache, site, args.abi)
+        metadata["artifact"] = verify_artifact(args.cache, site)
         metadata['doc_sources'] = verify_docs(site)
         state = probe(command, site, work, env)
         metadata['site_injected'] = False
@@ -341,7 +341,7 @@ def run(args):
             state = probe(command, site, work, env)
         if state is None:
             raise ValueError("interpreter failed startup or NumPy import")
-        if args.abi == "cp314t" and (not state.get("free_threaded_build") or state.get("gil_enabled") is not False):
+        if not state.get("free_threaded_build") or state.get("gil_enabled") is not False:
             raise ValueError("free-threaded runtime has no confirmed disabled GIL")
         metadata["startup"] = state
         executable = shutil.which(command[0], path=env.get("PATH"))
@@ -448,7 +448,7 @@ def run(args):
     metadata["reasons"] = reasons
     # Confirm tests did not modify the acceptance artifact.
     try:
-        metadata["artifact_after"] = verify_artifact(args.cache, site, args.abi)
+        metadata["artifact_after"] = verify_artifact(args.cache, site)
         metadata['doc_sources_after'] = verify_docs(site)
     except (OSError, ValueError, zipfile.BadZipFile):
         metadata["artifact_changed"] = True
@@ -460,7 +460,7 @@ def run(args):
     (directory / (args.runtime + suffix + ".json")).write_text(json.dumps(metadata, indent=2) + "\n")
     print(suite, args.runtime, label or "all", metadata["counts"], "exit", code, flush=True)
     finish = metadata.get("finish", {})
-    if args.abi == "cp314t" and finish.get("gil_enabled") is not False:
+    if finish.get("gil_enabled") is not False:
         return 1
     failed = any(rows[i][0] in {"FAIL", "ERROR", "XPASS", "TIMEOUT", "CRASH"} for i in selected)
     return int(code != 0 or failed or bool(crashed) or bool(metadata["unexpected"]) or bool(metadata["not_collected"])
@@ -473,20 +473,18 @@ def main():
     p = sub.add_parser("prepare")
     p.add_argument("--oracle", required=True)
     p.add_argument("--venv", type=Path, required=True)
-    p.add_argument("--abi", choices=PIN["wheels"], default="cp314t")
     p.add_argument("--cache", type=Path, required=True)
     p = sub.add_parser("run")
     p.add_argument("--python", default="bin/lucifer", help="interpreter command, shell-quoted if needed")
     p.add_argument("--runtime", default="lucifer")
     p.add_argument("--site", type=Path, help="site-packages of the prepared oracle venv")
     p.add_argument("--cache", type=Path, required=True)
-    p.add_argument("--abi", choices=PIN["wheels"], default="cp314t")
     p.add_argument("--work", type=Path, required=True, help="external raw XML/log directory")
     p.add_argument("--results", type=Path, default=ROOT / "results")
     p.add_argument("--pycache", type=Path, default=ROOT / "build/numpytest-pycache", help="bytecode cache root, one directory per runtime")
     p.add_argument("--collect", action="store_true", help="union oracle nodeids into expected.tsv")
     p.add_argument("--parallel", action="store_true")
-    p.add_argument("--oracle-runtime", default="cpython-3.14.10t", help="recorded oracle run the parallel lane is compared with")
+    p.add_argument("--oracle-runtime", default="cpython-3.15.2t", help="recorded oracle run the parallel lane is compared with")
     p.add_argument("--shard", action="append", help="installed numpy/ file or directory prefix; repeat to group files")
     p.add_argument("--timeout", type=int, default=540, help="whole shard timeout in seconds")
     args = parser.parse_args()
