@@ -23,3 +23,7 @@ The four programs pass in the plain, jit and jit-deopt lanes on repeated runs, a
 **2026-12-01T12:23:29Z**
 
 2026-12-01, from the first Lib/test and fuzz runs with -X lucifer_jit=always: 'Fatal Python error: Segmentation fault' in test_unittest (1102 cases lost), test_shutil (227), test_ipaddress (212), test_sax (192), test_asyncio.test_selector_events (131), test_urllib (106) and test_float (54); the fuzz suite's accel_diff merge cases exit -11 (7 cases). All pass with the JIT off.
+
+**2026-12-01T20:44:53Z**
+
+2026-12-01: tests/kernel/threads_shutdown's children now run with the lane's flags. In the default mode the runtime crashes at exit with daemon threads in 11 of 300 runs (5 of 100 with -X lucifer_jit=always, 0 of 300 with it off).
