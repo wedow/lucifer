@@ -17,8 +17,10 @@ In November 2026, Lucifer's clean-room Python 3.14t runtime (~240k lines, Python
 ## Core Architecture
 
 ### 1. Minimal CPython Hook Surface (`cpython/`)
-Only six upstream files carry Lucifer hooks (~80 lines total):
-- `Python/generated_cases.c.h` (`JUMP_BACKWARD_NO_JIT` hot backedge hook + inline tagged-int handling in `LOAD_ATTR_INSTANCE_VALUE` / `STORE_ATTR_INSTANCE_VALUE`).
+Eight upstream files carry hand-written Lucifer hooks (~135 lines total); six generated files (`generated_cases.c.h`, `executor_cases.c.h`, `test_cases.c.h`, `pycore_opcode_metadata.h`, `pycore_uop_ids.h`, `pycore_uop_metadata.h`) follow from them through `make regen-cases`:
+- `Python/bytecodes.c` (`JUMP_BACKWARD_NO_JIT` hot backedge hook + inline tagged-int handling in `LOAD_ATTR_INSTANCE_VALUE` / `STORE_ATTR_INSTANCE_VALUE`).
+- `Tools/cases_generator/analyzer.py` (lists the two hook functions as non-escaping).
+- `Modules/_testinternalcapi/interpreter.c` (`#include "lu_jit.h"` for the test module's copy of the interpreter).
 - `Objects/dictobject.c` (untagging inline tagged-int fields on `__dict__` materialization, `PyObject_GetAttr`, GC traverse/clear, and dealloc).
 - `Objects/codeobject.c` (`_kt_jit_code_dealloc` with a 256-bit lock-free Bloom filter for zero-cost cold shutdown).
 - `Python/pylifecycle.c` (`_lu_jit_init_config` reading `-X lucifer_jit=...` and `-X lucifer_stress=...`).

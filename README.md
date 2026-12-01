@@ -12,7 +12,7 @@ A fast, free-threaded drop-in Python built directly on upstream CPython 3.15.2t 
 ## Layout
 
 - `jit/` — Lucifer's in-process free-threaded trace-tree JIT (`lu_jit.h`, `lu_record.c`, `lu_opt.c`, `lu_emit_x64.c`).
-- `cpython/` — Upstream CPython 3.15.2 with minimal JIT hooks (~80 lines across `ceval.c`, `generated_cases.c.h`, `codeobject.c`, `dictobject.c`, `pylifecycle.c`, `Makefile.pre.in`).
+- `cpython/` — Upstream CPython 3.15.2 with minimal JIT hooks (~135 hand-edited lines across `bytecodes.c`, `dictobject.c`, `codeobject.c`, `pylifecycle.c`, `ceval.c`, `Makefile.pre.in`, `_testinternalcapi/interpreter.c`, `Tools/cases_generator/analyzer.py`, plus the six generated files that follow from `bytecodes.c`).
 - `tests/` — JIT correctness/deopt tests (`tests/jit/`), binary-level kernel & differential suites (`tests/kernel/`, `tests/diff/`), and harness tests (`tests/harness/`).
 - `tools/` — Conformance floor (`tools/floor`), daily scorecard (`tools/scorecard`), differential/fuzz/corpus harnesses.
 - `docs/ARCHITECTURE.md` — Architecture rationale and kill-test evidence.

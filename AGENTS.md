@@ -6,7 +6,7 @@
 
 ## Architecture Boundaries
 
-- `cpython/` is upstream CPython 3.15.2t with a minimal hook surface (~80 lines across `ceval.c`, `generated_cases.c.h`, `codeobject.c`, `dictobject.c`, `pylifecycle.c`, `Makefile.pre.in`). Keep CPython diffs tiny and surgical so upstream upgrades stay cheap.
+- `cpython/` is upstream CPython 3.15.2t with a minimal hook surface (~135 hand-edited lines across `bytecodes.c`, `dictobject.c`, `codeobject.c`, `pylifecycle.c`, `ceval.c`, `Makefile.pre.in`, `_testinternalcapi/interpreter.c`, `Tools/cases_generator/analyzer.py`, plus the six files `make regen-cases` generates from `bytecodes.c`). Interpreter hooks go in `bytecodes.c`, never in a generated file. Keep CPython diffs tiny and surgical so upstream upgrades stay cheap.
 - `jit/` holds Lucifer's in-process free-threaded trace-tree JIT (`lu_jit.h`, `lu_record.c`, `lu_opt.c`, `lu_emit_x64.c`). Put all recording, SSA optimization, register allocation, codegen, watcher logic, and deoptimization here.
 
 ## Workflow
