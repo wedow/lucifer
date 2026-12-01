@@ -8,7 +8,6 @@ it was on, and the batch resumes after it. Parts of a result that differ between
 case that does not match to WORK/results/GENERATOR-sSEED.jsonl.
 """
 import argparse
-import ast
 import hashlib
 import json
 import os
@@ -58,43 +57,24 @@ def fetch(entry, work):
     return path
 
 
-def drop_module_asserts(path):
-    """Module-level asserts check which implementation loaded (a C accelerator or pure Python), and
-    Lucifer implements some of those modules in Python; the cases still compare behaviour."""
-    source = path.read_text()
-    lines = source.splitlines(keepends=True)
-    for node in ast.parse(source).body:
-        if isinstance(node, ast.Assert):
-            lines[node.lineno - 1:node.end_lineno] = ['pass\n'] + ['\n'] * (node.end_lineno - node.lineno)
-    path.write_text(''.join(lines))
-
-
 def prepare(work):
-    """Unpack the generators, and a CPython tree of the locked grammar beside the vendored Lib and pegen.
-    Returns the difftest directory and the CPython tree."""
-    lock = {entry['name']: entry for entry in json.loads(LOCK.read_text())}
+    """Unpack the generators; returns their difftest directory."""
+    entry, = json.loads(LOCK.read_text())
     tree = work / 'python-formalization'
     if not tree.exists():
-        with tarfile.open(fetch(lock['python-formalization'], work)) as archive:
+        with tarfile.open(fetch(entry, work)) as archive:
             archive.extractall(work / 'unpack', filter='data')
-        (work / 'unpack').joinpath(lock['python-formalization']['tree']).rename(tree)
+        (work / 'unpack').joinpath(entry['tree']).rename(tree)
         (work / 'unpack').rmdir()
-        for script in (tree / 'difftest').glob('*.py'):
-            drop_module_asserts(script)
-    cpython = work / 'cpython'
-    if not cpython.exists():
-        (cpython / 'Grammar').mkdir(parents=True)
-        shutil.copy(fetch(lock['python.gram'], work), cpython / 'Grammar/python.gram')
-        for part in ('Lib', 'Tools'):
-            (cpython / part).symlink_to(ROOT / 'cpython' / part)
-    return tree / 'difftest', cpython
+    return tree / 'difftest'
 
 
 class Interpreter:
-    def __init__(self, command, difftest, cpython, timeout, memory):
+    def __init__(self, command, difftest, timeout, memory):
         self.command, self.difftest, self.timeout, self.memory = command, difftest, timeout, memory
+        # pygrammar_diff reads the grammar and pegen from the CPython tree the runtime is built from.
         self.env = dict(os.environ, PYTHONHASHSEED='0', PYTHONIOENCODING='utf-8', TZ='UTC',
-                        CPYTHON_SRC=str(cpython))
+                        CPYTHON_SRC=str(ROOT / 'cpython'))
 
     def limit(self):
         os.setsid()  # a group of its own, so a timeout also ends the children cases fork
@@ -138,8 +118,7 @@ class Interpreter:
 def fuzz(name, seed, count, batch, oracle, target, scratch, log):
     """Counts for one generator and seed; a record of each case that does not match goes to `log`."""
     spec = SPECS.get(name, name)
-    counts = {'generator': name, 'seed': seed, 'cases': count, 'match': 0, 'mismatch': 0, 'skip': 0,
-              'error': 0}
+    counts = {'generator': name, 'seed': seed, 'cases': count, 'match': 0, 'mismatch': 0, 'error': 0}
     dropped = None
     for start in range(0, count, batch):
         stop = min(start + batch, count)
@@ -166,7 +145,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('generators', nargs='*', choices=GENERATORS, metavar='GENERATOR',
                    help='difftest entry points (default: all of them)')
-    p.add_argument('--oracle', required=True, help='CPython 3.14t command')
+    p.add_argument('--oracle', required=True, help='CPython 3.15.2t command')
     p.add_argument('--python', default=str(ROOT / 'bin/lucifer'), help='target command as shell words')
     p.add_argument('--seed', type=int, action='append', help='repeatable (default: 0)')
     p.add_argument('--cases', type=int, default=1000, help='per generator and seed')
@@ -177,10 +156,10 @@ def main():
     args = p.parse_args()
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
-    difftest, cpython = prepare(work)
+    difftest = prepare(work)
     limits = (args.timeout, args.memory << 30)
-    oracle = Interpreter(shlex.split(args.oracle), difftest, cpython, *limits)
-    target = Interpreter(shlex.split(args.python), difftest, cpython, *limits)
+    oracle = Interpreter(shlex.split(args.oracle), difftest, *limits)
+    target = Interpreter(shlex.split(args.python), difftest, *limits)
     (work / 'results').mkdir(exist_ok=True)
     failed = False
     for name in args.generators or GENERATORS:

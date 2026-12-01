@@ -26,8 +26,6 @@ DRAWS, CASES = [], []
 
 def run_python(c):
     n, target = c["n"], os.environ.get("FAKE_TARGET")
-    if n % 11 == 5:
-        raise NameError("name 'frozendict' is not defined")
     if n == 29 and not target:
         os.abort()
     if target and n == 17:
@@ -54,14 +52,15 @@ class Comparison(unittest.TestCase):
         self.assertEqual(compare([{}, {'ok': '<A object at 0x7f00>'}], [{}, {'ok': '<A object at 0x5a>'}]),
                          'match')
         self.assertEqual(compare([{}, {'ok': '0x7f00'}], [{}, {'ok': '0x5a'}]), 'mismatch')
+        bad = lambda directory, line: {'msg': f'{directory}/Objects/tupleobject.c:{line}: bad argument'}
+        self.assertEqual(compare([{}, bad('/a/source', 40)], [{}, bad('/b/cpython', 40)]), 'match')
+        self.assertEqual(compare([{}, bad('/a/source', 40)], [{}, bad('/a/source', 43)]), 'mismatch')
         want, again = [{}, {'ok': [1, 7], 'id': 10}], [{}, {'ok': [1, 7], 'id': 20}]
         self.assertEqual(compare(want, [{}, {'ok': [1, 7], 'id': 30}], again), 'match')
         self.assertEqual(compare(want, [{}, {'ok': [1, 8], 'id': 30}], again), 'mismatch')
         self.assertEqual(compare(want, [{}, {'ok': [1, 7]}], again), 'mismatch')
 
     def test_oracle_without_result(self):
-        self.assertEqual(compare([{}, {'exc': 'NameError', 'msg': "name 'frozendict' is not defined"}],
-                                 [{}, {'ok': 1}]), 'skip')
         self.assertEqual(compare([{}, {'crash': 'exit -6'}], [{}, {'ok': 1}]), 'error')
         self.assertEqual(compare([{}, {'ok': 1}], [None, {'crash': 'exit -6'}]), 'mismatch')
 
@@ -85,7 +84,7 @@ def run_python(case):
 
 common.main(gen_case, run_python)
 ''')
-            oracle = Interpreter([sys.executable], difftest, difftest, 2, 4 << 30)
+            oracle = Interpreter([sys.executable], difftest, 2, 4 << 30)
             _, pairs = oracle.run('dictset_diff', 0, 0, 1, difftest / 'scratch')
         self.assertEqual(pairs, [[{'hashes': [0x1234, 0x5678]},
                                   {'ok': True, 'reprs': ['nan', 'nan'], 'set_size': 2}]])
@@ -95,15 +94,15 @@ common.main(gen_case, run_python)
             difftest = Path(temp)
             (difftest / 'common.py').write_text('def main(gen_case, run_python):\n    pass\n')
             (difftest / 'fake_diff.py').write_text(GENERATOR)
-            oracle = Interpreter([sys.executable], difftest, difftest, 2, 4 << 30)
-            target = Interpreter(['env', 'FAKE_TARGET=1', sys.executable], difftest, difftest, 2, 4 << 30)
+            oracle = Interpreter([sys.executable], difftest, 2, 4 << 30)
+            target = Interpreter(['env', 'FAKE_TARGET=1', sys.executable], difftest, 2, 4 << 30)
             log = io.StringIO()
             counts = fuzz('fake_diff', 0, 30, 8, oracle, target, difftest / 'scratch', log)
-        self.assertEqual({key: counts[key] for key in ('cases', 'match', 'mismatch', 'skip', 'error')},
-                         {'cases': 30, 'match': 20, 'mismatch': 6, 'skip': 3, 'error': 1})
-        self.assertEqual(counts['dropped'], {'none': 9, 'future': 0, 'error': 0})
+        self.assertEqual({key: counts[key] for key in ('cases', 'match', 'mismatch', 'error')},
+                         {'cases': 30, 'match': 23, 'mismatch': 6, 'error': 1})
+        self.assertEqual(counts['dropped'], {'none': 9, 'error': 0})
         records = {record['index']: record for record in map(json.loads, log.getvalue().splitlines())}
-        self.assertEqual(sorted(records), [3, 5, 7, 13, 16, 17, 23, 25, 27, 29])
+        self.assertEqual(sorted(records), [3, 7, 13, 17, 23, 25, 29])
         self.assertNotEqual(records[7]['target_case']['r'], records[7]['case']['r'])
         self.assertEqual(records[13]['oracle']['ok'], 13)
         self.assertEqual(records[13]['target']['ok'], 14)
