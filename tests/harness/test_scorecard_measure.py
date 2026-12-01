@@ -1,4 +1,4 @@
-"""Exercise scorecard statistics and event windows with recorded observations."""
+"""Exercise scorecard statistics with recorded observations."""
 import json
 import os
 from pathlib import Path
@@ -71,19 +71,6 @@ class ScorecardMeasurements(unittest.TestCase):
         SCORECARD['add_ratios']([stock, candidate])
         self.assertEqual(candidate['rps_over_cpython'], .5)
         self.assertEqual(stock['status'], 'request errors')
-
-    def test_churn_counts_first_build_during_measurement(self):
-        events = ['jit-ev 1.1 build cold ms 13.0 : first',
-                  'jit-ev 2.1 build late ms 1.5 : first',
-                  'jit-ev 2.2 build rebuilt ms 2.5 : guard',
-                  'jit-ev 2.3 kill stale',
-                  'jit-ev 3.1 kill shutdown']
-        counts = SCORECARD['jit_counts'](events, 2., 3.)
-        self.assertEqual(counts['post_builds'], 2)
-        self.assertEqual(counts['post_kills'], 1)
-        self.assertEqual(counts['post_compile_ms'], 4.)
-        self.assertEqual(counts['status'], 'churn')
-        self.assertEqual(SCORECARD['jit_counts'](events, 4., 5.)['status'], 'ok')
 
     def test_mean_uses_standard_error_and_student_t(self):
         low, high = SCORECARD["mean_interval"](10, 2, 5)

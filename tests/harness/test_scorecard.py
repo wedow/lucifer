@@ -27,11 +27,11 @@ class DailyScorecard(unittest.TestCase):
                                  seconds=1., seconds_low=.9, seconds_high=1.1, whole_mean_s=2.,
                                  whole_stdev_s=.2, whole_median_s=2., whole_min_s=1.7,
                                  whole_low_s=1.8, whole_high_s=2.2))
-                if runtime == "lucifer":
-                    builds = int(name == "CD")
+                if runtime == "pypy":
+                    loops = int(name == "CD")
                     rows.append(dict(card=5, program="awfy." + name, runtime=runtime,
-                                     post_builds=builds, post_kills=0, post_compile_ms=builds * .5,
-                                     status="churn" if builds else "ok"))
+                                     post_compiled_loops=loops, post_compile_ms=loops * .5,
+                                     status="churn" if loops else "ok"))
         rows.extend([
             dict(card=2, program="flask.8", runtime="lucifer", status="insufficient disjoint CPUs"),
             dict(card=2, program="flask.8.shared", runtime="lucifer", status="ok", rps=100),
@@ -80,8 +80,8 @@ class DailyScorecard(unittest.TestCase):
         self.assertIn("3/16", card["score"])
         self.assertTrue(any(r["kind"] == "detail" and r["program"] == "awfy.Mandelbrot"
                             and r["runtime"] == "go" and r["status"] != "ok" for r in data))
-        self.assertIn("FAIL", heads["churn"]["score"])
-        self.assertIn("1/2", heads["churn"]["score"])
+        self.assertIn("Lucifer not measured", heads["churn"]["score"])
+        self.assertIn("PyPy FAIL 1/2", heads["churn"]["score"])
         self.assertNotIn("2×", heads["web"]["score"])  # A shared client cannot qualify the disjoint layout.
         self.assertIn("insufficient disjoint CPUs", md)
         self.assertIn("compiled_pct", md)

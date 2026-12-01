@@ -149,37 +149,11 @@ def add_ratios(rows):
                         row[name + "_low"], row[name + "_high"] = low, high
 
 
-# Unit events are collected on a second execution. The ordinary timed
-# process never pays for the event logger's IR fingerprinting.
-def jit_counts(events, first, last):
-    """Count events completed in the measured replay window, including first builds."""
-    builds = kills = 0
-    compile_ms = 0.
-    logged = False
-    for line in events:
-        match = re.match(r"^jit-ev (\d+\.\d+) (build|putoff|kill) (.*)", line)
-        if not match:
-            continue
-        logged = True
-        stamp, event, detail = float(match[1]), match[2], match[3]
-        if not first <= stamp <= last:
-            continue
-        builds += event == "build"
-        kills += event == "kill"
-        if event in ("build", "putoff"):
-            duration = re.search(r"\bms ([\d.]+)", detail)
-            if not duration:
-                raise ValueError("missing JIT compile duration")
-            compile_ms += float(duration[1])
-    if not logged:
-        raise ValueError("missing JIT events")
-    return dict(status="churn" if builds or kills or compile_ms else "ok",
-                post_builds=builds, post_kills=kills, post_compile_ms=round(compile_ms, 3))
-
-
-# Source shared with the diagnostic workers. The PyPy profiler accounts for
-# tracing and backend time exclusively. A bridge extends an existing trace;
-# the freed counters advance when the GC releases a compiled loop token.
+# JIT churn is collected on a second execution from PyPy's counters: Lucifer's
+# JIT keeps no event log. Source shared with the diagnostic workers. The PyPy
+# profiler accounts for tracing and backend time exclusively. A bridge extends
+# an existing trace; the freed counters advance when the GC releases a compiled
+# loop token.
 PYPY_SNAPSHOT = """\
 def pypy_snapshot():
     import pypyjit
@@ -199,23 +173,20 @@ def pypy_counts(first, last):
     return result
 
 
-AWFY_CLOCKS = """\
-import os, sys, time
+AWFY_SNAPSHOTS = """\
+import os, sys
 from run import Run
-pypy = sys.implementation.name == "pypy"
 measure = Run.measure
 index = 0
-def stamped(self, bench):
+def snapshotted(self, bench):
     global index
-    if pypy and index == int(os.environ["WARMUP_COUNT"]):
+    if index == int(os.environ["WARMUP_COUNT"]):
         print("snapshot-first", repr(pypy_snapshot()), file=sys.stderr)
-    print("iteration-begin", time.time(), file=sys.stderr)
     measure(self, bench)
-    print("iteration-end", time.time(), file=sys.stderr)
     index += 1
-    if pypy and index == self._num_iterations:
+    if index == self._num_iterations:
         print("snapshot-last", repr(pypy_snapshot()), file=sys.stderr)
-Run.measure = stamped
+Run.measure = snapshotted
 import harness
 """
 
@@ -240,31 +211,18 @@ def awfy_samples(argv, source, name, driver):
     return [v * 1e-6 for v in samples]
 
 
-def awfy_telemetry(runtime, command, source, args, directory, driver):
+def awfy_telemetry(command, source, args, directory, driver):
     events = directory / "events.log"
     env = {**os.environ, "WARMUP_COUNT": str(AWFY_WARMUPS)}
-    code = AWFY_CLOCKS
-    if runtime == "pypy":
-        code = PYPY_SNAPSHOT + code
-    else:
-        env["LUCIFER_JIT_DEBUG"] = "units"
     with events.open("w") as log:
-        replay = subprocess.run(command + ["-u", "-c", code] + args, cwd=source, env=env,
+        replay = subprocess.run(command + ["-u", "-c", PYPY_SNAPSHOT + AWFY_SNAPSHOTS] + args, cwd=source, env=env,
                                 stdout=subprocess.PIPE, stderr=log, text=True, timeout=120)
     if replay.returncode or len(driver.parse_samples(args[0], replay.stdout)) != AWFY_WARMUPS + AWFY_VALUES:
         raise ValueError("incomplete event replay")
-    if runtime == "pypy":
-        with events.open() as log:
-            snapshots = {key: ast.literal_eval(data) for key, data in
-                         (line.split(" ", 1) for line in log if line.startswith("snapshot-"))}
-        return pypy_counts(snapshots["snapshot-first"], snapshots["snapshot-last"])
     with events.open() as log:
-        stamps = [line.split() for line in log if line.startswith(("iteration-begin ", "iteration-end "))]
-    if len(stamps) != 2 * (AWFY_WARMUPS + AWFY_VALUES) or any(row[0] != ("iteration-begin", "iteration-end")[i % 2] for i, row in enumerate(stamps)):
-        raise ValueError("incomplete event window")
-    first = float(stamps[2 * AWFY_WARMUPS][1])
-    with events.open() as log:
-        return jit_counts(log, first, float(stamps[-1][1]))
+        snapshots = {key: ast.literal_eval(data) for key, data in
+                     (line.split(" ", 1) for line in log if line.startswith("snapshot-"))}
+    return pypy_counts(snapshots["snapshot-first"], snapshots["snapshot-last"])
 
 
 def awfy_rows(runtime, command, scratch, names):
@@ -291,9 +249,9 @@ def awfy_rows(runtime, command, scratch, names):
         yield dict(card=1, program=program, runtime=runtime, status="ok", values=len(measured),
                    seconds=statistics.median(measured), seconds_low=low, seconds_high=high, **whole)
         churn = dict(card=5, program=program, runtime=runtime, status="not measured")
-        if runtime in ("lucifer", "pypy"):
+        if runtime == "pypy":
             try:
-                churn.update(awfy_telemetry(runtime, command, source, args, directory, driver))
+                churn.update(awfy_telemetry(command, source, args, directory, driver))
             except (KeyError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
                 churn["status"] = failure_reason(exc)
         yield churn
@@ -314,7 +272,7 @@ def cold_rows(runtime, command, site, scratch, names=None):
             directory.mkdir(parents=True, exist_ok=True)
             source = directory / "src"
             if not source.exists():
-                source.symlink_to(ROOT / "third_party/cpython")
+                source.symlink_to(ROOT / "cpython")
             try:
                 # These two pyperformance benchmarks launch precisely this child.
                 if kind == "pyperf":
@@ -393,10 +351,10 @@ def boundary_rows(runtime, command, site, scratch):
         except (KeyError, OSError, ValueError, subprocess.SubprocessError) as exc:
             row["status"] = failure_reason(exc)
         yield row
-        if runtime in ("pypy", "lucifer") and row["status"] == "ok":
+        if runtime == "pypy" and row["status"] == "ok":
             try:
-                replay, log = corpus_process(command, argv, site, runtime, directory / "replay", 1, jit=True)
-                churn.update(replay_churn(runtime, replay[operation], log))
+                replay, _ = corpus_process(command, argv, site, runtime, directory / "replay", 1, pypy_stats=True)
+                churn.update(replay_churn(replay[operation]))
             except (KeyError, OSError, ValueError, subprocess.SubprocessError) as exc:
                 churn["telemetry"] = failure_reason(exc)
         yield churn
@@ -435,23 +393,13 @@ def perf_child(stack, args, scratch, pid):
 def compiled_ranges(pid, runtime):
     if runtime != 'lucifer':
         return []
-    # codemem.c maps each shared anonymous chunk twice. Match the executable
-    # view to a writable view of the same shmem inode, ignoring other mappings.
-    maps = Path(f'/proc/{pid}/maps').read_text().splitlines()
-    writable = set()
-    executable = []
-    for line in maps:
-        fields = line.split(None, 5)
-        if len(fields) != 6 or fields[5] != '/dev/zero (deleted)' or fields[4] == '0':
-            continue
-        address, perms, offset, device, inode, _ = fields
-        key = offset, device, inode
-        if perms == 'rw-s':
-            writable.add(key)
-        elif perms == 'r-xs':
-            lo, hi = (int(i, 16) for i in address.split('-'))
-            executable.append((lo, hi, key))
-    return [(lo, hi) for lo, hi, key in executable if key in writable]
+    # jit/lu_emit_x64.c emits into one private anonymous read-write-execute arena.
+    ranges = []
+    for line in Path(f'/proc/{pid}/maps').read_text().splitlines():
+        fields = line.split()
+        if len(fields) == 5 and fields[1] == 'rwxp':
+            ranges.append(tuple(int(i, 16) for i in fields[0].split('-')))
+    return ranges
 
 
 def app_leaf(ip, sym, image, compiled, executable):
@@ -459,7 +407,7 @@ def app_leaf(ip, sym, image, compiled, executable):
         return 'kernel'
     if any(lo <= ip < hi for lo, hi in compiled):
         return 'compiled'
-    if sym.startswith(('eval_frame', '_PyEval_EvalFrameDefault', 'pypy_g_dispatch_bytecode',
+    if sym.startswith(('_PyEval_EvalFrameDefault', 'pypy_g_dispatch_bytecode',
                        'pypy_g_PyFrame_dispatch')):
         return 'interpreter'
     if ('.cpython-' in image or '.pypy' in image or '.abi3.so' in image
@@ -552,10 +500,8 @@ def flask_layouts(web):
                 yield f'flask.{n}.shared', shared[:n], client, 'shared-client'
 
 
-def flask_command(command, site, log, events=False):
+def flask_command(command, site, log):
     args = ['env', f'PYTHONPATH={site}', 'PYTHONDONTWRITEBYTECODE=1']
-    if events:
-        args += ['LUCIFER_JIT_DEBUG=units']
     # The web driver inherits stderr. Redirect just this server and preserve
     # its PID across exec so perf observes the application and its threads.
     return shlex.join(['sh', '-c', 'exec "$@" 2>"$0"', str(log), *args, *command])
@@ -652,24 +598,19 @@ def flask_whole(web, runtime, command, site, out, cpus, client, reference):
 
 
 def flask_churn(runtime, web, args, command, site, out, cpus, client):
-    if runtime not in ("lucifer", "pypy"):
+    if runtime != "pypy":
         return dict(status="not measured")
-    pypy = runtime == "pypy"
-    log = out / "events.log"
-    cmd = command + ["-c", PYPY_SNAPSHOT + PYPY_FLASK] if pypy else command
-    with flask_server(web, flask_command(cmd, site, log, events=not pypy), cpus) as server:
-        pid = flask_pid(server) if pypy else None
+    cmd = command + ["-c", PYPY_SNAPSHOT + PYPY_FLASK]
+    with flask_server(web, flask_command(cmd, site, out / "replay.log"), cpus) as server:
+        pid = flask_pid(server)
         web.wrk(args, server.port, args.warmup, client)
-        before = flask_snapshot(server, pid) if pypy else time.time()
+        before = flask_snapshot(server, pid)
         window = web.wrk(args, server.port, args.duration, client)
-        after = flask_snapshot(server, pid) if pypy else time.time()
+        after = flask_snapshot(server, pid)
         if not window["requests"] or window["errors"] or server.process.poll() is not None:
             raise ValueError("failed requests during JIT replay")
     (out / "replay.json").write_text(json.dumps(dict(before=before, after=after, window=window)))
-    if pypy:
-        return pypy_counts(before, after)
-    with log.open(errors="replace") as stream:
-        return jit_counts(stream, before, after)
+    return pypy_counts(before, after)
 
 
 def flask_rows(runtime, command, site, scratch):
@@ -751,13 +692,13 @@ def flask_profile_rows(runtime, command, site, scratch):
         yield row
 
 
-# Run the pinned benchmark's own task and clock. Timing, profiling and JIT
-# event collection use disjoint windows. The benchmark source is unchanged.
+# Run the pinned benchmark's own task and clock. Timing, profiling and PyPy's
+# JIT counters use disjoint runs. The benchmark source is unchanged.
 CORPUS_WARMUPS = 3
 CORPUS_VALUES = 8
 
 CORPUS_WORKER = """
-import builtins, json, math, os, runpy, sys, time
+import builtins, json, math, os, runpy, sys
 import pyperf
 from pyperf._command import BenchCommandTask
 from pyperf._worker import WorkerTask
@@ -768,8 +709,8 @@ with open(os.environ["SCORECARD_STDOUT"], "w") as log:
 mode = os.environ["SCORECARD_OBSERVER"]
 snapshot = os.environ.get("SCORECARD_PYPY_STATS")
 if os.environ["SCORECARD_RUNTIME"] == "cpython":
-    if sys.version_info[:2] != (3, 14) or sys.abiflags != 't' or sys._is_gil_enabled():
-        raise ValueError("classification requires CPython 3.14t with GIL disabled")
+    if sys.version_info[:3] != (3, 15, 2) or sys.abiflags != 't' or sys._is_gil_enabled():
+        raise ValueError("classification requires CPython 3.15.2t with GIL disabled")
 
 original_values = WorkerTask._compute_values
 original_worker = pyperf.Runner._worker
@@ -778,9 +719,7 @@ def values(self, dest, count, **kwargs):
     if kwargs.get("is_warmup"):
         return original_values(self, dest, count, **kwargs)
     first_snap = pypy_snapshot() if snapshot else None
-    first = time.time()
     original_values(self, dest, count, **kwargs)
-    self.scorecard_window = [first, time.time()]
     self.scorecard_snapshots = [first_snap, pypy_snapshot()] if snapshot else []
 
 def worker(self, task):
@@ -788,7 +727,7 @@ def worker(self, task):
     measured = bench.get_values()
     ops = task.loops * (task.inner_loops or 1)
     event = dict(task=task.name, pid=os.getpid(), ops=ops, values=measured,
-                 mean=bench.mean(), stdev=bench.stdev(), window=task.scorecard_window,
+                 mean=bench.mean(), stdev=bench.stdev(),
                  snapshots=task.scorecard_snapshots, version=sys.version.split()[0],
                  gil_enabled=sys._is_gil_enabled() if hasattr(sys, "_is_gil_enabled") else None)
     # bench_command records the actual child argv in the benchmark metadata.
@@ -880,7 +819,7 @@ def native_sample_periods(data, executable):
             if symbol.startswith("_PyEval_EvalFrameDefault"):
                 break
             stack.append((image, offset))
-            if offset and (image == executable or Path(image).name.startswith("libpython3.14")):
+            if offset and (image == executable or Path(image).name.startswith("libpython3.15")):
                 addresses.setdefault(image, set()).add(offset)
         traces.append((int(period), stack))
     module = set()
@@ -897,7 +836,7 @@ def native_sample_periods(data, executable):
                 module.add((image, offset))
     total = sum(weight for weight, stack in traces)
     native = sum(weight for weight, stack in traces if any(
-        frame in module or "/lib-dynload/" in frame[0] or ".cpython-314t-" in frame[0]
+        frame in module or "/lib-dynload/" in frame[0] or ".cpython-315t-" in frame[0]
         or ("/site-packages/" in frame[0] and ".so" in frame[0])
         or re.search(r"/lib(?:sqlite3|expat|mpdec|ssl|crypto|zstd)\.so", frame[0]) for frame in stack))
     if not total or len(traces) < 10:
@@ -932,11 +871,10 @@ def native_window(pid, sample, scratch):
     return samples
 
 
-def corpus_process(command, argv, site, runtime, directory, loops, observer="", jit=False):
+def corpus_process(command, argv, site, runtime, directory, loops, observer="", pypy_stats=False):
     """Collect each named pyperf subbenchmark in its real execution order."""
     directory.mkdir(parents=True, exist_ok=True)
     worker = directory / "worker.py"
-    pypy_stats = jit and runtime == "pypy"
     worker.write_text((PYPY_SNAPSHOT if pypy_stats else "") + CORPUS_WORKER)
     # Budget for all three warmups as well as the measured values.
     deadline = time.monotonic() + 180
@@ -949,8 +887,6 @@ def corpus_process(command, argv, site, runtime, directory, loops, observer="", 
             env["PYTHON_GIL"] = "0"
         if pypy_stats:
             env["SCORECARD_PYPY_STATS"] = "1"
-        elif jit:
-            env["LUCIFER_JIT_DEBUG"] = "units"
         cmd = command + [str(worker), *argv, "--worker", "-l", str(loops),
                          "-w", str(CORPUS_WARMUPS), "-n", str(CORPUS_VALUES)]
         proc = subprocess.Popen(cmd, cwd=directory, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -1006,13 +942,10 @@ def stderr_digest(path, site):
     return hashlib.sha256(data).hexdigest()
 
 
-def replay_churn(runtime, event, log):
+def replay_churn(event):
     try:
-        if runtime == "pypy":
-            return pypy_counts(*event["snapshots"])
-        with log.open() as stream:
-            return jit_counts(stream, *event["window"])
-    except (OSError, ValueError) as exc:
+        return pypy_counts(*event["snapshots"])
+    except (KeyError, ValueError) as exc:
         return dict(status="not measured", telemetry=failure_reason(exc))
 
 
@@ -1066,10 +999,10 @@ def corpus_rows(runtime, command, site, scratch, names, classification_root=None
                 yield dict(raw, **meta, card=5, status="not measured", telemetry=failure_reason(exc))
             continue
         replay, replay_error = {}, ""
-        if runtime in ("lucifer", "pypy") and card != 3:
+        if runtime == "pypy" and card != 3:
             try:
-                replay, log = corpus_process(command, programs[name], site, runtime, directory / runtime / "replay",
-                                             ref["loops"], jit=True)
+                replay, _ = corpus_process(command, programs[name], site, runtime, directory / runtime / "replay",
+                                           ref["loops"], pypy_stats=True)
                 if sorted(replay) != sorted(tasks):
                     raise ValueError("incomplete event replay")
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
@@ -1103,15 +1036,15 @@ def corpus_rows(runtime, command, site, scratch, names, classification_root=None
                           unit="pyperf operation")
             if card == 2:
                 timing.update({k: v for k, v in event.items() if k not in (
-                    "values", "mean", "stdev", "window", "ops", "task", "pid", "version", "gil_enabled",
+                    "values", "mean", "stdev", "ops", "task", "pid", "version", "gil_enabled",
                     "snapshots", "command_args")})
             yield timing
             churn = dict(raw, program=ident, card=5, status="not measured")
-            if runtime in ("lucifer", "pypy"):
+            if runtime == "pypy":
                 if replay_error:
                     churn["telemetry"] = replay_error
                 else:
-                    churn.update(replay_churn(runtime, replay[task], log))
+                    churn.update(replay_churn(replay[task]))
             yield churn
 
 
@@ -1272,7 +1205,7 @@ def daily_headlines(rows, out):
 
 
 def headline_table(headlines):
-    lines = ["## Scorecards", "", "Stock is CPython 3.14t. Ratios compare Lucifer time to the reference. "
+    lines = ["## Scorecards", "", "Stock is CPython 3.15.2t. Ratios compare Lucifer time to the reference. "
              "The Flask CPU layouts compare requests/s on disjoint server and client CPUs. "
              "Within each group the geometric mean gives each program one vote. A multi-task program sums its "
              "task times before division. Failed runs count against coverage. Bounds propagate each timing’s "
@@ -1358,7 +1291,7 @@ def repeat_fields(rows, repeats):
 
 
 def runtime_command(runtime):
-    key, fallback = {"cpython": ("ORACLE_T", "python3.14t"), "lucifer": ("LUCIFER", str(ROOT / "bin/lucifer")),
+    key, fallback = {"cpython": ("ORACLE_T", "python3.15t"), "lucifer": ("LUCIFER", str(ROOT / "bin/lucifer")),
                      "pypy": ("PYPY", "pypy3"), "go": ("AWFY_GO", "awfy-go")}[runtime]
     name = os.environ.get(key, fallback)
     path = shutil.which(name)
@@ -1386,26 +1319,16 @@ def arm(section, runtime, site, scratch):
         return
     if section == "awfy":
         yield from awfy_rows(runtime, target, scratch, sorted(bench_tool("awfy").INNER))
-        if runtime != "lucifer":
-            return
+        return
     corpus = bench_tool("corpus")
     names = sorted((corpus.pyperformance(site).keys() | corpus.EXCLUDED.keys()) - set(corpus.STARTUP))
     mid = len(names) // 2
-    # Lucifer's async replays dominate the first part of the manifest. Time
-    # its first fifth with the cold programs, and its next fifth with AWFY.
-    # Split the remaining manifests between the two corpus-only arms.
-    split = len(names) // 5 if runtime == "lucifer" else mid
-    tail = 4 * len(names) // 5 if runtime == "lucifer" else len(names)
     if section == "corpus":
         yield from cold_rows(runtime, command, site, scratch)
         yield from boundary_rows(runtime, target, site, scratch)
-        names = names[:split]
-    elif section == "awfy":
-        names = names[split:2 * split]
-    elif section == "corpus-rest":
-        names = names[mid:tail]
+        names = names[:mid]
     else:
-        names = names[2 * split:mid] + names[tail:]
+        names = names[mid:]
     yield from corpus_rows(runtime, target, site, scratch, names)
 
 
@@ -1532,8 +1455,8 @@ def write_summary(out, rows, issues, source, elapsed, gates_path=None, runtimes=
         "Whole-process columns report hyperfine’s mean, sample standard deviation, median and minimum, in seconds.",
         "Pyperf reports mean seconds per operation after warm-up. The stock native share includes callees up "
         "to Python re-entry. The boundary programs measure boxed calls into a native module.",
-        "Lucifer’s event log counts every build, kill and millisecond spent compiling during the measured "
-        "iterations. Any measured churn fails the card. PyPy reports available loop and bridge counters.",
+        "PyPy reports loop and bridge counters and its tracing and backend time over the measured iterations. "
+        "Lucifer’s JIT keeps no event log, so its rows are not measured. Any measured churn fails the card.",
     ]
     for card, title in enumerate(titles, 1):
         group = [r for r in rows if r["card"] == card]
@@ -1636,7 +1559,7 @@ def main():
                    help="measure five paired repeats on representative rows of a previous run, then render it")
     p.add_argument("--gates", type=Path, metavar="CSV", help="include the daily correctness gate results")
     p.add_argument("--summarize", type=Path, metavar="RUN", help="render a completed scratch run again")
-    p.add_argument("--section", choices=["awfy", "corpus", "corpus-rest", "corpus-tail", "web", "repeat"], help=argparse.SUPPRESS)
+    p.add_argument("--section", choices=["awfy", "corpus", "corpus-rest", "web", "repeat"], help=argparse.SUPPRESS)
     p.add_argument("--receipt", type=Path, help=argparse.SUPPRESS)
     args = p.parse_args()
     if args.repeatability:
@@ -1702,8 +1625,6 @@ def main():
     short_awfy = [r for r in runtimes if r in ("pypy", "go")]
     if short_awfy:
         jobs.append(("awfy", short_awfy))
-    if "lucifer" in python:
-        jobs.append(("corpus-tail", ["lucifer"]))
     if python:
         jobs.append(("web", python))
     source = revision()

@@ -35,7 +35,6 @@ class CorpusStatistics(unittest.TestCase):
         self.assertEqual(event["values"], [1, 3] * 4)
         self.assertEqual(event["mean"], 2)
         self.assertAlmostEqual(event["stdev"], (8 / 7) ** .5)
-        self.assertLessEqual(*event["window"])
 
     def test_noisy_measurement_and_post_warmup_churn(self):
         (ROOT / "build").mkdir(exist_ok=True)
@@ -46,18 +45,16 @@ class CorpusStatistics(unittest.TestCase):
             reference = {"pyperformance-warm.noisy": {
                 "loops": 4, "check": ["noisy", hashlib.sha256(b"").hexdigest()]}}
             inputs = (SimpleNamespace(STARTUP=()), {"noisy": ["bench.py"]}, reference)
+            first = dict(tracing_ms=10, backend_ms=4, compiled_loops=5, compiled_bridges=2,
+                         freed_loops=0, freed_bridges=0)
             event = dict(values=[1, 3] * 4, ops=4, mean=2, stdev=(8 / 7) ** .5,
-                         window=[10, 18])
-            log = root / "events"
-            log.write_text("jit-ev 9.0 build warm ms 4: first\n"
-                           "jit-ev 11.0 build work ms 3: first\n"
-                           "jit-ev 20.0 kill after\n")
-            run = Mock(side_effect=[({"noisy": event}, stderr), ({"noisy": event}, log)])
+                         snapshots=[first, dict(first, tracing_ms=12, backend_ms=5, compiled_bridges=3)])
+            run = Mock(side_effect=[({"noisy": event}, stderr), ({"noisy": event}, stderr)])
             whole = Mock(return_value=dict(whole_mean_s=7, whole_status="ok"))
             with patch.dict(CORPUS_ROWS.__globals__, corpus_inputs=lambda _: inputs,
                             corpus_process=run, corpus_classification=lambda *_: (4, "mixed"),
                             hyperfine=whole):
-                rows = list(CORPUS_ROWS("lucifer", ["candidate"], root, root, ["noisy"]))
+                rows = list(CORPUS_ROWS("pypy", ["candidate"], root, root, ["noisy"]))
         timing = next(r for r in rows if r["card"] == 4)
         self.assertEqual(timing["status"], "ok")
         self.assertEqual(timing["seconds"], 2)
@@ -65,7 +62,8 @@ class CorpusStatistics(unittest.TestCase):
         self.assertEqual(timing["whole_mean_s"], 7)
         churn = next(r for r in rows if r["card"] == 5)
         self.assertEqual(churn["status"], "churn")
-        self.assertEqual((churn["post_builds"], churn["post_kills"], churn["post_compile_ms"]), (1, 0, 3))
+        self.assertEqual((churn["post_compiled_loops"], churn["post_compiled_bridges"], churn["post_compile_ms"]),
+                         (0, 1, 3))
 
 
 if __name__ == "__main__":
