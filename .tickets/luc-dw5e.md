@@ -31,3 +31,7 @@ From a clean checkout every gate in AGENTS.md runs and reports real results agai
 **2026-12-01T20:46:56Z**
 
 2026-12-01: round 3 landed (f4b15e85 numpy, 2fefa9ac PyPI corpus, 354d690b free-threading corpus, cb7e89b8 off baselines). What is left of the package corpora is luc-vhc8. Still pinned to 3.14: tools/bench, tools/scorecard, tools/scorecard-gates and tests/harness/test_scorecard_gates.py, tools/validation/skip-audit, tools/readme/stats, results/corpus-reference.json.
+
+**2026-12-01T22:36:05Z**
+
+2026-12-01: round 4 landed: tools/bench, tools/scorecard, tools/scorecard-gates, tools/validation/skip-audit and tools/readme/stats target 3.15.2t. No tool in tools/ names 3.14 any more. Left before the scorecard can run: re-record results/corpus-reference.json on a quiet host ('tools/bench/corpus prepare build/corpus/site' then 'tools/bench/corpus refresh build/corpus/site results/corpus-reference.json --run ORACLE'; the lock changed: pydantic 2.14.0 with pydantic_core 2.50.0, the first pair with a cp315t wheel), and a pinned Flask site for the web card (WEB_SITE is not locked anywhere). psutil 7.2.2 has no cp315t wheel and is reported as unresolved by the pyperformance panel. The README table still shows the 3.14-era numbers until a scorecard run regenerates it. The remaining package-corpus work is luc-vhc8.
