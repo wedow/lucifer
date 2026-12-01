@@ -1,0 +1,31 @@
+{
+ "jitcheck": {
+  "runs": 1,
+  "seconds": 1,
+  "flaky": []
+ },
+ "difftest": {
+  "runs": 1,
+  "seconds": 158,
+  "flaky": []
+ },
+ "fuzzdiff": {
+  "runs": 1,
+  "seconds": 4404,
+  "flaky": []
+ },
+ "kernel": {
+  "runs": 1,
+  "seconds": 3574,
+  "flaky": []
+ },
+ "libtest": {
+  "runs": 1,
+  "seconds": 6770,
+  "flaky": []
+ },
+ "wall": {
+  "seconds": 555,
+  "jobs": 8
+ }
+}
