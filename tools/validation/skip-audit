@@ -32,7 +32,10 @@ def statuses(path):
         return {r['id']: r['status'] for r in csv.DictReader(stream, delimiter='\t')}
 
 
-def audit(root, legacy_raw=None):
+RUNTIME = 'cpython-3.15.2t'
+
+
+def audit(root):
     counts = Counter()
     extra_counts = Counter()
     module_reasons = {}
@@ -43,69 +46,46 @@ def audit(root, legacy_raw=None):
         omitted = set()
         if profile:
             all_ids = {i for b in inventory.values() for e in b.values() for i in e['cases']}
-            generated = {i for b in ('gil', 'free-threaded') for e in profile[b].values() for i in e['cases']}
+            generated = {i for e in profile['free-threaded'].values() for i in e['cases']}
             omitted = all_ids - generated
-        for runtime in ('cpython-3.14.10', 'cpython-3.14.10t'):
-            rows = statuses(directory / (runtime + '.tsv'))
-            reasons = {}
-            all_reasons = {}
-            if suite == 'libtest':
-                metadata = json.loads((directory / (runtime + '.json')).read_text())
-                for entry in metadata['modules'].values():
-                    reasons.update(entry.get('skip_reasons', {}))
-                    for ident, values in entry.get('additional_skip_reasons', {}).items():
-                        all_reasons.setdefault(ident, set()).update(values)
-                module_reasons[runtime] = {}
-                for name, entry in metadata['modules'].items():
-                    if entry.get('state') not in ('SKIPPED', 'RESOURCE_DENIED'):
-                        continue
-                    reason = entry.get('skip_reason')
-                    if reason is None and legacy_raw:
-                        log = legacy_raw / runtime / name / 'output.log'
-                        match = re.search(r' skipped -- (.+)', log.read_text(errors='replace')) if log.exists() else None
-                        reason = match[1] if match else None
-                    reason = re.sub(r'(?<!\w)/[^\s\"\'<>;,]+', '<path>', reason or 'unrecorded module skip reason')
-                    module_reasons[runtime][name] = dict(reason=reason, category=category(reason))
-                if legacy_raw:
-                    # Initial metadata omitted per-case reasons. Recover the
-                    # original observations, leaving the suite and IDs unchanged.
-                    observed = {}
-                    for path in (legacy_raw / runtime).glob('*/events.jsonl'):
-                        for line in path.read_text().splitlines():
-                            event = json.loads(line)
-                            if event.get('status') != 'SKIP':
-                                continue
-                            ident = event['id']
-                            match = re.fullmatch(r'(?:setUp|tearDown)(?:Class|Module) \((.+)\)', ident)
-                            targets = [i for i in rows if i.startswith(match[1] + '.')] if match else [ident]
-                            for ident in targets:
-                                observed[ident] = event.get('reason', '')
-                                all_reasons.setdefault(ident, set()).add(event.get('reason', ''))
-                    for ident, value in observed.items():
-                        reasons.setdefault(ident, value)
-                build = inventory['free-threaded' if runtime.endswith('t') else 'gil']
-                available = {i for e in build.values() for i in e['cases']}
-                for ident in rows:
-                    if ident in omitted:
-                        reasons.setdefault(ident, 'resource-profile omission (conditional generation)')
-                    elif ident not in available:
-                        reasons.setdefault(ident, 'not collected by this ABI build (union inventory)')
-            else:
-                # A newer shard supersedes older overlapping shard diagnostics.
-                records = [(p.name, json.loads(p.read_text())) for p in directory.glob(runtime + '-*.json')]
-                for _, record in sorted(records, key=lambda pair: (pair[1].get('recorded_at', ''), pair[0])):
-                    reasons.update(record.get('reasons', {}))
-            for ident, status in rows.items():
-                if status != 'SKIP':
+        runtime = RUNTIME
+        rows = statuses(directory / (runtime + '.tsv'))
+        reasons = {}
+        all_reasons = {}
+        if suite == 'libtest':
+            metadata = json.loads((directory / (runtime + '.json')).read_text())
+            for entry in metadata['modules'].values():
+                reasons.update(entry.get('skip_reasons', {}))
+                for ident, values in entry.get('additional_skip_reasons', {}).items():
+                    all_reasons.setdefault(ident, set()).update(values)
+            module_reasons[runtime] = {}
+            for name, entry in metadata['modules'].items():
+                if entry.get('state') not in ('SKIPPED', 'RESOURCE_DENIED'):
                     continue
-                reason = re.sub(r'(?<!\w)/[^\s\"\'<>;,]+', '<path>', reasons.get(ident, 'unrecorded skip reason')) or '(empty upstream reason)'
-                counts[category(reason), reason, suite, runtime] += 1
-                extras = {re.sub(r'(?<!\w)/[^\s\"\'<>;,]+', '<path>', extra) or '(empty upstream reason)'
-                          for extra in all_reasons.get(ident, set())}
-                for extra in extras:
-                    if extra != reason:
-                        extra_counts[category(extra), extra, suite, runtime] += 1
-    columns = [(s, r) for s in ('libtest', 'numpytest') for r in ('cpython-3.14.10', 'cpython-3.14.10t')]
+                reason = re.sub(r'(?<!\w)/[^\s\"\'<>;,]+', '<path>', entry.get('skip_reason') or 'unrecorded module skip reason')
+                module_reasons[runtime][name] = dict(reason=reason, category=category(reason))
+            available = {i for e in inventory['free-threaded'].values() for i in e['cases']}
+            for ident in rows:
+                if ident in omitted:
+                    reasons.setdefault(ident, 'resource-profile omission (conditional generation)')
+                elif ident not in available:
+                    reasons.setdefault(ident, 'not collected by this ABI build (union inventory)')
+        else:
+            # A newer shard supersedes older overlapping shard diagnostics.
+            records = [(p.name, json.loads(p.read_text())) for p in directory.glob(runtime + '-*.json')]
+            for _, record in sorted(records, key=lambda pair: (pair[1].get('recorded_at', ''), pair[0])):
+                reasons.update(record.get('reasons', {}))
+        for ident, status in rows.items():
+            if status != 'SKIP':
+                continue
+            reason = re.sub(r'(?<!\w)/[^\s\"\'<>;,]+', '<path>', reasons.get(ident, 'unrecorded skip reason')) or '(empty upstream reason)'
+            counts[category(reason), reason, suite, runtime] += 1
+            extras = {re.sub(r'(?<!\w)/[^\s\"\'<>;,]+', '<path>', extra) or '(empty upstream reason)'
+                      for extra in all_reasons.get(ident, set())}
+            for extra in extras:
+                if extra != reason:
+                    extra_counts[category(extra), extra, suite, runtime] += 1
+    columns = [(s, RUNTIME) for s in ('libtest', 'numpytest')]
     return dict(cases=[dict(category=cat, reason=reason, counts={s + '/' + r: counts[cat, reason, s, r] for s, r in columns})
                       for cat, reason in sorted({(c, r) for c, r, _, _ in counts})],
                 subtests=[dict(category=cat, reason=reason, counts={s + '/' + r: extra_counts[cat, reason, s, r] for s, r in columns})
@@ -116,10 +96,9 @@ def audit(root, legacy_raw=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--results', type=Path, default=Path(__file__).resolve().parents[2] / 'results')
-    parser.add_argument('--legacy-raw', type=Path)
     parser.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
-    rows = audit(args.results, args.legacy_raw)
+    rows = audit(args.results)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(rows, indent=2, sort_keys=True) + '\n')
     print(len({(row['category'], row['reason']) for section in ('cases', 'subtests') for row in rows[section]}),
