@@ -85,7 +85,7 @@ def main():
         else:
             code = "import sys, sysconfig\n"
             if name == "runtime.version":
-                code += "assert sys.version_info[:2] == (3, 14), sys.version\n"
+                code += "assert sys.version_info[:2] == (3, 15), sys.version\n"
             elif name == "runtime.abi":
                 code += f"assert bool(sysconfig.get_config_var('Py_GIL_DISABLED')) is {args.disable_gil!r}\n"
                 code += f"assert sys.abiflags == {'t' if args.disable_gil else ''!r}, sys.abiflags\n"

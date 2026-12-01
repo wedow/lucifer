@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "tools/oracle/build-cpython"
 CHECK = ROOT / "tools/oracle/check"
 SCOREBOARD = ROOT / "tools/scoreboard"
-COMMIT = "b703b2c5e704341d61e367b9b940b77ed11dded0"
+COMMIT = "5e58eaad7c58df58dfa8ea549c87996e01dd1077"
 REPOSITORY = "https://github.com/python/cpython"
 
 # Minimal executable toolchain records the builder's process boundary contract.
@@ -27,12 +27,12 @@ name = pathlib.Path(sys.argv[0]).name
 args = sys.argv[1:]
 with open(os.environ["TRACE"], "a") as stream:
     stream.write(json.dumps([name, args, os.environ.get("CFLAGS")]) + "\n")
-commit = "b703b2c5e704341d61e367b9b940b77ed11dded0"
+commit = "5e58eaad7c58df58dfa8ea549c87996e01dd1077"
 if name == "cc":
     print("test compiler 1.0")
 elif name == "git":
     if args[0] == "ls-remote":
-        print(os.environ.get("FAKE_COMMIT", commit) + "\trefs/tags/v3.14.10^{}")
+        print(os.environ.get("FAKE_COMMIT", commit) + "\trefs/tags/v3.15.2^{}")
     elif args[0] == "clone":
         source = pathlib.Path(args[-1])
         source.mkdir()
@@ -55,7 +55,7 @@ elif name == "make":
         prefix, disabled = json.loads(pathlib.Path("state.json").read_text())
         directory = pathlib.Path(destination + prefix) / "bin"
         directory.mkdir(parents=True, exist_ok=True)
-        target = directory / ("python3.14t" if disabled else "python3.14")
+        target = directory / ("python3.15t" if disabled else "python3.15")
         shutil.copyfile(__file__, target)
         target.chmod(0o755)
         if os.environ.get("FAKE_INSTALL_FAIL"):
@@ -93,7 +93,7 @@ class BuilderTests(Commands):
         self.prefix = self.directory / "prefix with ' quote"
 
     def build(self, *flags):
-        return self.invoke([BUILD, "v3.14.10", self.prefix, *flags], env=self.environment)
+        return self.invoke([BUILD, "v3.15.2", self.prefix, *flags], env=self.environment)
 
     def calls(self):
         return [json.loads(line) for line in self.trace.read_text().splitlines()]
@@ -104,18 +104,19 @@ class BuilderTests(Commands):
                 self.prefix = self.directory / ("prefix with ' quote" + suffix)
                 result = self.build(*flags)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertTrue((self.prefix / ("bin/python3.14" + suffix)).is_file())
+                self.assertTrue((self.prefix / ("bin/python3.15" + suffix)).is_file())
                 info = (self.prefix / "ORACLE-INFO").read_text()
-                self.assertIn("TAG=v3.14.10\nCOMMIT=" + COMMIT, info)
+                self.assertIn("TAG=v3.15.2\nCOMMIT=" + COMMIT, info)
                 line = next(line for line in info.splitlines() if line.startswith("CONFIGURE_COMMAND="))
                 words = shlex.split(line.split("=", 1)[1])
                 self.assertIn("--prefix=" + str(self.prefix), words)
                 self.assertIn("--enable-optimizations=no", words)
-                self.assertIn("CFLAGS=-O2", words)
+                self.assertIn("CFLAGS=-O2 -g", words)
+                self.assertIn("--without-ensurepip", words)
                 self.assertEqual("--disable-gil" in words, bool(suffix))
                 calls = self.calls()
                 clone = next(call for call in calls if call[0] == "git" and call[1][0] == "clone")
-                self.assertEqual(clone[1][1:6], ["--depth", "1", "--single-branch", "--branch", "v3.14.10"])
+                self.assertEqual(clone[1][1:6], ["--depth", "1", "--single-branch", "--branch", "v3.15.2"])
                 self.assertIn(REPOSITORY, clone[1])
                 makes = sum(call[0] == "make" for call in calls)
                 repeat = self.build(*flags)
@@ -133,7 +134,7 @@ class BuilderTests(Commands):
 
     def test_rebuild_reconfigures_and_preserves_install_on_failure(self):
         self.assertEqual(self.build().returncode, 0)
-        binary = self.prefix / 'bin/python3.14'
+        binary = self.prefix / 'bin/python3.15'
         original = binary.read_bytes()
         self.environment['FAKE_INSTALL_FAIL'] = '1'
         self.assertNotEqual(self.build('--rebuild').returncode, 0)
@@ -179,7 +180,7 @@ class BuilderTests(Commands):
         result = self.build()
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(self.prefix.exists())
-        self.assertTrue(list((self.directory / ".oracle-stage").rglob("python3.14")))
+        self.assertTrue(list((self.directory / ".oracle-stage").rglob("python3.15")))
         del self.environment["FAKE_INSTALL_FAIL"]
         result = self.build()
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -207,7 +208,7 @@ class BuilderTests(Commands):
         command = [ROOT / "tools/oracle/venv", self.prefix, destination]
         result = self.invoke(command, env=self.environment)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.calls()[-1][:2], ["python3.14t", ["-I", "-m", "venv", str(destination)]])
+        self.assertEqual(self.calls()[-1][:2], ["python3.15t", ["-I", "-m", "venv", str(destination)]])
         destination.mkdir()
         self.assertNotEqual(self.invoke(command, env=self.environment).returncode, 0)
 
