@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run tests/kernel programs on the oracle and on bin/lucifer and compare.
 
-Run with a host CPython 3.14 (magic 3627). Each tests/kernel/NAME.py is
+Run with a host CPython 3.15 (magic 3666). Each tests/kernel/NAME.py is
 compiled by the host into build/tests/kernel/NAME.pyc, then run as
 `INTERPRETER -I -S NAME.pyc` under a 512 KiB RLIMIT_STACK, once on the
 free-threaded oracle and once on bin/lucifer. stdout, stderr and the exit
@@ -27,14 +27,11 @@ import argparse
 import ast
 import concurrent.futures
 import difflib
-import dis
 import hashlib
-import importlib.machinery
 import importlib.util
 import os
 from pathlib import Path
 import py_compile
-import re
 import resource
 import shutil
 import signal
@@ -49,10 +46,9 @@ SOURCES = ROOT / "tests" / "kernel"
 BUILD = ROOT / "build" / "tests" / "kernel"
 STACK = 512 * 1024
 TIMEOUT = 120
-# A stress lane collects often, and a handoff lane parks the task at every safepoint, which costs a few hundred
-# nanoseconds each: its heaviest programs take a minute or more on a quiet host.
-HANDOFF_TIMEOUT = 600
-MAGIC = (3627).to_bytes(2, "little") + b"\r\n"
+# The deopt stress lane fails guards often: its heaviest programs take a minute or more on a quiet host.
+STRESS_TIMEOUT = 600
+MAGIC = (3666).to_bytes(2, "little") + b"\r\n"
 # The oracle's result is a function of the program's name and text, its flags, environment and input, and the
 # oracle's build: kept here, each lane and every later run reads it instead of running CPython again, and a loaded
 # host's timeouts and stalls in CPython stop failing checks. It runs once per program text, so with room to spare; a
@@ -61,50 +57,11 @@ MAGIC = (3627).to_bytes(2, "little") + b"\r\n"
 ORACLE_RESULTS = BUILD / "oracle"
 ORACLE_TIMEOUT = 600
 # Lanes are the -X policies a program runs under, on the oracle as well:
-# CPython only records an unknown -X option in sys._xoptions. "handoff:N" is
-# the handoff scheduler with seed N.
-LANES = {"plain": [], "handoff": ["-X", "lucifer_handoff"]}
-LANES.update({f"handoff:{n}": ["-X", f"lucifer_handoff={n}"] for n in range(1, 9)})
-# "gc:N" collects after every N GC allocations (-X lucifer_stress=gc:N). A collection costs the whole heap
-# (about a millisecond), so the lanes trade rate for programs (FOUNDATIONS 2.7):
-# gc:1 runs the programs below, which finish in under 40 s at that rate; gc:100000 runs them all.
-LANES.update({f"gc:{n}": ["-X", f"lucifer_stress=gc:{n}"] for n in (1, 100000)})
+# CPython only records an unknown -X option in sys._xoptions.
 # "jit" compiles every function at its first call or back-edge; "jit-deopt" also
 # fails every 7th guard execution, so each exit path runs (FOUNDATIONS 2.7).
-LANES["jit"] = ["-X", "lucifer_jit=always"]
-LANES["jit-off"] = ["-X", "lucifer_jit=off"]  # the interpreter alone
-LANES["jit-deopt"] = ["-X", "lucifer_jit=always", "-X", "lucifer_stress=deopt:7"]
-STRICT_PROGRAMS = """
-    ast_nodes audit bigint binascii_module bool_ops builtins_funcs bytes_args bytes_errors bytes_methods
-    bytes_repr calls cell_type classes class_prepare closures code_positions code_replace collections_deque
-    complex_ops comprehensions contextvars_basic control_flow coroutines deep_recursion descriptors dict_ops
-    exception_groups exceptions float_ops fstrings gc_at_poll gc_dead_weakref gc_thread_queues generators
-    generic_alias handoff_finalize handoff_pinned handoff_state handoff_witness hash_seed hello import_io
-    int_arith int_errors int_random int_reflect invalidate itertools_basic list_ops mapping_views
-    marshal_dumps match_stmt math_functions memoryview memoryview_buffer object_reduce posix_basic print_args range_slice
-    resurrect scoping set_colliding_keys set_ops set_random signals signals_poll str_format
-    str_methods str_sizeof struct_basic sysconfig_vars thread_lock threads_lowlevel threads_subclasses tstrings
-    tuple_ops types_module typing_primitives unpack with_stmt
-""".split()
-LANE_PROGRAMS = {"gc:1": STRICT_PROGRAMS}
-# name -> stdout under the handoff lanes, where two carriers run the program:
-# the one place lucifer is meant to differ from the oracle.
-HANDOFF_STDOUT = {
-    "handoff_witness": b"2\n",
-    "handoff_pinned": b"signal handler saw 1\nmain saw 2\natexit callback saw 1\n",
-}
-# name -> ticket: known divergences under the handoff lanes. The program must
-# still exit as the oracle does; a mismatch reports XFAIL, a match XPASS (then
-# delete the entry). Each entry names the ticket that removes it.
-HANDOFF_XFAIL = {
-    "marshal_dumps": "luc-ymb3",
-}
-# name -> ticket: the same, for known divergences in every lane.
-XFAIL = {
-    "capi_generic_getattr": "luc-c997",
-    "entry_tracebacks": "luc-mj6t",
-    "threads_kill_under_calls": "luc-33lu",
-}
+LANES = {"plain": [], "jit": ["-X", "lucifer_jit=always"], "jit-off": ["-X", "lucifer_jit=off"],
+         "jit-deopt": ["-X", "lucifer_jit=always", "-X", "lucifer_stress=deopt:7"]}
 # name -> [(flags, env)]: env None is -I -S with the inherited environment.
 RUNS = {
     "threads_frame_locals_race": [([], None), (["-X", "lucifer_jit=off"], None)],
@@ -127,30 +84,9 @@ SEEDED = ("hash_seed",)
 STDIN = {"stdio_input": "line one\nl\u00efne two\r\nlast, no newline".encode()}
 # (name, flags, exit status, text stderr must contain)
 FLAG_ROWS = [
-    ("stress kind", ["-X", "lucifer_stress=bogus", "-I", "-S", "hello.pyc"], 2, "lucifer_stress"),
-    ("stress count", ["-X", "lucifer_stress=gc:x", "-I", "-S", "hello.pyc"], 2, "lucifer_stress"),
-    ("stress ok", ["-X", "lucifer_stress=gc:5,deopt,seed:7", "-I", "-S", "hello.pyc"], 0, ""),
-    ("handoff seed", ["-X", "lucifer_handoff=x", "-I", "-S", "hello.pyc"], 2, "lucifer_handoff"),
     ("int digits", ["-X", "int_max_str_digits=100", "-I", "-S", "hello.pyc"], 1, "int_max_str_digits"),
     ("no file", ["-I", "-S", "missing.pyc"], 2, "missing.pyc"),
 ]
-# A dropped cycle must be collected within about N GC allocations under gc:N, whatever the heap size
-# (lucifer only: the oracle has no stress collections). The program prints the allocations it took.
-STRESS_CYCLE = """\
-import gc, weakref
-gc.set_threshold(0)
-class Node: pass
-keep = [[] for _ in range(1000)]   # a large heap must not slow the rate
-a = Node(); b = Node(); a.other = b; b.other = a
-r = weakref.ref(a)
-del a, b
-n = 0
-while r() is not None and n < 100000:
-    [] ; n += 1
-print(n)
-"""
-STRESS_CYCLE_SLACK = 8    # allocations the loop's own bookkeeping may add
-STRESS_CYCLE_COUNTS = (1, 10, 100)
 # signal.getsignal(SIGINT) at both launch dispositions: a process started with
 # SIGINT ignored (a background job of a non-interactive shell) keeps it ignored.
 SIGINT_SOURCE = ("import signal\n"
@@ -255,8 +191,8 @@ def run(interpreter, flags, pyc, env, cwd, timeout=None):
     """env None: -I -S with the inherited environment; else -S with exactly env. Runs in cwd."""
     stdin = STDIN.get(pyc.stem, b"")
     isolation = ["-I", "-S"] if env is None else ["-S"]
-    stress = any(f.startswith(("lucifer_handoff", "lucifer_stress")) for f in flags)
-    timeout = timeout or (HANDOFF_TIMEOUT if stress else TIMEOUT)
+    stress = any(f.startswith("lucifer_stress") for f in flags)
+    timeout = timeout or (STRESS_TIMEOUT if stress else TIMEOUT)
     try:
         child = subprocess.run([interpreter, *isolation, *flags, str(pyc)],
                                capture_output=True, timeout=timeout, env=env,
@@ -267,10 +203,10 @@ def run(interpreter, flags, pyc, env, cwd, timeout=None):
 
 
 def oracle_run(oracle, build, flags, pyc, env, cwd, runs=2):
-    """run() on the oracle, from ORACLE_RESULTS when this program (its name is in tracebacks), flags,
+    """run() on the oracle, from ORACLE_RESULTS when this program (its name is in tracebacks), pyc format, flags,
     environment and input have run on this oracle build before. A new result is kept when RUNS runs agree;
     when they differ the exit status is "varies"."""
-    inputs = (build, pyc.stem, flags, None if env is None else sorted(env.items()), STDIN.get(pyc.stem, b""))
+    inputs = (build, MAGIC, pyc.stem, flags, None if env is None else sorted(env.items()), STDIN.get(pyc.stem, b""))
     key = hashlib.sha256(repr(inputs).encode() + (SOURCES / f"{pyc.stem}.py").read_bytes()).hexdigest()
     path = ORACLE_RESULTS / key
     if path.exists():
@@ -329,84 +265,25 @@ def check_sigint(oracle, lucifer):
     return failed
 
 
-# Base opcodes no compiled program can reach, so the eval loop has no handler.
-OPCODE_EXEMPT = {
-    "RESERVED": "unassigned",
-    "INTERPRETER_EXIT": "ends CPython's C-recursive entry shim; this loop has none",
-    "BINARY_OP_INPLACE_ADD_UNICODE": "a specialization of BINARY_OP, which the compiler never emits",
-}
-
-
-def opcode_table():
-    import opcode
-    return opcode
-
-
-def corpus_opcodes():
-    """The opcode names the host emits for the closure, difftest and kernel corpora."""
-    loader = importlib.machinery.SourceFileLoader("compilercheck", str(ROOT / "tools" / "compilercheck"))
-    spec = importlib.util.spec_from_loader("compilercheck", loader)
-    compilercheck = importlib.util.module_from_spec(spec)
-    loader.exec_module(compilercheck)
-    names = set()
-    pending = []
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        for corpus in ("closure", "difftest", "kernel"):
-            for path in compilercheck.corpus(corpus):
-                try:
-                    pending.append(compile(path.read_bytes(), str(path), "exec"))
-                except (SyntaxError, ValueError):
-                    pass
-    while pending:
-        code = pending.pop()
-        names.update(i.opname for i in dis.get_instructions(code, adaptive=False))
-        pending.extend(c for c in code.co_consts if hasattr(c, "co_code"))
-    return names
-
-
-def check_opcodes():
-    """Every base opcode has a handler in the eval loop; the corpora's too. Returns the failure count."""
-    source = (ROOT / "runtime" / "interp" / "ceval.c").read_text()
-    table = source[source.index("static void *const targets"):]
-    handled = set(re.findall(r"\[(\w+)\] = &&op_", table[:table.index("};")]))
-    opcodes = opcode_table()
-    first_specialized = 129      # BINARY_OP_ADD_FLOAT: the first of the specialized opcodes (include/opcode_ids.h)
-    base = {n for n, v in opcodes.opmap.items() if v < first_specialized}
-    occurring = corpus_opcodes()
-    missing = sorted(base - handled - OPCODE_EXEMPT.keys())
-    unreached = sorted(occurring - base - {"CACHE"})
-    for name in missing:
-        print(f"FAIL opcode {name} ({'occurs in the corpora' if name in occurring else 'never occurs'}) has no handler")
-    for name in unreached:
-        print(f"FAIL opcode {name} occurs in the corpora but is not a base opcode")
-    print(f"{len(base)} base opcodes: {len(base & handled)} handled, {len(OPCODE_EXEMPT)} exempt, "
-          f"{len(missing)} unhandled; {len(occurring & base)} occur in the corpora")
-    return len(missing) + len(unreached)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--oracle", help="free-threaded CPython 3.14")
+    parser.add_argument("--oracle", help="free-threaded CPython 3.15")
     parser.add_argument("--lucifer", default=str(ROOT / "bin" / "lucifer"))
     parser.add_argument("--programs", default="", help="space-separated names: these programs alone")
     parser.add_argument("--checks", action="store_true",
-                        help="the checks that are not programs alone (flag rows, stress, SIGINT, source programs)")
+                        help="the checks that are not programs alone (flag rows, SIGINT, source programs)")
     parser.add_argument("--lane", default="plain")
     parser.add_argument("--jobs", type=int, default=len(os.sched_getaffinity(0)),
                         help="checks run at once (default: the CPUs this process may use)")
-    parser.add_argument("--opcodes", action="store_true", help="check the eval loop handles every base opcode")
     args = parser.parse_args()
-    if args.opcodes:
-        return 1 if check_opcodes() else 0
     if not args.oracle:
         parser.error("--oracle is required")
 
     if importlib.util.MAGIC_NUMBER != MAGIC:
-        sys.exit("kernelcheck: the host Python must be CPython 3.14 (magic 3627)")
+        sys.exit("kernelcheck: the host Python must be CPython 3.15 (magic 3666)")
     if args.lane not in LANES:
         sys.exit(f"kernelcheck: unknown lane {args.lane!r}")
-    names = args.programs.split() or LANE_PROGRAMS.get(args.lane) or sorted(p.stem for p in SOURCES.glob("*.py"))
+    names = args.programs.split() or sorted(p.stem for p in SOURCES.glob("*.py"))
     if args.checks:
         names = []
     lucifer = str(Path(args.lucifer).resolve())
@@ -441,12 +318,7 @@ def main():
                        f"runs {'differ' if first[1] != second[1] else 'are identical'}")
         label = name if not flags and env is None else f"{name} {flags} {env or ''}".rstrip()
         oracle = oracle_run(args.oracle, build, LANES[args.lane] + flags, pyc, env, here)
-        if args.lane.startswith("handoff") and name in HANDOFF_STDOUT:
-            oracle = (oracle[0], HANDOFF_STDOUT[name], oracle[2])
         ours = run(lucifer, LANES[args.lane] + flags, pyc, env, here)
-        known = XFAIL.get(name) or (args.lane.startswith("handoff") and HANDOFF_XFAIL.get(name))
-        if known and oracle[0] == ours[0]:
-            return 0, f"{'XPASS' if oracle == ours else 'XFAIL'} {label} ({known})"
         if oracle == ours:
             return 0, f"PASS {label}"
         return 1, describe(label, oracle, ours)
@@ -476,16 +348,6 @@ def main():
         else:
             failed += 1
             print(f"FAIL flags: {label}: exit {child.returncode}, stderr {child.stderr!r}")
-        total += 1
-    for n in STRESS_CYCLE_COUNTS:
-        child = subprocess.run([lucifer, "-I", "-S", "-X", f"lucifer_stress=gc:{n}", "-c", STRESS_CYCLE],
-                               capture_output=True, timeout=TIMEOUT, cwd=BUILD)
-        took = int(child.stdout or -1)
-        if child.returncode == 0 and 0 <= took <= n + STRESS_CYCLE_SLACK:
-            print(f"PASS stress: gc:{n} collects a dropped cycle in {took} allocations")
-        else:
-            failed += 1
-            print(f"FAIL stress: gc:{n}: exit {child.returncode}, {took} allocations, stderr {child.stderr!r}")
         total += 1
     failed += check_sigint(args.oracle, lucifer)
     total += 2

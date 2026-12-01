@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -O2 -g
-HOST_PYTHON ?= python3
+HOST_PYTHON ?= $(ORACLE_T)
 ORACLE_T ?= python3.15t
 CHECK_PYTHON ?= bin/lucifer
 
