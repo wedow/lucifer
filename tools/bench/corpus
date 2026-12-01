@@ -9,7 +9,7 @@ Suites:
                  pyperformance is what warm-up costs
   startup        the two pyperformance startup benchmarks (pyperf), and the wall time of importing
                  STARTUP_IMPORTS in a fresh process (timed as a cli program)
-  cli            real command-line programs over files from third_party/cpython;
+  cli            real command-line programs over files from cpython/;
                  a program's time is the best wall time of 3 runs after a warm-up run
   cadence        scripts shipped in the cadence-net release (a numpy brain simulation),
                  timed as cli programs; the lock unpacks the release tree beside SITE
@@ -57,8 +57,8 @@ STARTUP_IMPORTS = "json, re, asyncio, typing, dataclasses, collections, functool
 TIMEOUT = 300  # seconds per run
 # Benchmarks the MANIFEST lists that the lock does not install.
 EXCLUDED = {"dask": "a distributed cluster over psutil, msgpack and dozens more"}
-# Inputs come from third_party/cpython as src/..., relative so the output names no checkout:
-# upstream Lib/ files, which the vendoring never modifies (CHANGES.md changes with it).
+# Inputs come from cpython/ as src/..., relative so the output names no checkout:
+# upstream Lib/ files, which the hook surface never touches.
 CLI = {
     "black": ["-m", "black", "-q", "-", "<", "src/Lib/textwrap.py"],
     "isort": ["-m", "isort", "-", "<", "src/Lib/typing.py"],

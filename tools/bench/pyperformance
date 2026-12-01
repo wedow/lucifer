@@ -13,11 +13,12 @@ from common import (ROOT, command, probe, public_data, run, runtime_name, sha256
 NAMES = ('async_generators', 'comprehensions', 'docutils', 'float', 'generators',
          'json_loads', 'python_startup', 'regex_dna', 'richards')
 LOCK = Path(__file__).with_name('requirements.lock')
-INFO = '''import importlib.metadata as m, json, pathlib, pyperformance, psutil, sys, sysconfig
+# Locked packages PyPI has no installable cp315t wheel for: reported, never substituted.
+UNRESOLVED = {'psutil==7.2.2': 'no cp315t, abi3t or pure wheel'}
+INFO = '''import importlib.metadata as m, json, pathlib, pyperformance, sys, sysconfig
 assert pyperformance.__version__ == '1.14.0'
 assert m.version('pyperf') == '2.10.0'
 assert m.version('packaging') == '25.0'
-assert m.version('psutil') == '7.2.2'
 assert m.version('docutils') == '0.18.1'
 assert not sysconfig.get_config_var('Py_GIL_DISABLED') or not sys._is_gil_enabled()
 root = pathlib.Path(pyperformance.__file__).parent / 'data-files' / 'benchmarks'
@@ -36,6 +37,8 @@ def setup(args):
     status, out, err, _ = run([str(python), '-m', 'pip', 'install', '--require-hashes',
                                '--only-binary=:all:', '--no-deps', '-r', str(LOCK)], timeout=300)
     print(public_data(out))
+    for requirement, reason in UNRESOLVED.items():
+        print(f'unresolved: {requirement}: {reason}')
     if status != 'PASS':
         raise SystemExit(public_data(err) or 'locked installation failed')
 
@@ -112,7 +115,7 @@ def execute(args):
     write_json(args.output / (args.runtime + '.json'), dict(version='1.0', benchmarks=benchmarks,
                metadata={'performance_version': '1.14.0'}))
     write_json(args.output / (args.runtime + '.status.json'), dict(runtime=args.runtime,
-               runtime_info=info, requirements_sha256=sha256(LOCK), rows=records,
+               runtime_info=info, requirements_sha256=sha256(LOCK), unresolved=UNRESOLVED, rows=records,
                plan=dict(processes=3, values=3, warmups=2, min_time=0.05)))
     write_manifest(args.output, args.runtime, [(r['id'], r['status'], r['seconds']) for r in records], NAMES)
 

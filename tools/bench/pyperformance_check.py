@@ -45,7 +45,7 @@ def check(root, name):
         maximum = module.maximize(points)
         assert (maximum.x, maximum.y, maximum.z) == expected
         maximum = module.benchmark(module.POINTS)
-        # Full-size answer from the pinned CPython v3.14.10 oracle. Allow only
+        # Full-size answer from the pinned CPython 3.15.2t oracle. Allow only
         # libm-scale variation, separately from the coordinate/norm invariants.
         expected = (0.8944271890997864, 1.0, 0.4472135954456972)
         assert all(math.isclose(getattr(maximum, attr), value, rel_tol=1e-12, abs_tol=1e-12)
@@ -72,7 +72,7 @@ def check(root, name):
         assert len(files) == 49, 'changed or empty document corpus'
         digest = hashlib.sha256()
         # Same inputs and writer settings as upstream build_html; all 49 render
-        # successfully on the pinned CPython 3.14.10 / Docutils 0.18.1 oracle.
+        # successfully on the pinned CPython 3.15.2t / Docutils 0.18.1 oracle.
         for path in files:
             output = module.core.publish_string(source=path.read_text(encoding='utf-8'),
                 reader_name='standalone', parser_name='restructuredtext', writer_name='html5',

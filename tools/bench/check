@@ -66,7 +66,7 @@ class BenchCheck(unittest.TestCase):
             fake = root / 'jit-python'
             fake.write_text('#!' + sys.executable + '\nimport os, json, sys\n'
                 "enabled = os.environ.get('PYTHON_JIT') == '1'\n"
-                "if '-c' in sys.argv:\n print(json.dumps(dict(version=[3,14,10], jit_available=True, jit_enabled=enabled)))\n"
+                "if '-c' in sys.argv:\n print(json.dumps(dict(version=[3,15,2], jit_available=True, jit_enabled=enabled)))\n"
                 "else:\n assert enabled\n name = sys.argv[-2]\n"
                 " for i in range(20): print(name + ': iterations=1 runtime: 600000us')\n"
                 " print('Total Runtime: 12000000us')\n")
@@ -77,7 +77,7 @@ class BenchCheck(unittest.TestCase):
             self.assertEqual(rows['Bounce'], 'PASS')
             self.assertTrue(json.loads((root / 'jit.data.json').read_text())['runtime_info']['jit_enabled'])
             unavailable = root / 'no-jit'
-            unavailable.write_text('#!' + sys.executable + '\nprint(\'{"version":[3,14,10],"jit_available":false,"jit_enabled":false}\')\n')
+            unavailable.write_text('#!' + sys.executable + '\nprint(\'{"version":[3,15,2],"jit_available":false,"jit_enabled":false}\')\n')
             unavailable.chmod(0o755)
             for suite in ('awfy', 'pyperformance'):
                 args = [ROOT / 'tools/bench' / suite] + (['run'] if suite == 'pyperformance' else [])
@@ -110,6 +110,9 @@ class BenchCheck(unittest.TestCase):
                     self.assertEqual({r['status'] for r in rows}, {'NOTRUN'})
                     self.assertEqual({r['id'] for r in rows},
                                      {r['id'] for r in self.manifest(folder, 'expected')})
+                    if suite == 'pyperformance':
+                        status = json.loads((folder / 'lucifer.status.json').read_text())
+                        self.assertIn('psutil==7.2.2', status['unresolved'])
                     self.invoke(ROOT / 'tools/bench/compare', '--suite', suite, '--directory', folder)
                     with (folder / 'summary.csv').open() as stream:
                         summary = next(csv.DictReader(stream))
@@ -129,7 +132,7 @@ class BenchCheck(unittest.TestCase):
                 ("print('no samples')", 'ERROR'),
             ]:
                 fake.write_text('#!' + sys.executable + '\nimport sys\n'
-                    "if '-c' in sys.argv:\n print('{\"version\": [3, 14, 10]}')\nelse:\n " + body + '\n')
+                    "if '-c' in sys.argv:\n print('{\"version\": [3, 15, 2]}')\nelse:\n " + body + '\n')
                 fake.chmod(0o755)
                 folder = root / expected
                 self.invoke(ROOT / 'tools/bench/awfy', '--python', str(fake), '--runtime', 'fake',
@@ -160,22 +163,22 @@ class BenchCheck(unittest.TestCase):
             root = Path(temp)
             fake = root / 'interpreter'
             fake.write_text('#!' + sys.executable + '\nimport sys\n'
-                "if '-c' in sys.argv:\n print('{\"version\": [3, 14, 10]}')\n"
+                "if '-c' in sys.argv:\n print('{\"version\": [3, 15, 2]}')\n"
                 "else:\n name = sys.argv[-2]\n"
                 " for i in range(20): print(name + ': iterations=1 runtime: 600000us')\n"
                 " print('Total Runtime: 12000000us')\n"
                 " if '--fail' in sys.argv: sys.exit(1)\n")
             fake.chmod(0o755)
             self.invoke(ROOT / 'tools/bench/awfy', '--python', str(root / 'missing'),
-                        '--runtime', 'cpython-3.14.10', '--output', root)
-            for runtime, extra in [('cpython-3.14.10', ''), ('bad', ' --fail')]:
+                        '--runtime', 'cpython-3.15.2t', '--output', root)
+            for runtime, extra in [('cpython-3.15.2t', ''), ('bad', ' --fail')]:
                 self.invoke(ROOT / 'tools/bench/awfy', '--python', str(fake) + extra,
                             '--runtime', runtime, '--output', root)
             self.invoke(ROOT / 'tools/bench/compare', '--suite', 'awfy', '--directory', root)
             with (root / 'summary.csv').open() as stream:
                 summary = {r['runtime']: r for r in csv.DictReader(stream)}
-            self.assertEqual(summary['cpython-3.14.10']['measured'], '14')
-            self.assertEqual(float(summary['cpython-3.14.10']['runtime_over_cpython']), 1)
+            self.assertEqual(summary['cpython-3.15.2t']['measured'], '14')
+            self.assertEqual(float(summary['cpython-3.15.2t']['runtime_over_cpython']), 1)
             self.assertEqual(summary['bad']['measured'], '0')
             self.assertEqual(summary['bad']['runtime_over_cpython'], '')
             self.assertEqual({r['status'] for r in self.manifest(root, 'bad')}, {'ERROR'})
