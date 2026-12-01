@@ -25,7 +25,7 @@
   "flaky": []
  },
  "wall": {
-  "seconds": 3138,
+  "seconds": 908,
   "jobs": 2
  },
  "numpy": {
@@ -35,7 +35,7 @@
  },
  "ft-cpython": {
   "runs": 1,
-  "seconds": 2350,
+  "seconds": 1812,
   "flaky": []
  },
  "pypi": {

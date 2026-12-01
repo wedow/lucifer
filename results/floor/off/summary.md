@@ -7,10 +7,10 @@
 | jitcheck | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | fuzzdiff | 1 | 2914 | 88000 | 87915 | 46 | 39 | 0 | 0 | 0 | 0 | 0 | 0 |
 | libtest | 1 | 6770 | 58441 | 52603 | 3 | 2 | 5820 | 13 | 0 | 0 | 0 | 0 |
-| ft-cpython | 1 | 2350 | 12873 | 12011 | 0 | 0 | 761 | 8 | 0 | 93 | 0 | 0 |
+| ft-cpython | 1 | 1812 | 12873 | 12094 | 0 | 0 | 771 | 8 | 0 | 0 | 0 | 0 |
 | pypi | 1 | 2120 | 139610 | 136196 | 94 | 0 | 2515 | 805 | 0 | 0 | 0 | 0 |
 | numpy | 1 | 11295 | 52287 | 51137 | 5 | 0 | 1113 | 30 | 2 | 0 | 0 | 0 |
 
-Unit s is the corpus's units' seconds summed; the last run took 3138 s of wall time with 2 jobs.
+Unit s is the corpus's units' seconds summed; the last run took 908 s of wall time with 2 jobs.
 
 ## ft-packages not run: results/ft-packages/inventory.json is not collected
