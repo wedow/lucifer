@@ -1,4 +1,5 @@
 import ctypes
+import re
 
 
 set_item = ctypes.pythonapi.PyDict_SetItem
@@ -19,11 +20,9 @@ def show_error(operation, *args):
     try:
         operation(*args)
     except (SystemError, TypeError) as exc:
-        # CPython can embed the absolute build directory in __FILE__.
-        message = str(exc)
-        _, source, rest = message.rpartition("/Objects/dictobject.c:")
-        if source:
-            message = source[1:] + rest
+        # CPython names the C file and line of the check, the file by the build's absolute path:
+        # where the check sits in the source, not what it does.
+        message = re.sub(r"^(.*/)?(Objects/dictobject\.c):\d+", r"\2", str(exc))
         print(operation.__name__, type(exc).__name__, message)
     else:
         raise AssertionError(f"{operation.__name__} accepted a non-dict")
