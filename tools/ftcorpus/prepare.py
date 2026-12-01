@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download verified artifacts and prepare an external, offline cp314t corpus."""
+"""Download verified artifacts and prepare an external, offline cp315t corpus."""
 import argparse
 import hashlib
 import json
@@ -40,7 +40,7 @@ def stage_tests(lock, work, name, target):
         else:
             raise ValueError('missing test source: ' + name + '/' + entry)
     if 'wheel_overlay' in package:
-        payload = work / 'venv/lib/python3.14t/site-packages' / package['wheel_overlay']
+        payload = work / 'venv/lib/python3.15t/site-packages' / package['wheel_overlay']
         overlay = target / package['wheel_overlay']
         overlay.mkdir(exist_ok=True)
         for origin in payload.iterdir():
@@ -80,7 +80,7 @@ def prepare(lock, work, python):
     subprocess.run([str(venv / 'bin/python'), '-m', 'pip', 'install', '--no-index',
                     '--find-links', str(cache), '--require-hashes', '--only-binary=:all:',
                     '--no-deps', '-r', str(requirements)], check=True)
-    for name in lock['packages']:
+    for name in lock['packages'].keys() - lock['unresolved']:
         stage_tests(lock, work, name, tests / name)
     # This environment is not allowed to resolve or fetch additional artifacts.
     print('prepared', len(lock['packages']), 'packages with', len(lock['artifacts']), 'hashed artifacts')
@@ -88,7 +88,7 @@ def prepare(lock, work, python):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--python', required=True, help='pinned cp314t executable')
+    parser.add_argument('--python', required=True, help='pinned cp315t executable')
     parser.add_argument('--work', required=True, type=Path)
     parser.add_argument('--lock', type=Path, default=HERE / 'packages.lock.json')
     args = parser.parse_args()

@@ -13,7 +13,7 @@ def verify(lock, work, name):
     wheel = work / 'downloads' / artifact['filename']
     if hashlib.sha256(wheel.read_bytes()).hexdigest() != artifact['sha256']:
         raise ValueError('wheel hash changed: ' + wheel.name)
-    site = work / 'venv/lib/python3.14t/site-packages'
+    site = work / 'venv/lib/python3.15t/site-packages'
     files = 0
     with zipfile.ZipFile(wheel) as archive:
         for entry in archive.infolist():

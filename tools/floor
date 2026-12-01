@@ -262,8 +262,9 @@ def ftcorpus(suite):
         def unit(label, selection, owned):
             directory = work / suite / label
             results = unit_results(suite, directory)
+            # No run budget: each lane's own deadline bounds it, and a package's lanes run one after the other.
             run(["python3", "tools/ftcorpus/run.py", suite, "run", "--python", lucifer(flags), "--runtime", "lucifer",
-                 "--results", str(results), "--raw-dir", str(directory / "raw"), *extra, *selection], log)
+                 "--results", str(results), "--raw-dir", str(directory / "raw"), "--budget", "inf", *extra, *selection], log)
             rows = unit_manifest(results / "lucifer.tsv")
             shared = json.loads((results / "lucifer.json").read_text()).get("shared_outcomes", {})
             mine = {}

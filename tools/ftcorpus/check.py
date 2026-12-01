@@ -55,7 +55,7 @@ class DriverChecks(unittest.TestCase):
     def test_gil_enabled_probe_is_not_accepted(self):
         self.fixture('ft-cpython')
         probe = self.root / 'probe'
-        probe.write_text('#!/usr/bin/env python3\nimport json\nprint(json.dumps(dict(version=[3,14,10], implementation="cpython", free_threaded=True,gil_enabled=True)))\n')
+        probe.write_text('#!/usr/bin/env python3\nimport json\nprint(json.dumps(dict(version=[3,15,2], implementation="cpython", free_threaded=True,gil_enabled=True)))\n')
         probe.chmod(0o755)
         result = self.driver('ft-cpython', str(probe))
         self.assertEqual(result.returncode, 1, result.stderr)
@@ -66,7 +66,7 @@ class DriverChecks(unittest.TestCase):
         import zipfile
         work = self.root / 'work'
         (work / 'downloads').mkdir(parents=True)
-        site = work / 'venv/lib/python3.14t/site-packages'
+        site = work / 'venv/lib/python3.15t/site-packages'
         site.mkdir(parents=True)
         (site / 'pkg.py').write_text('# pinned payload\n')
         wheel = work / 'downloads/pkg.whl'
@@ -80,8 +80,26 @@ class DriverChecks(unittest.TestCase):
         lock.write_text(json.dumps({'packages': {'pkg': {'source_dir': 'pkg', 'selectors': ['tests'], 'threads': 4,
                                                        'test_files': ['tests']}},
                                     'artifacts': [{'name': 'pkg', 'filename': 'pkg.whl',
-                                                   'sha256': hashlib.sha256(wheel.read_bytes()).hexdigest()}]}))
+                                                   'sha256': hashlib.sha256(wheel.read_bytes()).hexdigest()}],
+                                    'unresolved': {}}))
         return work, lock, site
+
+    def test_unresolved_package_is_collected_and_reported_not_run(self):
+        work, lock, _ = self.package_workspace()
+        lock.write_text(lock.read_text().replace('"unresolved": {}', '"unresolved": {"pkg": "no cp315t wheel"}'))
+        fake = self.root / 'fake'
+        fake.write_text('#!/usr/bin/env python3\nimport json,sys\nif "-c" not in sys.argv: sys.exit(3)\n'
+                        'print(json.dumps(dict(version=[3,15,2],implementation="cpython",free_threaded=True,gil_enabled=False)))\n')
+        fake.chmod(0o755)
+        collect = subprocess.run([sys.executable, str(HERE / 'run.py'), 'ft-packages', 'collect', '--python', str(fake),
+                                  '--results', str(self.results), '--lock', str(lock), '--work', str(work)],
+                                 capture_output=True, text=True, timeout=10)
+        self.assertEqual(collect.returncode, 0, collect.stderr)
+        result = self.driver('ft-packages', str(fake), '--lock', str(lock), '--work', str(work))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual({r['id']: r['status'] for r in self.manifest()},
+                         {'parallel/pkg/tests': 'NOTRUN', 'serial/pkg/tests': 'NOTRUN'})
+        self.assertIn('no cp315t wheel', result.stdout)
 
     def test_package_outcomes_and_watchdogs(self):
         self.fixture('ft-packages')
@@ -93,7 +111,7 @@ class DriverChecks(unittest.TestCase):
             fake.write_text("""#!/usr/bin/env python3
 import json,os,pathlib,sys,time,signal
 if '-c' in sys.argv:
- print(json.dumps(dict(version=[3,14,10],implementation='cpython',free_threaded=True,gil_enabled=False)))
+ print(json.dumps(dict(version=[3,15,2],implementation='cpython',free_threaded=True,gil_enabled=False)))
  sys.exit(0)
 mode = MODE
 assert pathlib.Path.cwd().parent == pathlib.Path(WORK) / 'runs'
@@ -130,7 +148,7 @@ with open(os.environ['FT_OBSERVATIONS'],'w') as stream:
             fake.write_text("""#!/usr/bin/env python3
 import json,os,sys
 if '-c' in sys.argv:
- print(json.dumps(dict(version=[3,14,10],implementation='cpython',free_threaded=True,gil_enabled=False)))
+ print(json.dumps(dict(version=[3,15,2],implementation='cpython',free_threaded=True,gil_enabled=False)))
  sys.exit(0)
 ids = ['tests/test_x.py::test_a', 'tests/test_x.py::test_b']
 with open(os.environ['FT_OBSERVATIONS'],'w') as stream:
@@ -153,7 +171,7 @@ with open(os.environ['FT_OBSERVATIONS'],'w') as stream:
         self.profiled_case_fixture('serial')
         wrapper = self.root / 'wrapper'
         wrapper.write_text('''#!/bin/sh
-[ "$1" = -c ] && echo '{"version":[3,14,10],"implementation":"cpython","free_threaded":true,"gil_enabled":false}' && exit 0
+[ "$1" = -c ] && echo '{"version":[3,15,2],"implementation":"cpython","free_threaded":true,"gil_enabled":false}' && exit 0
 exit 139
 ''')
         wrapper.chmod(0o755)
@@ -163,7 +181,7 @@ exit 139
     def test_unknown_module_is_scored_not_crashed(self):
         self.fixture('ft-cpython', module='test_no_such_module')
         fake = self.root / 'fake'
-        fake.write_text('#!/usr/bin/env python3\nimport json\nprint(json.dumps(dict(version=[3,14,10],implementation="cpython",free_threaded=True,gil_enabled=False)))\n')
+        fake.write_text('#!/usr/bin/env python3\nimport json\nprint(json.dumps(dict(version=[3,15,2],implementation="cpython",free_threaded=True,gil_enabled=False)))\n')
         fake.chmod(0o755)
         result = self.driver('ft-cpython', str(fake))
         self.assertNotIn('Traceback', result.stderr)
@@ -178,7 +196,7 @@ exit 139
             fake.write_text('''#!/usr/bin/env python3
 import json,os,pathlib,sys
 if '-c' in sys.argv:
- print(json.dumps(dict(version=[3,14,10],implementation='cpython',free_threaded=True,gil_enabled=False)))
+ print(json.dumps(dict(version=[3,15,2],implementation='cpython',free_threaded=True,gil_enabled=False)))
  sys.exit(0)
 ids = %r
 pathlib.Path(os.environ['LIBTEST_STATE']).write_text(json.dumps(dict(module=%r,state='PASSED',seconds=0,errors=[],failures=[]))+'\\n')
@@ -199,7 +217,7 @@ with open(os.environ['LIBTEST_EVENTS'],'w') as stream:
 import json,os,pathlib,sys
 if not sys.argv[0].endswith('venv-target'):sys.exit(1)
 if '-c' in sys.argv:
- print(json.dumps(dict(version=[3,14,10],implementation='cpython',free_threaded=True,gil_enabled=False)))
+ print(json.dumps(dict(version=[3,15,2],implementation='cpython',free_threaded=True,gil_enabled=False)))
 else:
  pathlib.Path(os.environ['FT_OBSERVATIONS']).write_text(json.dumps(dict(free_threaded=True,gil_enabled=False))+'\\n')
  pathlib.Path(os.environ['LIBTEST_STATE']).write_text(json.dumps(dict(module='test_module',state='PASSED',seconds=0,errors=[],failures=[]))+'\\n')
@@ -215,33 +233,26 @@ else:
         self.assertEqual({r['status'] for r in self.manifest()}, {'PASS'})
 
     def test_collection_keeps_skip_diagnostics_out_of_ids(self):
-        import os
         source = self.root / 'source'
-        for name in ['Lib/test/libregrtest/tsan.py', '.github/workflows/reusable-san.yml',
-                     'Tools/tsan/suppressions.txt', 'Tools/tsan/suppressions_free_threading.txt']:
+        for name in ['Lib/test/libregrtest/tsan.py', 'Tools/tsan/suppressions.txt',
+                     'Tools/tsan/suppressions_free_threading.txt']:
             path = source / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('')
         (source / 'Lib/test/libregrtest/tsan.py').write_text(
             "TSAN_TESTS=['test_abc','test_asyncio.test_windows_events']\nTSAN_PARALLEL_TESTS=[]\n")
-        bindir = self.root / 'bin'
-        bindir.mkdir()
-        git = bindir / 'git'
-        git.write_text('#!/bin/sh\necho b703b2c5e704341d61e367b9b940b77ed11dded0\n')
-        git.chmod(0o755)
-        fake = bindir / 'target'
+        fake = self.root / 'target'
         fake.write_text("""#!/usr/bin/env python3
 import json,sys
 if '-c' in sys.argv:
- print(json.dumps(dict(version=[3,14,10],implementation='cpython',free_threaded=True,gil_enabled=False)))
+ print(json.dumps(dict(version=[3,15,2],implementation='cpython',free_threaded=True,gil_enabled=False)))
 elif sys.argv[-1] == 'test_abc': print('case.C.test_ok')
 else: print('\\n1 test skipped:\\n    test.test_asyncio.test_windows_events',file=sys.stderr)
 """)
         fake.chmod(0o755)
-        env = dict(os.environ, PATH=str(bindir) + os.pathsep + os.environ['PATH'])
         result = subprocess.run([sys.executable, str(HERE / 'run.py'), 'ft-cpython', 'collect',
                                  '--python', str(fake), '--source', str(source), '--results', str(self.results)],
-                                env=env, capture_output=True, text=True, timeout=10)
+                                capture_output=True, text=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
         with (self.results / 'expected.tsv').open() as stream:
             rows = list(csv.DictReader(stream, delimiter='\t'))

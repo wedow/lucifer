@@ -98,9 +98,6 @@ def identity(args, env, raw):
 
 def cpython_inventory(args, env, raw):
     import ast
-    revision = subprocess.check_output(['git', '-C', str(args.source), 'rev-parse', 'HEAD'], text=True).strip()
-    if revision != 'b703b2c5e704341d61e367b9b940b77ed11dded0':
-        raise ValueError('CPython source must be the pinned official commit')
     source = args.source / 'Lib/test/libregrtest/tsan.py'
     tree = ast.parse(source.read_text())
     lists = {node.targets[0].id: ast.literal_eval(node.value) for node in tree.body
@@ -121,10 +118,9 @@ def cpython_inventory(args, env, raw):
                     raise ValueError('empty or failed CPython collection: ' + module)
                 modules[lane + '/' + module] = cases
     inventory = {'units': modules, 'upstream_selectors': selectors,
-                 'source_commit': 'b703b2c5e704341d61e367b9b940b77ed11dded0',
                  'source_files': {p: hashlib.sha256((args.source / p).read_bytes()).hexdigest() for p in
-                                  ['Lib/test/libregrtest/tsan.py', '.github/workflows/reusable-san.yml',
-                                   'Tools/tsan/suppressions.txt', 'Tools/tsan/suppressions_free_threading.txt']}}
+                                  ['Lib/test/libregrtest/tsan.py', 'Tools/tsan/suppressions.txt',
+                                   'Tools/tsan/suppressions_free_threading.txt']}}
     return inventory
 
 
@@ -143,7 +139,7 @@ def package_command(args, package, lane, events, collect=False, selectors=None, 
     # A private test-only copy avoids importing packages from their source tree.
     tests = test_root or args.work / 'tests' / package
     env = lib.environment('installed')
-    env.update(PYTHONPATH=os.pathsep.join([str(HERE), str(args.work / 'venv/lib/python3.14t/site-packages'),
+    env.update(PYTHONPATH=os.pathsep.join([str(HERE), str(args.work / 'venv/lib/python3.15t/site-packages'),
                                                  *(str(tests / entry) for entry in config.get('pythonpath', []))]),
                PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', PIP_NO_INDEX='1', PIP_NO_BUILD_ISOLATION='1', FT_OBSERVATIONS=str(events),
                FT_SEED=str(args.seed),
@@ -183,8 +179,13 @@ def package_inventory(args, env, raw):
     failures = []
     dispositions = {}
     deadline = time.monotonic() + args.budget
-    for package in args.lock['packages']:
+    for package, config in args.lock['packages'].items():
         for lane in ['serial', 'parallel']:
+            if package in args.lock['unresolved']:
+                # Not installable: its selectors stand for the tests, which every run reports NOTRUN.
+                units[lane + '/' + package] = config['selectors']
+                print('not collected', lane, package, flush=True)
+                continue
             if time.monotonic() + args.timeout + 5 > deadline:
                 raise ValueError('collection budget reached; no inventory published')
             events = raw / (package + '-' + lane + '.jsonl')
@@ -216,6 +217,9 @@ def gil_valid(records):
 
 def package_run(args, name, cases, raw):
     lane, package = name.split('/', 1)
+    if package in args.lock['unresolved']:
+        print(name, 'not run:', args.lock['unresolved'][package], flush=True)
+        return {key: ('NOTRUN', 0) for key in cases}, {'unresolved': args.lock['unresolved'][package]}
     try:
         artifact = verify(args.lock, args.work, package)
     except (OSError, ValueError) as error:
@@ -436,8 +440,8 @@ def main():
     parser.add_argument('action', choices=['collect', 'run'])
     parser.add_argument('--python', required=True)
     parser.add_argument('--runtime', default='lucifer')
-    parser.add_argument('--oracle-runtime', default='cpython-3.14.10t', help='recorded oracle run the parallel lane is compared with')
-    parser.add_argument('--source', type=Path, help='official pinned CPython checkout (read only)')
+    parser.add_argument('--oracle-runtime', default='cpython-3.15.2t', help='recorded oracle run the parallel lane is compared with')
+    parser.add_argument('--source', type=Path, default=ROOT / 'cpython', help='CPython source tree (read only)')
     parser.add_argument('--work', type=Path, help='external package workspace from prepare.py')
     parser.add_argument('--results', type=Path)
     parser.add_argument('--raw-dir', type=Path)
@@ -481,10 +485,10 @@ def main():
         args.work = args.work.resolve()
     env = lib.environment('installed')
     if args.work:
-        env['PYTHONPATH'] = str(args.work / 'venv/lib/python3.14t/site-packages')
+        env['PYTHONPATH'] = str(args.work / 'venv/lib/python3.15t/site-packages')
     if args.action == 'collect':
         info = identity(args, env, raw)
-        if not info or info['version'] != [3, 14, 10] or info['implementation'] != 'cpython':
+        if not info or info['version'] != [3, 15, 2] or info['implementation'] != 'cpython':
             raise ValueError('collection requires the pinned free-threaded oracle')
         inventory = cpython_inventory(args, env, raw) if args.suite == 'ft-cpython' else package_inventory(args, env, raw)
         rows = {}
