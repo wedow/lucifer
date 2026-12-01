@@ -18,7 +18,6 @@ SCORES = [
 ]
 TOTALS = [(f'card-{i}', 'stock 0.8× (0.7–0.9×), 14/14', 'stock 0 failed') for i in range(1, 5)]
 GATES = [
-    ('capi', '70.8%', '1,153 of 1,628', '2026-01-02'),
     ('numpy', '90.0%', '45 of 50 collected', '2025-12-28'),
     ('libtest', '80.0%', "40 of CPython's 50", '2025-12-27'),
     ('kernel', '99.5%', '590 of 593, 4 modes', '2026-01-02'),
@@ -49,7 +48,7 @@ class StatsCheck(unittest.TestCase):
                 writer.writerow(['gate', program, score, counts, date, 'ok'])
             # Raw programs and command-level gates also live in this file.
             writer.writerow(['detail', 'compute', 'unrelated', '', '', 'ok'])
-            writer.writerow(['gate', 'check-capi', 'command result', '', '', 'pass'])
+            writer.writerow(['gate', 'check-kernel', 'command result', '', '', 'pass'])
 
     def update(self):
         subprocess.run([STATS, '--results', self.root, '--readme', self.readme], check=True)
@@ -58,7 +57,7 @@ class StatsCheck(unittest.TestCase):
     def test_latest_record_supplies_each_card_and_gate(self):
         result = self.update()
         rows = [line.split(' | ') for line in result.splitlines() if line.startswith('| ')]
-        self.assertEqual(len(rows), 16)  # header, six score rows, four card totals and five correctness rows
+        self.assertEqual(len(rows), 15)  # header, six score rows, four card totals and four correctness rows
         for row, (_, score, counts) in zip(rows[1:7], SCORES):
             self.assertEqual(row[1:], [score, counts, '2026-01-02 |'])
         for row, (_, score, counts) in zip(rows[7:11], TOTALS):
