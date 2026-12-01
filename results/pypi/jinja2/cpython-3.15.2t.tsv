@@ -1,0 +1,910 @@
+id	status	seconds
+tests/test_api.py::TestExtendedAPI::test_autoescape_autoselect	PASS	0.002803
+tests/test_api.py::TestExtendedAPI::test_context_finalize	PASS	0.001176
+tests/test_api.py::TestExtendedAPI::test_cycler	PASS	0.000669
+tests/test_api.py::TestExtendedAPI::test_env_autoescape	PASS	0.001372
+tests/test_api.py::TestExtendedAPI::test_eval_finalize	PASS	0.001311
+tests/test_api.py::TestExtendedAPI::test_expressions	PASS	0.003149
+tests/test_api.py::TestExtendedAPI::test_finalize	PASS	0.001888
+tests/test_api.py::TestExtendedAPI::test_finalize_constant_expression	PASS	0.001275
+tests/test_api.py::TestExtendedAPI::test_get_template_undefined	PASS	0.000886
+tests/test_api.py::TestExtendedAPI::test_item_and_attribute	PASS	0.009298
+tests/test_api.py::TestExtendedAPI::test_no_finalize_template_data	PASS	0.001350
+tests/test_api.py::TestExtendedAPI::test_sandbox_max_range	PASS	0.002929
+tests/test_api.py::TestExtendedAPI::test_template_passthrough	PASS	0.001269
+tests/test_api.py::TestLowLevel::test_custom_code_generator	PASS	0.001459
+tests/test_api.py::TestLowLevel::test_custom_context	PASS	0.001065
+tests/test_api.py::TestMeta::test_find_included_templates	PASS	0.001919
+tests/test_api.py::TestMeta::test_find_refererenced_templates	PASS	0.002249
+tests/test_api.py::TestMeta::test_find_undeclared_variables	PASS	0.004201
+tests/test_api.py::TestStreaming::test_basic_streaming	PASS	0.002658
+tests/test_api.py::TestStreaming::test_buffered_streaming	PASS	0.002119
+tests/test_api.py::TestStreaming::test_dump_stream	PASS	0.001413
+tests/test_api.py::TestStreaming::test_streaming_behavior	PASS	0.000925
+tests/test_api.py::TestUndefined::test_chainable_undefined	PASS	0.008931
+tests/test_api.py::TestUndefined::test_debug_undefined	PASS	0.005134
+tests/test_api.py::TestUndefined::test_default_undefined	PASS	0.006690
+tests/test_api.py::TestUndefined::test_indexing_gives_undefined	PASS	0.001460
+tests/test_api.py::TestUndefined::test_logging_undefined	PASS	0.005170
+tests/test_api.py::TestUndefined::test_none_gives_proper_error	PASS	0.000561
+tests/test_api.py::TestUndefined::test_object_repr	PASS	0.000539
+tests/test_api.py::TestUndefined::test_stopiteration_is_undefined	PASS	0.002404
+tests/test_api.py::TestUndefined::test_strict_undefined	PASS	0.007952
+tests/test_api.py::TestUndefined::test_undefined_and_special_attributes	PASS	0.000409
+tests/test_api.py::TestUndefined::test_undefined_attribute_error	PASS	0.000429
+tests/test_api.py::test_overlay_enable_async	PASS	0.000585
+tests/test_async.py::TestAsyncForLoop::test_awaitable_property_slicing	PASS	0.002120
+tests/test_async.py::TestAsyncForLoop::test_bare_async	PASS	0.002346
+tests/test_async.py::TestAsyncForLoop::test_call_in_loop	PASS	0.003174
+tests/test_async.py::TestAsyncForLoop::test_changed	PASS	0.002922
+tests/test_async.py::TestAsyncForLoop::test_context_vars[<lambda>0]	PASS	0.003842
+tests/test_async.py::TestAsyncForLoop::test_context_vars[<lambda>1]	PASS	0.003624
+tests/test_async.py::TestAsyncForLoop::test_context_vars[auto_aiter]	PASS	0.003940
+tests/test_async.py::TestAsyncForLoop::test_context_vars[iter]	PASS	0.003930
+tests/test_async.py::TestAsyncForLoop::test_context_vars[reversed]	PASS	0.003718
+tests/test_async.py::TestAsyncForLoop::test_cycling	PASS	0.003662
+tests/test_async.py::TestAsyncForLoop::test_else	PASS	0.002071
+tests/test_async.py::TestAsyncForLoop::test_empty_blocks	PASS	0.001966
+tests/test_async.py::TestAsyncForLoop::test_lookaround	PASS	0.003704
+tests/test_async.py::TestAsyncForLoop::test_loop_errors[asyncio]	PASS	0.003711
+tests/test_async.py::TestAsyncForLoop::test_loop_errors[trio]	PASS	0.005103
+tests/test_async.py::TestAsyncForLoop::test_loop_filter	PASS	0.005580
+tests/test_async.py::TestAsyncForLoop::test_looploop	PASS	0.003151
+tests/test_async.py::TestAsyncForLoop::test_noniter	PASS	0.001929
+tests/test_async.py::TestAsyncForLoop::test_nonrecursive_loop_filter	PASS	0.002316
+tests/test_async.py::TestAsyncForLoop::test_recursive	PASS	0.003334
+tests/test_async.py::TestAsyncForLoop::test_recursive_depth	PASS	0.003700
+tests/test_async.py::TestAsyncForLoop::test_recursive_depth0	PASS	0.003956
+tests/test_async.py::TestAsyncForLoop::test_recursive_empty_loop_iter	PASS	0.001960
+tests/test_async.py::TestAsyncForLoop::test_recursive_lookaround	PASS	0.005499
+tests/test_async.py::TestAsyncForLoop::test_recursive_loop_filter	PASS	0.003771
+tests/test_async.py::TestAsyncForLoop::test_reversed_bug	PASS	0.002452
+tests/test_async.py::TestAsyncForLoop::test_scope	PASS	0.002028
+tests/test_async.py::TestAsyncForLoop::test_scoped_loop_var	PASS	0.004422
+tests/test_async.py::TestAsyncForLoop::test_scoped_special_var	PASS	0.002556
+tests/test_async.py::TestAsyncForLoop::test_scoping_bug	PASS	0.003056
+tests/test_async.py::TestAsyncForLoop::test_simple	PASS	0.001889
+tests/test_async.py::TestAsyncForLoop::test_unpacking	PASS	0.002112
+tests/test_async.py::TestAsyncForLoop::test_varlen	PASS	0.001992
+tests/test_async.py::TestAsyncImports::test_context_imports	PASS	0.009488
+tests/test_async.py::TestAsyncImports::test_exports[asyncio]	PASS	0.003355
+tests/test_async.py::TestAsyncImports::test_exports[trio]	PASS	0.005141
+tests/test_async.py::TestAsyncImports::test_from_import_with_globals	PASS	0.003231
+tests/test_async.py::TestAsyncImports::test_import_with_globals	PASS	0.005530
+tests/test_async.py::TestAsyncImports::test_import_with_globals_override	PASS	0.003744
+tests/test_async.py::TestAsyncImports::test_trailing_comma	PASS	0.004943
+tests/test_async.py::TestAsyncIncludes::test_choice_includes	PASS	0.011298
+tests/test_async.py::TestAsyncIncludes::test_context_include	PASS	0.004352
+tests/test_async.py::TestAsyncIncludes::test_context_include_with_overrides	PASS	0.005184
+tests/test_async.py::TestAsyncIncludes::test_include_ignoring_missing	PASS	0.004959
+tests/test_async.py::TestAsyncIncludes::test_unoptimized_scopes	PASS	0.004820
+tests/test_async.py::TestAsyncIncludes::test_unoptimized_scopes_autoescape	PASS	0.007330
+tests/test_async.py::test_async_blocks[asyncio]	PASS	0.002924
+tests/test_async.py::test_async_blocks[trio]	PASS	0.002654
+tests/test_async.py::test_async_extend[asyncio]	PASS	0.002532
+tests/test_async.py::test_async_extend[trio]	PASS	0.003286
+tests/test_async.py::test_async_generate	PASS	0.001328
+tests/test_async.py::test_async_iteration_in_templates	PASS	0.001396
+tests/test_async.py::test_async_iteration_in_templates_extended	PASS	0.001433
+tests/test_async.py::test_await_and_macros[asyncio]	PASS	0.002776
+tests/test_async.py::test_await_and_macros[trio]	PASS	0.003359
+tests/test_async.py::test_await_on_calls[asyncio]	PASS	0.002457
+tests/test_async.py::test_await_on_calls[trio]	PASS	0.004189
+tests/test_async.py::test_await_on_calls_normal_render	PASS	0.002207
+tests/test_async.py::test_basic_async[asyncio]	PASS	0.002781
+tests/test_async.py::test_basic_async[trio]	PASS	0.003212
+tests/test_async.py::test_basic_generate_async[asyncio]	PASS	0.002176
+tests/test_async.py::test_basic_generate_async[trio]	PASS	0.002517
+tests/test_async.py::test_blocks_generate_async[asyncio]	PASS	0.002175
+tests/test_async.py::test_blocks_generate_async[trio]	PASS	0.002645
+tests/test_async.py::test_chainable_undefined_aiter[asyncio]	PASS	0.002428
+tests/test_async.py::test_chainable_undefined_aiter[trio]	PASS	0.002800
+tests/test_async.py::test_getitem_after_call	PASS	0.001662
+tests/test_async.py::test_getitem_after_filter	PASS	0.002067
+tests/test_async.py::test_include_generate_async[asyncio]	PASS	0.002574
+tests/test_async.py::test_include_generate_async[trio]	PASS	0.002902
+tests/test_async.py::test_namespace_awaitable[asyncio]	PASS	0.002304
+tests/test_async.py::test_namespace_awaitable[trio]	PASS	0.002825
+tests/test_async.py::test_native_async[asyncio]	PASS	0.001727
+tests/test_async.py::test_native_async[trio]	PASS	0.002105
+tests/test_async.py::test_native_list_async[asyncio]	PASS	0.001508
+tests/test_async.py::test_native_list_async[trio]	PASS	0.002230
+tests/test_async_filters.py::test_attribute_map[<lambda>0]	PASS	0.002797
+tests/test_async_filters.py::test_attribute_map[<lambda>1]	PASS	0.003798
+tests/test_async_filters.py::test_bool_reject[<lambda>0]	PASS	0.002591
+tests/test_async_filters.py::test_bool_reject[<lambda>1]	PASS	0.002271
+tests/test_async_filters.py::test_bool_select[<lambda>0]	PASS	0.002331
+tests/test_async_filters.py::test_bool_select[<lambda>1]	PASS	0.002254
+tests/test_async_filters.py::test_custom_async_filter[asyncio]	PASS	0.002441
+tests/test_async_filters.py::test_custom_async_filter[trio]	PASS	0.002592
+tests/test_async_filters.py::test_custom_async_iteratable_filter[asyncio-<lambda>0]	PASS	0.003034
+tests/test_async_filters.py::test_custom_async_iteratable_filter[asyncio-<lambda>1]	PASS	0.003387
+tests/test_async_filters.py::test_custom_async_iteratable_filter[trio-<lambda>0]	PASS	0.003371
+tests/test_async_filters.py::test_custom_async_iteratable_filter[trio-<lambda>1]	PASS	0.003353
+tests/test_async_filters.py::test_empty_map	PASS	0.002229
+tests/test_async_filters.py::test_first[asyncio-<lambda>0]	PASS	0.002562
+tests/test_async_filters.py::test_first[asyncio-<lambda>1]	PASS	0.002990
+tests/test_async_filters.py::test_first[trio-<lambda>0]	PASS	0.003477
+tests/test_async_filters.py::test_first[trio-<lambda>1]	PASS	0.003218
+tests/test_async_filters.py::test_groupby[<lambda>0]	PASS	0.004231
+tests/test_async_filters.py::test_groupby[<lambda>1]	PASS	0.004224
+tests/test_async_filters.py::test_groupby_case[False-a: 1, 3\nb: 2\n]	PASS	0.003871
+tests/test_async_filters.py::test_groupby_case[True-A: 3\na: 1\nb: 2\n]	PASS	0.003525
+tests/test_async_filters.py::test_groupby_multidot[<lambda>0]	PASS	0.003545
+tests/test_async_filters.py::test_groupby_multidot[<lambda>1]	PASS	0.003643
+tests/test_async_filters.py::test_groupby_tuple_index[<lambda>0]	PASS	0.003324
+tests/test_async_filters.py::test_groupby_tuple_index[<lambda>1]	PASS	0.003373
+tests/test_async_filters.py::test_join_attribute[<lambda>0]	PASS	0.002225
+tests/test_async_filters.py::test_join_attribute[<lambda>1]	PASS	0.003518
+tests/test_async_filters.py::test_join_env_int[<lambda>0]	PASS	0.001929
+tests/test_async_filters.py::test_join_env_int[<lambda>1]	PASS	0.001978
+tests/test_async_filters.py::test_join_string_list[<lambda>0]	PASS	0.002113
+tests/test_async_filters.py::test_join_string_list[<lambda>1]	PASS	0.002049
+tests/test_async_filters.py::test_map_sum	PASS	0.002652
+tests/test_async_filters.py::test_simple_map[<lambda>0]	PASS	0.002282
+tests/test_async_filters.py::test_simple_map[<lambda>1]	PASS	0.002292
+tests/test_async_filters.py::test_simple_reject[<lambda>0]	PASS	0.005848
+tests/test_async_filters.py::test_simple_reject[<lambda>1]	PASS	0.002478
+tests/test_async_filters.py::test_simple_select[<lambda>0]	PASS	0.002325
+tests/test_async_filters.py::test_simple_select[<lambda>1]	PASS	0.002348
+tests/test_async_filters.py::test_simple_select_attr[<lambda>0]	PASS	0.002990
+tests/test_async_filters.py::test_simple_select_attr[<lambda>1]	PASS	0.002959
+tests/test_async_filters.py::test_slice[<lambda>0]	PASS	0.003437
+tests/test_async_filters.py::test_slice[<lambda>1]	PASS	0.003344
+tests/test_async_filters.py::test_sum[<lambda>0]	PASS	0.001911
+tests/test_async_filters.py::test_sum[<lambda>1]	PASS	0.001887
+tests/test_async_filters.py::test_sum_attributes[<lambda>0]	PASS	0.002435
+tests/test_async_filters.py::test_sum_attributes[<lambda>1]	PASS	0.002414
+tests/test_async_filters.py::test_sum_attributes_nested	PASS	0.002138
+tests/test_async_filters.py::test_sum_attributes_tuple	PASS	0.002201
+tests/test_async_filters.py::test_unique_with_async_gen	PASS	0.002638
+tests/test_bytecode_cache.py::TestByteCodeCache::test_simple	PASS	0.004308
+tests/test_bytecode_cache.py::TestMemcachedBytecodeCache::test_dump_load	PASS	0.000426
+tests/test_bytecode_cache.py::TestMemcachedBytecodeCache::test_exception	PASS	0.000428
+tests/test_compile.py::test_block_set_vars_unpacking_deterministic	PASS	0.005982
+tests/test_compile.py::test_filters_deterministic	PASS	0.003342
+tests/test_compile.py::test_import_as_with_context_deterministic	PASS	0.003534
+tests/test_compile.py::test_loop_set_vars_unpacking_deterministic	PASS	0.005702
+tests/test_compile.py::test_top_level_set_vars_unpacking_deterministic	PASS	0.005003
+tests/test_compile.py::test_undefined_import_curly_name	PASS	0.003103
+tests/test_core_tags.py::TestForLoop::test_call_in_loop	PASS	0.002843
+tests/test_core_tags.py::TestForLoop::test_changed	PASS	0.002045
+tests/test_core_tags.py::TestForLoop::test_context_vars	PASS	0.008883
+tests/test_core_tags.py::TestForLoop::test_cycling	PASS	0.004625
+tests/test_core_tags.py::TestForLoop::test_else	PASS	0.002379
+tests/test_core_tags.py::TestForLoop::test_else_scoping_item	PASS	0.002300
+tests/test_core_tags.py::TestForLoop::test_empty_blocks	PASS	0.002280
+tests/test_core_tags.py::TestForLoop::test_intended_scoping_with_set	PASS	0.003380
+tests/test_core_tags.py::TestForLoop::test_lookaround	PASS	0.004184
+tests/test_core_tags.py::TestForLoop::test_loop_errors	PASS	0.003481
+tests/test_core_tags.py::TestForLoop::test_loop_filter	PASS	0.004479
+tests/test_core_tags.py::TestForLoop::test_loop_unassignable	PASS	0.001105
+tests/test_core_tags.py::TestForLoop::test_looploop	PASS	0.002950
+tests/test_core_tags.py::TestForLoop::test_noniter	PASS	0.001598
+tests/test_core_tags.py::TestForLoop::test_recursive	PASS	0.002881
+tests/test_core_tags.py::TestForLoop::test_recursive_depth	PASS	0.003101
+tests/test_core_tags.py::TestForLoop::test_recursive_depth0	PASS	0.002981
+tests/test_core_tags.py::TestForLoop::test_recursive_empty_loop_iter	PASS	0.001414
+tests/test_core_tags.py::TestForLoop::test_recursive_lookaround	PASS	0.004649
+tests/test_core_tags.py::TestForLoop::test_reversed_bug	PASS	0.002074
+tests/test_core_tags.py::TestForLoop::test_scope	PASS	0.001651
+tests/test_core_tags.py::TestForLoop::test_scoped_loop_var	PASS	0.003638
+tests/test_core_tags.py::TestForLoop::test_scoped_special_var	PASS	0.002383
+tests/test_core_tags.py::TestForLoop::test_scoping_bug	PASS	0.002659
+tests/test_core_tags.py::TestForLoop::test_simple	PASS	0.002251
+tests/test_core_tags.py::TestForLoop::test_unpacking	PASS	0.002426
+tests/test_core_tags.py::TestForLoop::test_varlen	PASS	0.001728
+tests/test_core_tags.py::TestIfCondition::test_complete	PASS	0.002177
+tests/test_core_tags.py::TestIfCondition::test_elif	PASS	0.001805
+tests/test_core_tags.py::TestIfCondition::test_elif_deep	PASS	0.396914
+tests/test_core_tags.py::TestIfCondition::test_else	PASS	0.001534
+tests/test_core_tags.py::TestIfCondition::test_empty	PASS	0.001467
+tests/test_core_tags.py::TestIfCondition::test_no_scope	PASS	0.002587
+tests/test_core_tags.py::TestIfCondition::test_simple	PASS	0.001400
+tests/test_core_tags.py::TestMacros::test_arguments	PASS	0.005907
+tests/test_core_tags.py::TestMacros::test_arguments_defaults_nonsense	PASS	0.001107
+tests/test_core_tags.py::TestMacros::test_caller_defaults_nonsense	PASS	0.001294
+tests/test_core_tags.py::TestMacros::test_caller_undefined	PASS	0.002775
+tests/test_core_tags.py::TestMacros::test_callself	PASS	0.003637
+tests/test_core_tags.py::TestMacros::test_complex_call	PASS	0.003023
+tests/test_core_tags.py::TestMacros::test_include	PASS	0.003357
+tests/test_core_tags.py::TestMacros::test_macro_api	PASS	0.003162
+tests/test_core_tags.py::TestMacros::test_macro_defaults_self_ref	PASS	0.002858
+tests/test_core_tags.py::TestMacros::test_scoping	PASS	0.003670
+tests/test_core_tags.py::TestMacros::test_simple	PASS	0.002539
+tests/test_core_tags.py::TestMacros::test_simple_call	PASS	0.002788
+tests/test_core_tags.py::TestMacros::test_varargs	PASS	0.002858
+tests/test_core_tags.py::TestSet::test_block	PASS	0.001900
+tests/test_core_tags.py::TestSet::test_block_escaping	PASS	0.001357
+tests/test_core_tags.py::TestSet::test_block_escaping_filtered	PASS	0.002369
+tests/test_core_tags.py::TestSet::test_block_filtered	PASS	0.002784
+tests/test_core_tags.py::TestSet::test_block_filtered_set	PASS	0.004013
+tests/test_core_tags.py::TestSet::test_init_namespace	PASS	0.003272
+tests/test_core_tags.py::TestSet::test_namespace	PASS	0.002470
+tests/test_core_tags.py::TestSet::test_namespace_block	PASS	0.002491
+tests/test_core_tags.py::TestSet::test_namespace_loop	PASS	0.003823
+tests/test_core_tags.py::TestSet::test_namespace_macro	PASS	0.003872
+tests/test_core_tags.py::TestSet::test_namespace_redefined	PASS	0.002052
+tests/test_core_tags.py::TestSet::test_namespace_set_tuple	PASS	0.004170
+tests/test_core_tags.py::TestSet::test_normal	PASS	0.001999
+tests/test_core_tags.py::TestSet::test_set_invalid	PASS	0.001852
+tests/test_core_tags.py::TestWith::test_with	PASS	0.002495
+tests/test_core_tags.py::TestWith::test_with_argument_scoping	PASS	0.002822
+tests/test_debug.py::TestDebug::test_get_corresponding_lineno_traceback	PASS	0.001499
+tests/test_debug.py::TestDebug::test_include_syntax_error_source	PASS	0.002605
+tests/test_debug.py::TestDebug::test_local_extraction	PASS	0.000484
+tests/test_debug.py::TestDebug::test_pickleable_syntax_error	PASS	0.000858
+tests/test_debug.py::TestDebug::test_regular_syntax_error	PASS	0.001741
+tests/test_debug.py::TestDebug::test_runtime_error	PASS	0.005888
+tests/test_debug.py::TestDebug::test_syntax_error	PASS	0.005405
+tests/test_ext.py::TestAutoEscape::test_nonvolatile	PASS	0.002858
+tests/test_ext.py::TestAutoEscape::test_overlay_scopes	PASS	0.003173
+tests/test_ext.py::TestAutoEscape::test_scoped_setting	PASS	0.002884
+tests/test_ext.py::TestAutoEscape::test_scoping	PASS	0.002106
+tests/test_ext.py::TestAutoEscape::test_volatile	PASS	0.001715
+tests/test_ext.py::TestAutoEscape::test_volatile_scoping	PASS	0.007456
+tests/test_ext.py::TestExtensions::test_contextreference_node_can_pass_locals	PASS	0.002357
+tests/test_ext.py::TestExtensions::test_contextreference_node_passes_context	PASS	0.001897
+tests/test_ext.py::TestExtensions::test_debug	PASS	0.002204
+tests/test_ext.py::TestExtensions::test_do	PASS	0.003490
+tests/test_ext.py::TestExtensions::test_extend_late	PASS	0.001562
+tests/test_ext.py::TestExtensions::test_extension_nodes	PASS	0.001735
+tests/test_ext.py::TestExtensions::test_extension_ordering	PASS	0.000585
+tests/test_ext.py::TestExtensions::test_identifier	PASS	0.000500
+tests/test_ext.py::TestExtensions::test_loop_controls	PASS	0.004651
+tests/test_ext.py::TestExtensions::test_preprocessor_extension	PASS	0.001379
+tests/test_ext.py::TestExtensions::test_rebinding	PASS	0.000526
+tests/test_ext.py::TestExtensions::test_streamfilter_extension	PASS	0.001763
+tests/test_ext.py::TestInternationalization::test_comment_extract	PASS	0.001497
+tests/test_ext.py::TestInternationalization::test_complex_plural	PASS	0.002477
+tests/test_ext.py::TestInternationalization::test_extract	PASS	0.001182
+tests/test_ext.py::TestInternationalization::test_extract_context	PASS	0.001361
+tests/test_ext.py::TestInternationalization::test_extract_trimmed	PASS	0.000943
+tests/test_ext.py::TestInternationalization::test_extract_trimmed_option	PASS	0.001369
+tests/test_ext.py::TestInternationalization::test_nested_trans_error	PASS	0.000527
+tests/test_ext.py::TestInternationalization::test_trans	PASS	0.004140
+tests/test_ext.py::TestInternationalization::test_trans_block_error	PASS	0.000625
+tests/test_ext.py::TestInternationalization::test_trans_plural	PASS	0.002533
+tests/test_ext.py::TestInternationalization::test_trans_plural_with_functions	PASS	0.002609
+tests/test_ext.py::TestInternationalization::test_trans_stringformatting	PASS	0.001976
+tests/test_ext.py::TestInternationalization::test_trimmed	PASS	0.001027
+tests/test_ext.py::TestInternationalization::test_trimmed_policy	PASS	0.002268
+tests/test_ext.py::TestInternationalization::test_trimmed_policy_override	PASS	0.001451
+tests/test_ext.py::TestInternationalization::test_trimmed_varname_trimmed	PASS	0.001636
+tests/test_ext.py::TestInternationalization::test_trimmed_vars	PASS	0.001968
+tests/test_ext.py::TestNewstyleInternationalization::test_autoescape_macros	PASS	0.002206
+tests/test_ext.py::TestNewstyleInternationalization::test_autoescape_support	PASS	0.002032
+tests/test_ext.py::TestNewstyleInternationalization::test_complex_plural	PASS	0.002646
+tests/test_ext.py::TestNewstyleInternationalization::test_context	PASS	0.001395
+tests/test_ext.py::TestNewstyleInternationalization::test_context_block	PASS	0.001542
+tests/test_ext.py::TestNewstyleInternationalization::test_context_plural	PASS	0.001620
+tests/test_ext.py::TestNewstyleInternationalization::test_context_plural_block	PASS	0.001597
+tests/test_ext.py::TestNewstyleInternationalization::test_newstyle_plural	PASS	0.002000
+tests/test_ext.py::TestNewstyleInternationalization::test_novars_vars_escaping	PASS	0.003262
+tests/test_ext.py::TestNewstyleInternationalization::test_num_called_num	PASS	0.001649
+tests/test_ext.py::TestNewstyleInternationalization::test_num_used_twice	PASS	0.001648
+tests/test_ext.py::TestNewstyleInternationalization::test_trans	PASS	0.003107
+tests/test_ext.py::TestNewstyleInternationalization::test_trans_plural	PASS	0.001335
+tests/test_ext.py::TestNewstyleInternationalization::test_trans_stringformatting	PASS	0.001732
+tests/test_ext.py::TestNewstyleInternationalization::test_trans_vars	PASS	0.003870
+tests/test_ext.py::TestScope::test_basic_scope_behavior	PASS	0.002253
+tests/test_filters.py::TestFilter::test_abs	PASS	0.001587
+tests/test_filters.py::TestFilter::test_attribute_map	PASS	0.002362
+tests/test_filters.py::TestFilter::test_batch	PASS	0.002684
+tests/test_filters.py::TestFilter::test_block	PASS	0.001585
+tests/test_filters.py::TestFilter::test_bool_reject	PASS	0.002374
+tests/test_filters.py::TestFilter::test_bool_select	PASS	0.002450
+tests/test_filters.py::TestFilter::test_capitalize	PASS	0.001453
+tests/test_filters.py::TestFilter::test_center	PASS	0.001464
+tests/test_filters.py::TestFilter::test_chaining	PASS	0.001666
+tests/test_filters.py::TestFilter::test_default	PASS	0.003526
+tests/test_filters.py::TestFilter::test_dictsort[-[('aa', 0), ('AB', 3), ('b', 1), ('c', 2)]]	PASS	0.001879
+tests/test_filters.py::TestFilter::test_dictsort[by="value"-[('aa', 0), ('b', 1), ('c', 2), ('AB', 3)]]	PASS	0.001997
+tests/test_filters.py::TestFilter::test_dictsort[reverse=true-[('c', 2), ('b', 1), ('AB', 3), ('aa', 0)]]	PASS	0.001901
+tests/test_filters.py::TestFilter::test_dictsort[true-[('AB', 3), ('aa', 0), ('b', 1), ('c', 2)]]	PASS	0.002029
+tests/test_filters.py::TestFilter::test_empty_map	PASS	0.002082
+tests/test_filters.py::TestFilter::test_escape	PASS	0.001399
+tests/test_filters.py::TestFilter::test_filesizeformat	PASS	0.003910
+tests/test_filters.py::TestFilter::test_filesizeformat_issue59	PASS	0.003316
+tests/test_filters.py::TestFilter::test_filter_calling	PASS	0.000576
+tests/test_filters.py::TestFilter::test_filter_undefined	PASS	0.001467
+tests/test_filters.py::TestFilter::test_filter_undefined_in_condexpr	PASS	0.004675
+tests/test_filters.py::TestFilter::test_filter_undefined_in_elif	PASS	0.003046
+tests/test_filters.py::TestFilter::test_filter_undefined_in_else	PASS	0.002924
+tests/test_filters.py::TestFilter::test_filter_undefined_in_if	PASS	0.002793
+tests/test_filters.py::TestFilter::test_filter_undefined_in_nested_if	PASS	0.003585
+tests/test_filters.py::TestFilter::test_filtertag	PASS	0.002473
+tests/test_filters.py::TestFilter::test_first	PASS	0.001638
+tests/test_filters.py::TestFilter::test_float[32.32-32.32]	PASS	0.001851
+tests/test_filters.py::TestFilter::test_float[42-42.0]	PASS	0.002382
+tests/test_filters.py::TestFilter::test_float[abc-0.0]	PASS	0.002183
+tests/test_filters.py::TestFilter::test_float_default	PASS	0.001949
+tests/test_filters.py::TestFilter::test_forceescape	PASS	0.001592
+tests/test_filters.py::TestFilter::test_format	PASS	0.001598
+tests/test_filters.py::TestFilter::test_func_reject_attr	PASS	0.003025
+tests/test_filters.py::TestFilter::test_func_select_attr	PASS	0.003188
+tests/test_filters.py::TestFilter::test_groupby	PASS	0.004608
+tests/test_filters.py::TestFilter::test_groupby_case[False-a: 1, 3\nb: 2\n]	PASS	0.004232
+tests/test_filters.py::TestFilter::test_groupby_case[True-A: 3\na: 1\nb: 2\n]	PASS	0.004505
+tests/test_filters.py::TestFilter::test_groupby_default	PASS	0.003767
+tests/test_filters.py::TestFilter::test_groupby_multidot	PASS	0.003870
+tests/test_filters.py::TestFilter::test_groupby_tuple_index	PASS	0.003727
+tests/test_filters.py::TestFilter::test_indent	PASS	0.008888
+tests/test_filters.py::TestFilter::test_indent_markup_input	PASS	0.005682
+tests/test_filters.py::TestFilter::test_indent_width_string	PASS	0.001747
+tests/test_filters.py::TestFilter::test_int[12345678901234567890-12345678901234567890]	PASS	0.001872
+tests/test_filters.py::TestFilter::test_int[1e10000-0]	PASS	0.001697
+tests/test_filters.py::TestFilter::test_int[32.32-32]	PASS	0.001755
+tests/test_filters.py::TestFilter::test_int[42-42]	PASS	0.001969
+tests/test_filters.py::TestFilter::test_int[abc-0]	PASS	0.001946
+tests/test_filters.py::TestFilter::test_int_base[011-8-9]	PASS	0.001531
+tests/test_filters.py::TestFilter::test_int_base[0x33Z-16-0]	PASS	0.001572
+tests/test_filters.py::TestFilter::test_int_base[0x4d32-16-19762]	PASS	0.002170
+tests/test_filters.py::TestFilter::test_int_default	PASS	0.001366
+tests/test_filters.py::TestFilter::test_int_special_method	PASS	0.001506
+tests/test_filters.py::TestFilter::test_items	PASS	0.001695
+tests/test_filters.py::TestFilter::test_items_undefined	PASS	0.001240
+tests/test_filters.py::TestFilter::test_join	PASS	0.003030
+tests/test_filters.py::TestFilter::test_join_attribute	PASS	0.001998
+tests/test_filters.py::TestFilter::test_json_dump	PASS	0.001741
+tests/test_filters.py::TestFilter::test_last	PASS	0.001479
+tests/test_filters.py::TestFilter::test_length	PASS	0.001584
+tests/test_filters.py::TestFilter::test_lower	PASS	0.001410
+tests/test_filters.py::TestFilter::test_map_default	PASS	0.042115
+tests/test_filters.py::TestFilter::test_map_sum	PASS	0.002550
+tests/test_filters.py::TestFilter::test_min_max[{{ ["a", "B"]|max }}-B]	PASS	0.001815
+tests/test_filters.py::TestFilter::test_min_max[{{ ["a", "B"]|max(case_sensitive=true) }}-a]	PASS	0.001903
+tests/test_filters.py::TestFilter::test_min_max[{{ ["a", "B"]|min }}-a]	PASS	0.001878
+tests/test_filters.py::TestFilter::test_min_max[{{ ["a", "B"]|min(case_sensitive=true) }}-B]	PASS	0.002186
+tests/test_filters.py::TestFilter::test_min_max[{{ []|max }}-]	PASS	0.001640
+tests/test_filters.py::TestFilter::test_min_max[{{ []|min }}-]	PASS	0.001713
+tests/test_filters.py::TestFilter::test_min_max_attribute[max-9]	PASS	0.002055
+tests/test_filters.py::TestFilter::test_min_max_attribute[min-1]	PASS	0.002036
+tests/test_filters.py::TestFilter::test_pprint	PASS	0.011627
+tests/test_filters.py::TestFilter::test_random	PASS	0.002731
+tests/test_filters.py::TestFilter::test_replace	PASS	0.005027
+tests/test_filters.py::TestFilter::test_reverse	PASS	0.002465
+tests/test_filters.py::TestFilter::test_round_negative	PASS	0.002153
+tests/test_filters.py::TestFilter::test_round_positive	PASS	0.002081
+tests/test_filters.py::TestFilter::test_safe	PASS	0.002088
+tests/test_filters.py::TestFilter::test_simple_map	PASS	0.002072
+tests/test_filters.py::TestFilter::test_simple_reject	PASS	0.002231
+tests/test_filters.py::TestFilter::test_simple_reject_attr	PASS	0.002556
+tests/test_filters.py::TestFilter::test_simple_select	PASS	0.001968
+tests/test_filters.py::TestFilter::test_simple_select_attr	PASS	0.002131
+tests/test_filters.py::TestFilter::test_slice	PASS	0.002889
+tests/test_filters.py::TestFilter::test_sort1	PASS	0.002150
+tests/test_filters.py::TestFilter::test_sort2	PASS	0.002318
+tests/test_filters.py::TestFilter::test_sort3	PASS	0.001743
+tests/test_filters.py::TestFilter::test_sort4	PASS	0.002030
+tests/test_filters.py::TestFilter::test_sort5	PASS	0.001996
+tests/test_filters.py::TestFilter::test_sort6	PASS	0.001854
+tests/test_filters.py::TestFilter::test_sort7	PASS	0.002007
+tests/test_filters.py::TestFilter::test_sort8	PASS	0.002151
+tests/test_filters.py::TestFilter::test_string	PASS	0.001712
+tests/test_filters.py::TestFilter::test_striptags	PASS	0.006681
+tests/test_filters.py::TestFilter::test_sum	PASS	0.001572
+tests/test_filters.py::TestFilter::test_sum_attributes	PASS	0.001553
+tests/test_filters.py::TestFilter::test_sum_attributes_nested	PASS	0.001614
+tests/test_filters.py::TestFilter::test_sum_attributes_tuple	PASS	0.001841
+tests/test_filters.py::TestFilter::test_title	PASS	0.010206
+tests/test_filters.py::TestFilter::test_trim[ .-stays]	PASS	0.002322
+tests/test_filters.py::TestFilter::test_trim[.-  ..stays]	PASS	0.002254
+tests/test_filters.py::TestFilter::test_trim[None-..stays..]	PASS	0.001901
+tests/test_filters.py::TestFilter::test_truncate	PASS	0.003120
+tests/test_filters.py::TestFilter::test_truncate_end_length	PASS	0.001765
+tests/test_filters.py::TestFilter::test_truncate_very_short	PASS	0.002083
+tests/test_filters.py::TestFilter::test_unique	PASS	0.002095
+tests/test_filters.py::TestFilter::test_unique_attribute	PASS	0.001966
+tests/test_filters.py::TestFilter::test_unique_case_sensitive	PASS	0.002359
+tests/test_filters.py::TestFilter::test_upper	PASS	0.001499
+tests/test_filters.py::TestFilter::test_urlencode[Hello, world!-Hello%2C%20world%21]	PASS	0.001906
+tests/test_filters.py::TestFilter::test_urlencode[Hello, world\u203d-Hello%2C%20world%E2%80%BD]	PASS	0.001827
+tests/test_filters.py::TestFilter::test_urlencode[a b/c-a%20b/c]	PASS	0.001773
+tests/test_filters.py::TestFilter::test_urlencode[value2-f=1]	PASS	0.001832
+tests/test_filters.py::TestFilter::test_urlencode[value3-f=1&amp;z=2]	PASS	0.001773
+tests/test_filters.py::TestFilter::test_urlencode[value4-%E2%80%BD=1]	PASS	0.001927
+tests/test_filters.py::TestFilter::test_urlencode[value5-0=1]	PASS	0.002302
+tests/test_filters.py::TestFilter::test_urlencode[value6-a+b%2Fc=a+b%2Fc]	PASS	0.001892
+tests/test_filters.py::TestFilter::test_urlize	PASS	0.004502
+tests/test_filters.py::TestFilter::test_urlize_extra_schemes_parameter	PASS	0.001781
+tests/test_filters.py::TestFilter::test_urlize_rel_policy	PASS	0.001454
+tests/test_filters.py::TestFilter::test_urlize_target_parameter	PASS	0.001861
+tests/test_filters.py::TestFilter::test_wordcount	PASS	0.002671
+tests/test_filters.py::TestFilter::test_wordwrap	PASS	0.001995
+tests/test_filters.py::TestFilter::test_xmlattr	PASS	0.002555
+tests/test_filters.py::TestFilter::test_xmlattr_key_invalid[ ]	PASS	0.002420
+tests/test_filters.py::TestFilter::test_xmlattr_key_invalid[/]	PASS	0.002065
+tests/test_filters.py::TestFilter::test_xmlattr_key_invalid[=]	PASS	0.002027
+tests/test_filters.py::TestFilter::test_xmlattr_key_invalid[>]	PASS	0.001986
+tests/test_filters.py::TestFilter::test_xmlattr_key_invalid[\n]	PASS	0.001947
+tests/test_filters.py::TestFilter::test_xmlattr_key_invalid[\t]	PASS	0.002274
+tests/test_filters.py::TestFilter::test_xmlattr_key_invalid[\x0c]	PASS	0.002332
+tests/test_idtracking.py::test_basics	PASS	0.000607
+tests/test_idtracking.py::test_complex	PASS	0.001107
+tests/test_idtracking.py::test_if_branching_multi_scope	PASS	0.000619
+tests/test_idtracking.py::test_if_branching_stores	PASS	0.000580
+tests/test_idtracking.py::test_if_branching_stores_undefined	PASS	0.000659
+tests/test_imports.py::TestImports::test_context_imports	PASS	0.008253
+tests/test_imports.py::TestImports::test_exports	PASS	0.003250
+tests/test_imports.py::TestImports::test_from_import_with_globals	PASS	0.003320
+tests/test_imports.py::TestImports::test_import_needs_name	PASS	0.002534
+tests/test_imports.py::TestImports::test_import_with_globals	PASS	0.004737
+tests/test_imports.py::TestImports::test_import_with_globals_override	PASS	0.003428
+tests/test_imports.py::TestImports::test_no_trailing_comma	PASS	0.001343
+tests/test_imports.py::TestImports::test_not_exported	PASS	0.003527
+tests/test_imports.py::TestImports::test_trailing_comma_with_context	PASS	0.005838
+tests/test_imports.py::TestIncludes::test_choice_includes	PASS	0.009439
+tests/test_imports.py::TestIncludes::test_context_include	PASS	0.003954
+tests/test_imports.py::TestIncludes::test_context_include_with_overrides	PASS	0.002509
+tests/test_imports.py::TestIncludes::test_import_from_with_context	PASS	0.003104
+tests/test_imports.py::TestIncludes::test_include_ignoring_missing	PASS	0.004363
+tests/test_imports.py::TestIncludes::test_unoptimized_scopes	PASS	0.003937
+tests/test_inheritance.py::TestBugFix::test_double_extends	PASS	0.005468
+tests/test_inheritance.py::TestBugFix::test_fixed_macro_scoping_bug	PASS	0.006973
+tests/test_inheritance.py::TestInheritance::test_duplicate_required_or_scoped	PASS	0.003711
+tests/test_inheritance.py::TestInheritance::test_dynamic_inheritance	PASS	0.003425
+tests/test_inheritance.py::TestInheritance::test_invalid_required	PASS	0.004734
+tests/test_inheritance.py::TestInheritance::test_layout	PASS	0.002826
+tests/test_inheritance.py::TestInheritance::test_level1	PASS	0.003751
+tests/test_inheritance.py::TestInheritance::test_level1_required	PASS	0.002477
+tests/test_inheritance.py::TestInheritance::test_level2	PASS	0.005174
+tests/test_inheritance.py::TestInheritance::test_level2_required	PASS	0.003427
+tests/test_inheritance.py::TestInheritance::test_level3	PASS	0.007568
+tests/test_inheritance.py::TestInheritance::test_level3_required	PASS	0.004425
+tests/test_inheritance.py::TestInheritance::test_level4	PASS	0.008574
+tests/test_inheritance.py::TestInheritance::test_multi_inheritance	PASS	0.004079
+tests/test_inheritance.py::TestInheritance::test_preserve_blocks	PASS	0.003478
+tests/test_inheritance.py::TestInheritance::test_required_with_scope	PASS	0.005121
+tests/test_inheritance.py::TestInheritance::test_reuse_blocks	PASS	0.002510
+tests/test_inheritance.py::TestInheritance::test_scoped_block	PASS	0.003164
+tests/test_inheritance.py::TestInheritance::test_scoped_block_after_inheritance	PASS	0.005941
+tests/test_inheritance.py::TestInheritance::test_super	PASS	0.006383
+tests/test_inheritance.py::TestInheritance::test_super_in_scoped_block	PASS	0.003978
+tests/test_inheritance.py::TestInheritance::test_working	PASS	0.002811
+tests/test_lexnparse.py::TestLexer::test_balancing	PASS	0.002941
+tests/test_lexnparse.py::TestLexer::test_bytefallback	PASS	0.001253
+tests/test_lexnparse.py::TestLexer::test_comments	PASS	0.003338
+tests/test_lexnparse.py::TestLexer::test_lineno_with_strip	PASS	0.000712
+tests/test_lexnparse.py::TestLexer::test_name[1a-False]	PASS	0.001260
+tests/test_lexnparse.py::TestLexer::test_name[\U0001f40da-False]	PASS	0.001168
+tests/test_lexnparse.py::TestLexer::test_name[\u1885-True]	PASS	0.001564
+tests/test_lexnparse.py::TestLexer::test_name[\u1886-True]	PASS	0.001621
+tests/test_lexnparse.py::TestLexer::test_name[\u2118-True]	PASS	0.001557
+tests/test_lexnparse.py::TestLexer::test_name[\u212e-True]	PASS	0.001668
+tests/test_lexnparse.py::TestLexer::test_name[\u304d-True]	PASS	0.001712
+tests/test_lexnparse.py::TestLexer::test_name[\xb7-False]	PASS	0.001189
+tests/test_lexnparse.py::TestLexer::test_name[_-True]	PASS	0.001748
+tests/test_lexnparse.py::TestLexer::test_name[a--False]	PASS	0.001230
+tests/test_lexnparse.py::TestLexer::test_name[a\U0001f40d\U0001f40d-False]	PASS	0.001156
+tests/test_lexnparse.py::TestLexer::test_name[a\xb7-True]	PASS	0.001775
+tests/test_lexnparse.py::TestLexer::test_name[f\xf6\xf6-True]	PASS	0.001833
+tests/test_lexnparse.py::TestLexer::test_name[foo-True]	PASS	0.001771
+tests/test_lexnparse.py::TestLexer::test_normalizing	PASS	0.002602
+tests/test_lexnparse.py::TestLexer::test_operators	PASS	0.001164
+tests/test_lexnparse.py::TestLexer::test_raw1	PASS	0.001286
+tests/test_lexnparse.py::TestLexer::test_raw2	PASS	0.001322
+tests/test_lexnparse.py::TestLexer::test_raw3	PASS	0.001537
+tests/test_lexnparse.py::TestLexer::test_raw4	PASS	0.001280
+tests/test_lexnparse.py::TestLexer::test_string_escapes	PASS	0.004505
+tests/test_lexnparse.py::TestLexer::test_trailing_newline	PASS	0.004932
+tests/test_lexnparse.py::TestLstripBlocks::test_comment_syntax	PASS	0.002521
+tests/test_lexnparse.py::TestLstripBlocks::test_erb_syntax	PASS	0.002150
+tests/test_lexnparse.py::TestLstripBlocks::test_erb_syntax_no_lstrip	PASS	0.002049
+tests/test_lexnparse.py::TestLstripBlocks::test_erb_syntax_with_manual	PASS	0.001971
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip	PASS	0.001505
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_angle_bracket	PASS	0.001890
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_angle_bracket_comment	PASS	0.001303
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_angle_bracket_compact	PASS	0.001911
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_angle_bracket_simple	PASS	0.002185
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_blocks_consume_after_without_new_line	PASS	0.002343
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_blocks_false_with_no_lstrip	PASS	0.002375
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_blocks_inside_with_new_line	PASS	0.002937
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_blocks_outside_with_new_line	PASS	0.002363
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_blocks_without_new_line	PASS	0.002705
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_comment	PASS	0.001321
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_embeded_strings	PASS	0.001654
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_endline	PASS	0.001564
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_inline	PASS	0.001449
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_left_chars	PASS	0.001571
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_nested	PASS	0.001808
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_preserve_leading_newlines	PASS	0.001521
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_trim	PASS	0.002415
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_trim_blocks_comment	PASS	0.001359
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_trim_blocks_consume_before_without_new_line	PASS	0.002655
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_trim_blocks_inside_with_new_line	PASS	0.002546
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_trim_blocks_outside_with_new_line	PASS	0.002337
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_trim_blocks_raw	PASS	0.001652
+tests/test_lexnparse.py::TestLstripBlocks::test_lstrip_trim_blocks_without_new_line	PASS	0.002737
+tests/test_lexnparse.py::TestLstripBlocks::test_no_lstrip	PASS	0.001603
+tests/test_lexnparse.py::TestLstripBlocks::test_php_syntax	PASS	0.002127
+tests/test_lexnparse.py::TestLstripBlocks::test_php_syntax_compact	PASS	0.002102
+tests/test_lexnparse.py::TestLstripBlocks::test_php_syntax_with_manual	PASS	0.002705
+tests/test_lexnparse.py::TestParser::test_balancing	PASS	0.001670
+tests/test_lexnparse.py::TestParser::test_comment_syntax	PASS	0.002661
+tests/test_lexnparse.py::TestParser::test_erb_syntax	PASS	0.003132
+tests/test_lexnparse.py::TestParser::test_error_messages	PASS	0.004190
+tests/test_lexnparse.py::TestParser::test_line_syntax	PASS	0.005448
+tests/test_lexnparse.py::TestParser::test_line_syntax_priority	PASS	0.006147
+tests/test_lexnparse.py::TestParser::test_php_syntax	PASS	0.003167
+tests/test_lexnparse.py::TestParser::test_start_comment	PASS	0.002252
+tests/test_lexnparse.py::TestSyntax::test_attr	PASS	0.001733
+tests/test_lexnparse.py::TestSyntax::test_block_end_name	PASS	0.001782
+tests/test_lexnparse.py::TestSyntax::test_bool	PASS	0.001714
+tests/test_lexnparse.py::TestSyntax::test_call	PASS	0.002658
+tests/test_lexnparse.py::TestSyntax::test_collection_literal[()]	PASS	0.001504
+tests/test_lexnparse.py::TestSyntax::test_collection_literal[[]]	PASS	0.001585
+tests/test_lexnparse.py::TestSyntax::test_collection_literal[{}]	PASS	0.001531
+tests/test_lexnparse.py::TestSyntax::test_compare[1->-0]	PASS	0.002012
+tests/test_lexnparse.py::TestSyntax::test_compare[1->=-1]	PASS	0.002029
+tests/test_lexnparse.py::TestSyntax::test_compare[2-<-3]	PASS	0.001704
+tests/test_lexnparse.py::TestSyntax::test_compare[3-<=-4]	PASS	0.001390
+tests/test_lexnparse.py::TestSyntax::test_compare[4-!=-5]	PASS	0.001904
+tests/test_lexnparse.py::TestSyntax::test_compare[4-==-4]	PASS	0.001455
+tests/test_lexnparse.py::TestSyntax::test_compare_compound[{{ 4 < 2 < 3 }}-False]	PASS	0.001973
+tests/test_lexnparse.py::TestSyntax::test_compare_compound[{{ 4 > 2 < 3 }}-True]	PASS	0.001971
+tests/test_lexnparse.py::TestSyntax::test_compare_compound[{{ 4 > 2 > 3 }}-False]	PASS	0.001901
+tests/test_lexnparse.py::TestSyntax::test_compare_compound[{{ a < b < c }}-False]	PASS	0.002453
+tests/test_lexnparse.py::TestSyntax::test_compare_compound[{{ a > b < c }}-True]	PASS	0.002203
+tests/test_lexnparse.py::TestSyntax::test_compare_compound[{{ a > b > c }}-False]	PASS	0.002165
+tests/test_lexnparse.py::TestSyntax::test_compare_parens	PASS	0.002174
+tests/test_lexnparse.py::TestSyntax::test_concat	PASS	0.001457
+tests/test_lexnparse.py::TestSyntax::test_conditional_expression	PASS	0.001452
+tests/test_lexnparse.py::TestSyntax::test_const	PASS	0.002421
+tests/test_lexnparse.py::TestSyntax::test_const_assign	PASS	0.001104
+tests/test_lexnparse.py::TestSyntax::test_constant_casing	PASS	0.003234
+tests/test_lexnparse.py::TestSyntax::test_div	PASS	0.002024
+tests/test_lexnparse.py::TestSyntax::test_django_attr	PASS	0.001871
+tests/test_lexnparse.py::TestSyntax::test_filter_priority	PASS	0.001691
+tests/test_lexnparse.py::TestSyntax::test_function_calls	PASS	0.006141
+tests/test_lexnparse.py::TestSyntax::test_grouping	PASS	0.001756
+tests/test_lexnparse.py::TestSyntax::test_implicit_subscribed_tuple	PASS	0.001675
+tests/test_lexnparse.py::TestSyntax::test_inop	PASS	0.002019
+tests/test_lexnparse.py::TestSyntax::test_localset	PASS	0.002932
+tests/test_lexnparse.py::TestSyntax::test_math	PASS	0.002204
+tests/test_lexnparse.py::TestSyntax::test_neg_filter_priority	PASS	0.000849
+tests/test_lexnparse.py::TestSyntax::test_notin	PASS	0.001638
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[0-0]	PASS	0.001567
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[0_00-0]	PASS	0.001616
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[0b1001_1111-159]	PASS	0.001676
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[0o123-83]	PASS	0.001665
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[0o1_23-83]	PASS	0.001548
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[0x123abc-1194684]	PASS	0.001705
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[0x12_3abc-1194684]	PASS	0.001572
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[1-1]	PASS	0.001671
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[1.2-1.2]	PASS	0.001647
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[10e1-100.0]	PASS	0.001642
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[123-123]	PASS	0.001565
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[12_34_56-123456]	PASS	0.001580
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[1_2.3_4e5_6-1.234e+57]	PASS	0.001620
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[1e0-1.0]	PASS	0.001599
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[2.5e+100-2.5e+100]	PASS	0.001554
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[2.5e100-2.5e+100]	PASS	0.001643
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[25.6e-10-2.56e-09]	PASS	0.001615
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[34.56-34.56]	PASS	0.001590
+tests/test_lexnparse.py::TestSyntax::test_numeric_literal[3_4.5_6-34.56]	PASS	0.001560
+tests/test_lexnparse.py::TestSyntax::test_operator_precedence	PASS	0.002145
+tests/test_lexnparse.py::TestSyntax::test_parse_unary	PASS	0.002915
+tests/test_lexnparse.py::TestSyntax::test_raw2	PASS	0.001325
+tests/test_lexnparse.py::TestSyntax::test_short_conditional_expression	PASS	0.002837
+tests/test_lexnparse.py::TestSyntax::test_slicing	PASS	0.002028
+tests/test_lexnparse.py::TestSyntax::test_string_concatenation	PASS	0.001277
+tests/test_lexnparse.py::TestSyntax::test_subscript	PASS	0.002037
+tests/test_lexnparse.py::TestSyntax::test_test_chaining	PASS	0.002026
+tests/test_lexnparse.py::TestSyntax::test_trailing_comma	PASS	0.001842
+tests/test_lexnparse.py::TestSyntax::test_tuple	PASS	0.001876
+tests/test_lexnparse.py::TestSyntax::test_tuple_expr	PASS	0.007180
+tests/test_lexnparse.py::TestSyntax::test_unary	PASS	0.001583
+tests/test_lexnparse.py::TestTokenStream::test_iter	PASS	0.000580
+tests/test_lexnparse.py::TestTokenStream::test_simple	PASS	0.000606
+tests/test_lexnparse.py::TestTrimBlocks::test_comment_no_trim	PASS	0.001218
+tests/test_lexnparse.py::TestTrimBlocks::test_comment_trim	PASS	0.001208
+tests/test_lexnparse.py::TestTrimBlocks::test_lstrip_no_trim	PASS	0.001412
+tests/test_lexnparse.py::TestTrimBlocks::test_multiple_comment_no_trim_lstrip	PASS	0.001395
+tests/test_lexnparse.py::TestTrimBlocks::test_multiple_comment_trim_lstrip	PASS	0.001462
+tests/test_lexnparse.py::TestTrimBlocks::test_no_trim	PASS	0.001596
+tests/test_lexnparse.py::TestTrimBlocks::test_no_trim_angle_bracket	PASS	0.002896
+tests/test_lexnparse.py::TestTrimBlocks::test_no_trim_nested	PASS	0.001905
+tests/test_lexnparse.py::TestTrimBlocks::test_no_trim_outer	PASS	0.001625
+tests/test_lexnparse.py::TestTrimBlocks::test_no_trim_php_syntax	PASS	0.002278
+tests/test_lexnparse.py::TestTrimBlocks::test_raw_no_trim_lstrip	PASS	0.002113
+tests/test_lexnparse.py::TestTrimBlocks::test_raw_trim_lstrip	PASS	0.001732
+tests/test_lexnparse.py::TestTrimBlocks::test_trim	PASS	0.001673
+tests/test_lexnparse.py::TestTrimBlocks::test_trim_blocks_false_with_no_trim	PASS	0.005232
+tests/test_lexnparse.py::TestTrimBlocks::test_trim_nested	PASS	0.001911
+tests/test_loader.py::TestFileSystemLoader::test_caches_template_based_on_mtime	PASS	0.001757
+tests/test_loader.py::TestFileSystemLoader::test_error_includes_paths	PASS	0.001039
+tests/test_loader.py::TestFileSystemLoader::test_filename_normpath	PASS	0.001295
+tests/test_loader.py::TestFileSystemLoader::test_searchpath_as_list_including_pathlib	PASS	0.001825
+tests/test_loader.py::TestFileSystemLoader::test_searchpath_as_pathlib	PASS	0.001771
+tests/test_loader.py::TestFileSystemLoader::test_searchpath_as_str	PASS	0.001875
+tests/test_loader.py::TestFileSystemLoader::test_uses_specified_encoding[iso-8859-1-\xe6\x96\x87\xe5\xad\x97\xe5\x8c\x96\xe3\x81\x91]	PASS	0.001725
+tests/test_loader.py::TestFileSystemLoader::test_uses_specified_encoding[utf-8-\u6587\u5b57\u5316\u3051]	PASS	0.001829
+tests/test_loader.py::TestLoaders::test_cache_loader_change	PASS	0.001572
+tests/test_loader.py::TestLoaders::test_caching	PASS	0.001873
+tests/test_loader.py::TestLoaders::test_choice_loader	PASS	0.002231
+tests/test_loader.py::TestLoaders::test_dict_loader	PASS	0.001429
+tests/test_loader.py::TestLoaders::test_dict_loader_cache_invalidates	PASS	0.001595
+tests/test_loader.py::TestLoaders::test_filesystem_loader_overlapping_names	PASS	0.002143
+tests/test_loader.py::TestLoaders::test_function_loader	PASS	0.001399
+tests/test_loader.py::TestLoaders::test_limited_size_cache	PASS	0.002017
+tests/test_loader.py::TestLoaders::test_no_cache	PASS	0.001552
+tests/test_loader.py::TestLoaders::test_package_loader	PASS	0.001517
+tests/test_loader.py::TestLoaders::test_prefix_loader	PASS	0.002518
+tests/test_loader.py::TestLoaders::test_split_template_path	PASS	0.000535
+tests/test_loader.py::TestModuleLoader::test_choice_loader	PASS	0.005111
+tests/test_loader.py::TestModuleLoader::test_deflated_zip_compile	PASS	0.006636
+tests/test_loader.py::TestModuleLoader::test_filesystem_compile	PASS	0.007016
+tests/test_loader.py::TestModuleLoader::test_log	PASS	0.004240
+tests/test_loader.py::TestModuleLoader::test_path_as_pathlib	PASS	0.006980
+tests/test_loader.py::TestModuleLoader::test_prefix_loader	PASS	0.005190
+tests/test_loader.py::TestModuleLoader::test_stored_zip_compile	PASS	0.006441
+tests/test_loader.py::TestModuleLoader::test_supports_pathlib_in_list_of_paths	PASS	0.006551
+tests/test_loader.py::TestModuleLoader::test_weak_references	PASS	0.031919
+tests/test_loader.py::test_package_dir_list	PASS	0.000775
+tests/test_loader.py::test_package_dir_source[foo/test.html-FOO]	PASS	0.001131
+tests/test_loader.py::test_package_dir_source[test.html-BAR]	PASS	0.001067
+tests/test_loader.py::test_package_file_list	PASS	0.000789
+tests/test_loader.py::test_package_file_source[foo/test.html-FOO]	PASS	0.001417
+tests/test_loader.py::test_package_file_source[test.html-BAR]	PASS	0.001090
+tests/test_loader.py::test_package_loader_no_dir	PASS	0.000618
+tests/test_loader.py::test_package_zip_list	PASS	0.001004
+tests/test_loader.py::test_package_zip_omit_curdir[./]	PASS	0.001129
+tests/test_loader.py::test_package_zip_omit_curdir[.]	PASS	0.001114
+tests/test_loader.py::test_package_zip_omit_curdir[]	PASS	0.001153
+tests/test_loader.py::test_package_zip_source[foo/test.html-FOO]	PASS	0.001577
+tests/test_loader.py::test_package_zip_source[test.html-BAR]	PASS	0.001302
+tests/test_loader.py::test_pep_451_import_hook	PASS	0.000565
+tests/test_nativetypes.py::test_adding_undefined_native_return	PASS	0.001602
+tests/test_nativetypes.py::test_block	PASS	0.003029
+tests/test_nativetypes.py::test_booleans[{{ '' == None }}-False]	PASS	0.001575
+tests/test_nativetypes.py::test_booleans[{{ 1 == 1 }}-True]	PASS	0.001840
+tests/test_nativetypes.py::test_booleans[{{ 2 + 2 == 5 }}-False]	PASS	0.001736
+tests/test_nativetypes.py::test_booleans[{{ None is none }}-True]	PASS	0.001878
+tests/test_nativetypes.py::test_booleans[{{ value }}-False]	PASS	0.001786
+tests/test_nativetypes.py::test_booleans[{{ value }}-True]	PASS	0.001310
+tests/test_nativetypes.py::test_cast_int	PASS	0.001394
+tests/test_nativetypes.py::test_concat_strings_with_quotes	PASS	0.001829
+tests/test_nativetypes.py::test_constant_dunder	PASS	0.001346
+tests/test_nativetypes.py::test_constant_dunder_to_string	PASS	0.001679
+tests/test_nativetypes.py::test_is_defined_native_return	PASS	0.001630
+tests/test_nativetypes.py::test_leading_spaces	PASS	0.001382
+tests/test_nativetypes.py::test_list_add	PASS	0.001491
+tests/test_nativetypes.py::test_loop_look_alike	PASS	0.001688
+tests/test_nativetypes.py::test_loops	PASS	0.001765
+tests/test_nativetypes.py::test_loops_with_ints	PASS	0.001801
+tests/test_nativetypes.py::test_macro	PASS	0.002459
+tests/test_nativetypes.py::test_multi_expression_add	PASS	0.001239
+tests/test_nativetypes.py::test_no_intermediate_eval	PASS	0.001505
+tests/test_nativetypes.py::test_spontaneous_env	PASS	0.001161
+tests/test_nativetypes.py::test_string_literal_var	PASS	0.001504
+tests/test_nativetypes.py::test_string_top_level	PASS	0.001316
+tests/test_nativetypes.py::test_tuple_of_variable_strings	PASS	0.001902
+tests/test_nativetypes.py::test_undefined_native_return	PASS	0.001309
+tests/test_nativetypes.py::test_variable_dunder	PASS	0.001389
+tests/test_nodes.py::test_template_hash	PASS	0.000696
+tests/test_pickle.py::test_environment	PASS	0.002558
+tests/test_regression.py::TestBug::test_block_set_with_extends	PASS	0.002857
+tests/test_regression.py::TestBug::test_cached_extends[extends]	PASS	0.002137
+tests/test_regression.py::TestBug::test_cached_extends[include]	PASS	0.002423
+tests/test_regression.py::TestBug::test_call_with_args	PASS	0.004712
+tests/test_regression.py::TestBug::test_callable_defaults	PASS	0.004059
+tests/test_regression.py::TestBug::test_caller_scoping	PASS	0.006284
+tests/test_regression.py::TestBug::test_correct_prefix_loader_name	PASS	0.000709
+tests/test_regression.py::TestBug::test_custom_context	PASS	0.002083
+tests/test_regression.py::TestBug::test_double_caller	PASS	0.003675
+tests/test_regression.py::TestBug::test_double_caller_no_default	PASS	0.004159
+tests/test_regression.py::TestBug::test_else_loop_bug	PASS	0.002857
+tests/test_regression.py::TestBug::test_empty_if	PASS	0.001708
+tests/test_regression.py::TestBug::test_empty_if_condition_fails	PASS	0.001351
+tests/test_regression.py::TestBug::test_extends_output_bugs	PASS	0.003631
+tests/test_regression.py::TestBug::test_grouper_repr	PASS	0.000467
+tests/test_regression.py::TestBug::test_keyword_folding	PASS	0.001481
+tests/test_regression.py::TestBug::test_loop_call_loop	PASS	0.004457
+tests/test_regression.py::TestBug::test_loop_include	PASS	0.002798
+tests/test_regression.py::TestBug::test_macro_blocks	PASS	0.001663
+tests/test_regression.py::TestBug::test_macro_escaping	PASS	0.002328
+tests/test_regression.py::TestBug::test_macro_scoping	PASS	0.005574
+tests/test_regression.py::TestBug::test_macro_var_bug	PASS	0.003337
+tests/test_regression.py::TestBug::test_macro_var_bug_advanced	PASS	0.004255
+tests/test_regression.py::TestBug::test_markup_and_chainable_undefined	PASS	0.000459
+tests/test_regression.py::TestBug::test_nested_for_else	PASS	0.002718
+tests/test_regression.py::TestBug::test_nested_loop_scoping	PASS	0.002174
+tests/test_regression.py::TestBug::test_old_macro_loop_scoping_bug	PASS	0.002447
+tests/test_regression.py::TestBug::test_partial_conditional_assignments	PASS	0.001816
+tests/test_regression.py::TestBug::test_pass_context_block_and_loop	PASS	0.004531
+tests/test_regression.py::TestBug::test_pass_context_callable_class	PASS	0.001565
+tests/test_regression.py::TestBug::test_pass_context_in_blocks	PASS	0.002730
+tests/test_regression.py::TestBug::test_pass_context_loop_vars	PASS	0.004108
+tests/test_regression.py::TestBug::test_pass_context_scoped_loop_vars	PASS	0.004259
+tests/test_regression.py::TestBug::test_pass_context_with_select	PASS	0.002204
+tests/test_regression.py::TestBug::test_recursive_loop_bug	PASS	0.002091
+tests/test_regression.py::TestBug::test_recursive_loop_compile	PASS	0.007320
+tests/test_regression.py::TestBug::test_recursive_loop_filter	PASS	0.003698
+tests/test_regression.py::TestBug::test_scoped_block	PASS	0.002473
+tests/test_regression.py::TestBug::test_scoped_block_loop_vars	PASS	0.003725
+tests/test_regression.py::TestBug::test_scopes_and_blocks	PASS	0.006074
+tests/test_regression.py::TestBug::test_scopes_and_include	PASS	0.002908
+tests/test_regression.py::TestBug::test_set_and_include	PASS	0.002306
+tests/test_regression.py::TestBug::test_stacked_locals_scoping_bug	PASS	0.006601
+tests/test_regression.py::TestBug::test_stacked_locals_scoping_bug_twoframe	PASS	0.003365
+tests/test_regression.py::TestBug::test_subproperty_if	PASS	0.002246
+tests/test_regression.py::TestBug::test_urlize_filter_closing_punctuation	PASS	0.001621
+tests/test_regression.py::TestBug::test_urlize_filter_escaping	PASS	0.001427
+tests/test_regression.py::TestBug::test_variable_reuse	PASS	0.004555
+tests/test_regression.py::TestBug::test_weird_inline_comment	PASS	0.001535
+tests/test_regression.py::TestCorner::test_assigned_scoping	PASS	0.005529
+tests/test_regression.py::TestCorner::test_closure_scoping	PASS	0.007191
+tests/test_regression.py::test_load_parameter_when_set_in_all_if_branches	PASS	0.002567
+tests/test_regression.py::test_unicode_whitespace[\x0c]	PASS	0.001069
+tests/test_regression.py::test_unicode_whitespace[\x85]	PASS	0.001173
+tests/test_runtime.py::test_iterator_not_advanced_early	PASS	0.002466
+tests/test_runtime.py::test_loop_idx	PASS	0.002527
+tests/test_runtime.py::test_loop_idx0	PASS	0.003020
+tests/test_runtime.py::test_loopcontext0	PASS	0.000471
+tests/test_runtime.py::test_loopcontext1	PASS	0.000476
+tests/test_runtime.py::test_loopcontext2	PASS	0.000412
+tests/test_runtime.py::test_mock_not_pass_arg_marker	PASS	0.001372
+tests/test_runtime.py::test_undefined_copy[ChainableUndefined]	PASS	0.000741
+tests/test_runtime.py::test_undefined_copy[DebugUndefined]	PASS	0.000612
+tests/test_runtime.py::test_undefined_copy[StrictUndefined]	PASS	0.000621
+tests/test_runtime.py::test_undefined_copy[Undefined]	PASS	0.000800
+tests/test_runtime.py::test_undefined_deepcopy[ChainableUndefined]	PASS	0.000701
+tests/test_runtime.py::test_undefined_deepcopy[DebugUndefined]	PASS	0.000725
+tests/test_runtime.py::test_undefined_deepcopy[StrictUndefined]	PASS	0.000685
+tests/test_runtime.py::test_undefined_deepcopy[Undefined]	PASS	0.000641
+tests/test_runtime.py::test_undefined_pickle[ChainableUndefined]	PASS	0.000722
+tests/test_runtime.py::test_undefined_pickle[DebugUndefined]	PASS	0.000739
+tests/test_runtime.py::test_undefined_pickle[StrictUndefined]	PASS	0.000715
+tests/test_runtime.py::test_undefined_pickle[Undefined]	PASS	0.000744
+tests/test_security.py::TestSandbox::test_attr_filter	PASS	0.002269
+tests/test_security.py::TestSandbox::test_binary_operator_intercepting	PASS	0.004163
+tests/test_security.py::TestSandbox::test_immutable_environment	PASS	0.004914
+tests/test_security.py::TestSandbox::test_restricted	PASS	0.001142
+tests/test_security.py::TestSandbox::test_template_data	PASS	0.002669
+tests/test_security.py::TestSandbox::test_unary_operator_intercepting	PASS	0.003465
+tests/test_security.py::TestSandbox::test_unsafe	PASS	0.007497
+tests/test_security.py::TestStringFormat::test_basic_format_all_okay	PASS	0.001662
+tests/test_security.py::TestStringFormat::test_basic_format_safety	PASS	0.001574
+tests/test_security.py::TestStringFormat::test_empty_braces_format	PASS	0.002989
+tests/test_security.py::TestStringFormat::test_safe_format_all_okay	PASS	0.002096
+tests/test_security.py::TestStringFormat::test_safe_format_safety	PASS	0.001904
+tests/test_security.py::TestStringFormatMap::test_attr_filter	PASS	0.002165
+tests/test_security.py::TestStringFormatMap::test_basic_format_all_okay	PASS	0.001838
+tests/test_security.py::TestStringFormatMap::test_basic_format_safety	PASS	0.001690
+tests/test_security.py::TestStringFormatMap::test_indirect_call	PASS	0.002786
+tests/test_security.py::TestStringFormatMap::test_safe_format_all_okay	PASS	0.002544
+tests/test_tests.py::TestTestsCase::test_compare_aliases[eq 2-True]	PASS	0.002121
+tests/test_tests.py::TestTestsCase::test_compare_aliases[eq 3-False]	PASS	0.002014
+tests/test_tests.py::TestTestsCase::test_compare_aliases[ge 2-True]	PASS	0.001764
+tests/test_tests.py::TestTestsCase::test_compare_aliases[ge 3-False]	PASS	0.001874
+tests/test_tests.py::TestTestsCase::test_compare_aliases[gt 1-True]	PASS	0.002093
+tests/test_tests.py::TestTestsCase::test_compare_aliases[gt 2-False]	PASS	0.001945
+tests/test_tests.py::TestTestsCase::test_compare_aliases[le 1-False]	PASS	0.001831
+tests/test_tests.py::TestTestsCase::test_compare_aliases[le 2-True]	PASS	0.001894
+tests/test_tests.py::TestTestsCase::test_compare_aliases[lt 2-False]	PASS	0.001866
+tests/test_tests.py::TestTestsCase::test_compare_aliases[lt 3-True]	PASS	0.001921
+tests/test_tests.py::TestTestsCase::test_compare_aliases[ne 2-False]	PASS	0.002100
+tests/test_tests.py::TestTestsCase::test_compare_aliases[ne 3-True]	PASS	0.001746
+tests/test_tests.py::TestTestsCase::test_defined	PASS	0.001962
+tests/test_tests.py::TestTestsCase::test_equalto	PASS	0.004497
+tests/test_tests.py::TestTestsCase::test_escaped	PASS	0.001584
+tests/test_tests.py::TestTestsCase::test_even	PASS	0.001580
+tests/test_tests.py::TestTestsCase::test_greaterthan	PASS	0.001560
+tests/test_tests.py::TestTestsCase::test_in	PASS	0.003464
+tests/test_tests.py::TestTestsCase::test_lessthan	PASS	0.001595
+tests/test_tests.py::TestTestsCase::test_lower	PASS	0.001715
+tests/test_tests.py::TestTestsCase::test_multiple_tests	PASS	0.001460
+tests/test_tests.py::TestTestsCase::test_no_paren_for_arg1	PASS	0.001688
+tests/test_tests.py::TestTestsCase::test_odd	PASS	0.001710
+tests/test_tests.py::TestTestsCase::test_sameas	PASS	0.001960
+tests/test_tests.py::TestTestsCase::test_types["foo" is callable-False]	PASS	0.001841
+tests/test_tests.py::TestTestsCase::test_types["foo" is iterable-True]	PASS	0.001316
+tests/test_tests.py::TestTestsCase::test_types["foo" is mapping-False]	PASS	0.001866
+tests/test_tests.py::TestTestsCase::test_types["foo" is sequence-True]	PASS	0.001826
+tests/test_tests.py::TestTestsCase::test_types["foo" is string-True]	PASS	0.001903
+tests/test_tests.py::TestTestsCase::test_types[(10 ** 100) is float-False]	PASS	0.001905
+tests/test_tests.py::TestTestsCase::test_types[(10 ** 100) is integer-True]	PASS	0.001792
+tests/test_tests.py::TestTestsCase::test_types[(10 ** 100) is number-True]	PASS	0.002078
+tests/test_tests.py::TestTestsCase::test_types[0 is boolean-False]	PASS	0.001738
+tests/test_tests.py::TestTestsCase::test_types[0 is false-False]	PASS	0.001567
+tests/test_tests.py::TestTestsCase::test_types[0 is true-False]	PASS	0.001725
+tests/test_tests.py::TestTestsCase::test_types[0.0 is boolean-False]	PASS	0.001701
+tests/test_tests.py::TestTestsCase::test_types[1 is boolean-False]	PASS	0.001685
+tests/test_tests.py::TestTestsCase::test_types[1 is false-False]	PASS	0.001546
+tests/test_tests.py::TestTestsCase::test_types[1 is true-False]	PASS	0.001641
+tests/test_tests.py::TestTestsCase::test_types[1.0 is boolean-False]	PASS	0.001884
+tests/test_tests.py::TestTestsCase::test_types[3.14159 is boolean-False]	PASS	0.001531
+tests/test_tests.py::TestTestsCase::test_types[3.14159 is integer-False]	PASS	0.001640
+tests/test_tests.py::TestTestsCase::test_types[3.14159 is number-True]	PASS	0.001497
+tests/test_tests.py::TestTestsCase::test_types[4.2 is float-True]	PASS	0.001819
+tests/test_tests.py::TestTestsCase::test_types[42 is boolean-False]	PASS	0.001693
+tests/test_tests.py::TestTestsCase::test_types[42 is callable-False]	PASS	0.001835
+tests/test_tests.py::TestTestsCase::test_types[42 is false-False]	PASS	0.001530
+tests/test_tests.py::TestTestsCase::test_types[42 is float-False]	PASS	0.001932
+tests/test_tests.py::TestTestsCase::test_types[42 is integer-True]	PASS	0.001718
+tests/test_tests.py::TestTestsCase::test_types[42 is iterable-False]	PASS	0.001654
+tests/test_tests.py::TestTestsCase::test_types[42 is mapping-False]	PASS	0.001863
+tests/test_tests.py::TestTestsCase::test_types[42 is none-False]	PASS	0.001657
+tests/test_tests.py::TestTestsCase::test_types[42 is number-True]	PASS	0.001867
+tests/test_tests.py::TestTestsCase::test_types[42 is sequence-False]	PASS	0.001831
+tests/test_tests.py::TestTestsCase::test_types[42 is string-False]	PASS	0.001902
+tests/test_tests.py::TestTestsCase::test_types[42 is true-False]	PASS	0.001644
+tests/test_tests.py::TestTestsCase::test_types[[1, 2, 3] is sequence-True]	PASS	0.002000
+tests/test_tests.py::TestTestsCase::test_types[[] is callable-False]	PASS	0.001723
+tests/test_tests.py::TestTestsCase::test_types[[] is iterable-True]	PASS	0.001065
+tests/test_tests.py::TestTestsCase::test_types[[] is mapping-False]	PASS	0.001688
+tests/test_tests.py::TestTestsCase::test_types[[] is sequence-True]	PASS	0.001856
+tests/test_tests.py::TestTestsCase::test_types[complex is number-True]	PASS	0.002011
+tests/test_tests.py::TestTestsCase::test_types[false is boolean-True]	PASS	0.001618
+tests/test_tests.py::TestTestsCase::test_types[false is callable-False]	PASS	0.001716
+tests/test_tests.py::TestTestsCase::test_types[false is false-True]	PASS	0.001675
+tests/test_tests.py::TestTestsCase::test_types[false is float-False]	PASS	0.001713
+tests/test_tests.py::TestTestsCase::test_types[false is integer-False]	PASS	0.001684
+tests/test_tests.py::TestTestsCase::test_types[false is iterable-False]	PASS	0.001747
+tests/test_tests.py::TestTestsCase::test_types[false is mapping-False]	PASS	0.001771
+tests/test_tests.py::TestTestsCase::test_types[false is none-False]	PASS	0.001769
+tests/test_tests.py::TestTestsCase::test_types[false is number-True]	PASS	0.001873
+tests/test_tests.py::TestTestsCase::test_types[false is sequence-False]	PASS	0.001810
+tests/test_tests.py::TestTestsCase::test_types[false is string-False]	PASS	0.001919
+tests/test_tests.py::TestTestsCase::test_types[false is true-False]	PASS	0.001773
+tests/test_tests.py::TestTestsCase::test_types[mydict is mapping-True]	PASS	0.002013
+tests/test_tests.py::TestTestsCase::test_types[none is boolean-False]	PASS	0.001687
+tests/test_tests.py::TestTestsCase::test_types[none is callable-False]	PASS	0.001436
+tests/test_tests.py::TestTestsCase::test_types[none is false-False]	PASS	0.001755
+tests/test_tests.py::TestTestsCase::test_types[none is float-False]	PASS	0.001886
+tests/test_tests.py::TestTestsCase::test_types[none is integer-False]	PASS	0.001796
+tests/test_tests.py::TestTestsCase::test_types[none is iterable-False]	PASS	0.001749
+tests/test_tests.py::TestTestsCase::test_types[none is mapping-False]	PASS	0.001878
+tests/test_tests.py::TestTestsCase::test_types[none is none-True]	PASS	0.001886
+tests/test_tests.py::TestTestsCase::test_types[none is number-False]	PASS	0.001758
+tests/test_tests.py::TestTestsCase::test_types[none is sequence-False]	PASS	0.001876
+tests/test_tests.py::TestTestsCase::test_types[none is string-False]	PASS	0.001790
+tests/test_tests.py::TestTestsCase::test_types[none is true-False]	PASS	0.001819
+tests/test_tests.py::TestTestsCase::test_types[range is callable-True]	PASS	0.001918
+tests/test_tests.py::TestTestsCase::test_types[range(5) is iterable-True]	PASS	0.001798
+tests/test_tests.py::TestTestsCase::test_types[true is boolean-True]	PASS	0.001706
+tests/test_tests.py::TestTestsCase::test_types[true is false-False]	PASS	0.001669
+tests/test_tests.py::TestTestsCase::test_types[true is float-False]	PASS	0.001687
+tests/test_tests.py::TestTestsCase::test_types[true is integer-False]	PASS	0.001772
+tests/test_tests.py::TestTestsCase::test_types[true is none-False]	PASS	0.001696
+tests/test_tests.py::TestTestsCase::test_types[true is number-True]	PASS	0.001887
+tests/test_tests.py::TestTestsCase::test_types[true is string-False]	PASS	0.001856
+tests/test_tests.py::TestTestsCase::test_types[true is true-True]	PASS	0.001726
+tests/test_tests.py::TestTestsCase::test_types[{} is callable-False]	PASS	0.001745
+tests/test_tests.py::TestTestsCase::test_types[{} is iterable-True]	PASS	0.001069
+tests/test_tests.py::TestTestsCase::test_types[{} is mapping-True]	PASS	0.001726
+tests/test_tests.py::TestTestsCase::test_types[{} is sequence-True]	PASS	0.001795
+tests/test_tests.py::TestTestsCase::test_upper	PASS	0.001661
+tests/test_tests.py::test_is_filter	PASS	0.000534
+tests/test_tests.py::test_is_test	PASS	0.000543
+tests/test_tests.py::test_name_undefined	PASS	0.001151
+tests/test_tests.py::test_name_undefined_in_if	PASS	0.002110
+tests/test_utils.py::TestEscapeUrlizeTarget::test_escape_urlize_target	PASS	0.000435
+tests/test_utils.py::TestEscapeUrlizeTarget::test_urlize_mail_mastodon	PASS	0.000452
+tests/test_utils.py::TestHelpers::test_autoescape_select	PASS	0.000409
+tests/test_utils.py::TestHelpers::test_object_type_repr	PASS	0.000415
+tests/test_utils.py::TestLRUCache::test_clear	PASS	0.000390
+tests/test_utils.py::TestLRUCache::test_copy[copy0]	PASS	0.000596
+tests/test_utils.py::TestLRUCache::test_copy[copy1]	PASS	0.000586
+tests/test_utils.py::TestLRUCache::test_items	PASS	0.000412
+tests/test_utils.py::TestLRUCache::test_pickleable	PASS	0.000629
+tests/test_utils.py::TestLRUCache::test_repr	PASS	0.000418
+tests/test_utils.py::TestLRUCache::test_setdefault	PASS	0.000394
+tests/test_utils.py::TestLRUCache::test_simple	PASS	0.000427
+tests/test_utils.py::TestLRUCache::test_values	PASS	0.000400
+tests/test_utils.py::TestLRUCache::test_values_empty	PASS	0.000407
+tests/test_utils.py::TestLoremIpsum::test_lorem_ipsum_html	PASS	0.001290
+tests/test_utils.py::TestLoremIpsum::test_lorem_ipsum_markup	PASS	0.002226
+tests/test_utils.py::TestLoremIpsum::test_lorem_ipsum_max	PASS	0.007206
+tests/test_utils.py::TestLoremIpsum::test_lorem_ipsum_min	PASS	0.007291
+tests/test_utils.py::TestLoremIpsum::test_lorem_ipsum_n	PASS	0.168117
+tests/test_utils.py::test_consume	PASS	0.000490
+tests/test_utils.py::test_copy_missing	PASS	0.000438
+tests/test_utils.py::test_missing	PASS	0.000425
+tests/test_utils.py::test_pickle_missing[0]	PASS	0.000696
+tests/test_utils.py::test_pickle_missing[1]	PASS	0.000713
+tests/test_utils.py::test_pickle_missing[2]	PASS	0.000605
+tests/test_utils.py::test_pickle_missing[3]	PASS	0.000569
+tests/test_utils.py::test_pickle_missing[4]	PASS	0.000655
+tests/test_utils.py::test_pickle_missing[5]	PASS	0.000542

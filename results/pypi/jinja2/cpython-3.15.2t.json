@@ -1,0 +1,40 @@
+{
+  "package": "jinja2",
+  "version": "3.1.6",
+  "runtime": "cpython-3.15.2t",
+  "source_sha256": "0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d",
+  "lock_sha256": "5fab02aa41cb8cfafca4a2b9c4f47e2709090b7d5af2cdeab414023273506b6d",
+  "corpus_sha256": "e39416b20c9f8ac4a5cb66344313890370a466e7975a1d98ab3588eeabd51303",
+  "harness_sha256": {
+    "run.py": "381835a1290d5d87e252a0762ca06050c84cac51d849b278929da2e031af9aa8",
+    "recorder.py": "4d88a7e5a3ad65b88d501d87dcec59b21c07897083502bed31e8c5a9af233e26",
+    "unittest_worker.py": "7bd9839fe9a96aef249f0d519d5f4389d8fe765d91b0f2ea1152ec1034230753"
+  },
+  "test_sources": {},
+  "environment_omit": [],
+  "reason": "completed",
+  "returncode": 0,
+  "counts": {
+    "PASS": 909
+  },
+  "state": {
+    "version": "3.15.2",
+    "abi": "t",
+    "package_version": "3.1.6",
+    "native_modules": {
+      "markupsafe._speedups": "3b595039371cbf48b1e62370e2874e59beb5f0ae8db8184c800314deed1f73af",
+      "hypothesis._native": "a8c215c1196ff61a00aebbb72af64a77fc87810243a9c28e08cb831b19652a3b"
+    },
+    "native_library_versions": {
+      "zlib": "1.3.2",
+      "openssl": "OpenSSL 3.6.5 29 Sep 2026",
+      "sqlite": null
+    },
+    "gil_enabled": false,
+    "free_threaded": true,
+    "exitstatus": 0
+  },
+  "collection_sha256": "76de10c9d1d31b0019c062aa7c95535e8d646719971f3bcb913f8f5cdc93c00b",
+  "upstream_ids": {},
+  "outcomes": []
+}

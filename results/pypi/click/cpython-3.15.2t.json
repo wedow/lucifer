@@ -1,0 +1,217 @@
+{
+  "package": "click",
+  "version": "8.5.0",
+  "runtime": "cpython-3.15.2t",
+  "source_sha256": "ba0d2089de75ea0310e2dde03160e6ca10009947fb95a182f9b54021bb272e34",
+  "lock_sha256": "5fab02aa41cb8cfafca4a2b9c4f47e2709090b7d5af2cdeab414023273506b6d",
+  "corpus_sha256": "e39416b20c9f8ac4a5cb66344313890370a466e7975a1d98ab3588eeabd51303",
+  "harness_sha256": {
+    "run.py": "381835a1290d5d87e252a0762ca06050c84cac51d849b278929da2e031af9aa8",
+    "recorder.py": "4d88a7e5a3ad65b88d501d87dcec59b21c07897083502bed31e8c5a9af233e26",
+    "unittest_worker.py": "7bd9839fe9a96aef249f0d519d5f4389d8fe765d91b0f2ea1152ec1034230753"
+  },
+  "test_sources": {},
+  "environment_omit": [],
+  "reason": "completed",
+  "returncode": 0,
+  "counts": {
+    "PASS": 1991,
+    "XFAIL": 1,
+    "SKIP": 24
+  },
+  "state": {
+    "version": "3.15.2",
+    "abi": "t",
+    "package_version": "8.5.0",
+    "native_modules": {
+      "hypothesis._native": "a8c215c1196ff61a00aebbb72af64a77fc87810243a9c28e08cb831b19652a3b"
+    },
+    "native_library_versions": {
+      "zlib": "1.3.2",
+      "openssl": "OpenSSL 3.6.5 29 Sep 2026",
+      "sqlite": null
+    },
+    "gil_enabled": false,
+    "free_threaded": true,
+    "exitstatus": 0
+  },
+  "collection_sha256": "ced8f48476de1e065a61bd78fc0066ede9d191a2e2b022e3dc730befcc0a8e95",
+  "upstream_ids": {},
+  "outcomes": [
+    {
+      "id": "tests/test_chain.py::test_group_chaining",
+      "phase": "call",
+      "outcome": "skipped",
+      "xfail": true,
+      "reason": "tests/test_chain.py:227: in test_group_chaining\n    @cli.group()\n     ^^^^^^^^^^^\n../../../../../venv/lib/python3.15t/site-packages/click/core.py:1884: in decorator\n    self.add_command(cmd)\n../../../../../venv/lib/python3.15t/site-packages/click/core.py:1788: in add_command\n    _check_nested_chain(self, name, cmd, register=True)\n../../../../../venv/lib/python3.15t/site-packages/click/core.py:99: in _check_nested_chain\n    raise RuntimeError(message)\nE   RuntimeError: It is not possible to add the group 'l1a' to another group 'cli' that is in chain mode."
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[True-h]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[True-H]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[True-\\xe9]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[True-\\xc0]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[True- ]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[True-\\u5b57]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[True-\\xe0H]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[True-\\xe0R]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[False-h]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[False-H]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[False-\\xe9]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[False-\\xc0]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[False- ]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[False-\\u5b57]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[False-\\xe0H]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows[False-\\xe0R]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 387, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_special_key_windows[\\x00-a]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 397, 'Skipped: Tests special character inputs using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_special_key_windows[\\x00-b]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 397, 'Skipped: Tests special character inputs using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_special_key_windows[\\xe0-c]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 397, 'Skipped: Tests special character inputs using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows_exceptions[\\x03-KeyboardInterrupt]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 412, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_getchar_windows_exceptions[\\x1a-EOFError]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 412, 'Skipped: Tests user-input using the msvcrt module.')"
+    },
+    {
+      "id": "tests/test_termui.py::test_editor_windows_path_normalization[plain notepad]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 569, 'Skipped: Windows-specific editor paths')"
+    },
+    {
+      "id": "tests/test_termui.py::test_editor_windows_path_normalization[quoted path with flag]",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_termui.py', 569, 'Skipped: Windows-specific editor paths')"
+    },
+    {
+      "id": "tests/test_testing.py::test_capture_fd_windows_error",
+      "phase": "setup",
+      "outcome": "skipped",
+      "xfail": false,
+      "reason": "('<work>/click/cpython-3.15.2t/source/click-8.5.0/tests/test_testing.py', 629, 'Skipped: Windows-only test')"
+    }
+  ]
+}

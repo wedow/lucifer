@@ -342,7 +342,7 @@ def main():
     parser.add_argument('--cache', type=Path, required=True)
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--env', type=Path)
-    parser.add_argument('--site', type=Path, help='reuse installed wheels, including cp314t binaries, for another runtime')
+    parser.add_argument('--site', type=Path, help='reuse installed wheels, including cp315t binaries, for another runtime')
     parser.add_argument('--lock', type=Path, help='dependency lock snapshot; defaults to the current requirements.lock')
     parser.add_argument('--results', type=Path, default=ROOT / 'results/pypi')
     parser.add_argument('--timeout', type=float, default=900)
