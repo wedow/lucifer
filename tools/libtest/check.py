@@ -115,7 +115,7 @@ with open(os.environ['LIBTEST_STATE'], 'w') as stream:
     def test_module_timeout_scales_with_the_oracle_duration(self):
         # A module CPython itself needs a long time for gets proportionally
         # longer than the default before it counts as a hang.
-        (self.root / 'cpython-3.14.10t.json').write_text(json.dumps({'modules': {'test_fixture': {'seconds': 0.1}}}))
+        (self.root / 'cpython-3.15.2t.json').write_text(json.dumps({'modules': {'test_fixture': {'seconds': 0.1}}}))
         self.assertEqual(self.run_fake(self.fake_probe() + """
 if float(sys.argv[sys.argv.index('--timeout') + 1]) < 0.5:
     with open(os.environ['LIBTEST_STATE'], 'w') as stream:
@@ -143,7 +143,7 @@ with open(os.environ['LIBTEST_EVENTS'], 'w') as stream:
     def fake_probe(self):
         return """import json,os,sys,time
 if '-c' in sys.argv:
-    print(json.dumps({'version':[3,14,10], 'implementation':'fake', 'free_threaded':True}))
+    print(json.dumps({'version':[3,15,2], 'implementation':'fake', 'free_threaded':True}))
     raise SystemExit(0)
 """
 

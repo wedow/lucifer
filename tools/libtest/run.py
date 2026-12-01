@@ -28,7 +28,7 @@ RESOURCES = 'all,-network,-urlfetch,tzdata,xpickle'
 MODULE_TIMEOUTS = {'test_capi': 600}
 # A module may take this many times the oracle's recorded duration before it
 # counts as a hang: a slower runtime is still slower, not stuck.
-ORACLE = 'cpython-3.14.10t.json'
+ORACLE = 'cpython-3.15.2t.json'
 SLOWDOWN = 10
 STATUSES = 'PASS FAIL ERROR SKIP XFAIL XPASS TIMEOUT CRASH NOTRUN'.split()
 RANK = {s: i for i, s in enumerate(['PASS', 'SKIP', 'XFAIL', 'NOTRUN', 'XPASS', 'FAIL', 'ERROR', 'CRASH', 'TIMEOUT'])}
@@ -63,7 +63,7 @@ def environment(source):
     env.update(PYTHONHASHSEED='0', PYTHON_JIT='0',
                LC_ALL='C.UTF-8', TZ='UTC', TERM='dumb', NO_COLOR='1')
     if source == 'vendored':
-        env['PYTHONPATH'] = str(ROOT / 'third_party' / 'cpython' / 'Lib')
+        env['PYTHONPATH'] = str(ROOT / 'cpython' / 'Lib')
     return env
 
 
@@ -127,8 +127,8 @@ def probe(python, env, raw, timeout):
 
 def collect(args, python, env, raw):
     info = probe(python, env, raw, args.startup_timeout)
-    if not info or info['version'] != [3, 14, 10] or info['implementation'] != 'cpython':
-        raise ValueError('collection requires the pinned CPython 3.14.10 oracle')
+    if not info or info['version'] != [3, 15, 2] or info['implementation'] != 'cpython':
+        raise ValueError('collection requires the pinned CPython 3.15.2 oracle')
     code, hung, _ = execute([*python, '-m', 'test', '--list-tests'], env, raw,
                             args.timeout, raw / 'modules.log')
     if code != 0 or hung:
@@ -376,7 +376,7 @@ def run(args, python, env, raw):
                         generated = {key for entry in entries for key in entry['cases']}
                         unavailable.update(dict.fromkeys(ids - generated, 'resource-profile omission (conditional generation)'))
         metadata['resource_omitted_cases'] = len(unavailable)
-        if args.source == 'installed' and info['implementation'] == 'cpython' and info['version'] == [3, 14, 10]:
+        if args.source == 'installed' and info['implementation'] == 'cpython' and info['version'] == [3, 15, 2]:
             build = inventory.get('free-threaded' if info['free_threaded'] else 'gil', {})
             available = {case for entry in build.values() for case in entry['cases']}
             unavailable.update(dict.fromkeys(set(expected) - available, 'not collected by this ABI build (union inventory)'))
