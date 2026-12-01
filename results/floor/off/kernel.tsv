@@ -874,7 +874,7 @@ thread_lock	PASS
 thread_scoped_affinity	PASS
 thread_scoped_sigmask	PASS
 threads_ast_attr_hooks	PASS
-threads_attr_protocol	FAIL
+threads_attr_protocol	PASS
 threads_attr_site_flip	PASS
 threads_attr_store_race	PASS
 threads_basic	PASS
