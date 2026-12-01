@@ -1,9 +1,9 @@
 #!/bin/sh
 # Build an independent release oracle, outside the repository, as an uninstalled build tree laid out
-# like the repository's: DIR/cpython is the release source, DIR/build/cpython its build and
-# DIR/bin/python3.Y[t] links to the interpreter there, as bin/lucifer links into build/cpython.
-# The oracle and bin/lucifer then run from equivalent layouts: a source tree beside the interpreter,
-# the library's bytecode cached as it is imported, sysconfig answering for a build tree.
+# like the repository's: DIR/cpython is the release source and DIR/build/cpython its build, whose
+# DIR/build/cpython/python is the oracle, as the harnesses run bin/lucifer's target build/cpython/python.
+# The two then run from equivalent layouts: a source tree beside the interpreter, the library's
+# bytecode cached as it is imported, sysconfig answering for a build tree.
 set -eu
 
 die() { printf '%s\n' "build-cpython: $*" >&2; exit 1; }
@@ -65,10 +65,9 @@ request=$(
     "$CC" --version
 )
 version=${tag#v}
-minor=${version%.*}
 suffix=
 [ -z "$gil_flag" ] || suffix=t
-python=$dir/bin/python$minor$suffix
+python=$dir/build/cpython/python
 verify() {
     "$1" -I -c 'import sys, sysconfig; assert sys.version.split()[0] == sys.argv[1]; disabled = sys.argv[2] == "t"; assert bool(sysconfig.get_config_var("Py_GIL_DISABLED")) == disabled; assert sys._is_gil_enabled() == (not disabled); assert not sys.argv[3] or sys._jit.is_available()' "$version" "$suffix" "$jit_flag"
 }
@@ -92,14 +91,13 @@ fi
 [ "$(git -C "$dir/cpython" rev-parse HEAD)" = "$commit" ] || die 'source HEAD differs from the official tag commit'
 [ "$(git -C "$dir/cpython" rev-parse "refs/tags/$tag^{}")" = "$commit" ] || die 'local release tag differs from its official commit'
 [ -z "$(git -C "$dir/cpython" status --porcelain --untracked-files=normal)" ] || die 'source checkout is modified'
-mkdir -p "$dir/build/cpython" "$dir/bin"
+mkdir -p "$dir/build/cpython"
 cd "$dir/build/cpython"
 if [ ! -f Makefile ]; then
     printf 'Configure: %s\n' "$configure_command"
     "$@" > configure.log 2>&1 || { tail -n 60 configure.log >&2; die 'configure failed (see configure.log)'; }
 fi
 make -j "$jobs" > build.log 2>&1 || { tail -n 80 build.log >&2; die 'build failed (see build.log)'; }
-ln -sfn ../build/cpython/python "$python"
 verify "$python" || die 'built interpreter failed verification'
 mv "$dir/BUILD-REQUEST" "$dir/ORACLE-INFO"
 printf 'Built oracle: %s\n' "$python"

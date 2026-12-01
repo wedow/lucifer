@@ -1,11 +1,12 @@
 Oracle build and verification tools
 
 build-cpython TAG DIR builds a pinned CPython release as an uninstalled build
-tree laid out like this repository: DIR/cpython (the release source),
-DIR/build/cpython (its build) and DIR/bin/python3.Y[t], a link into the build
-as bin/lucifer is. DIR/ORACLE-INFO records the tag, commit and configure
-command. venv makes a virtual environment from such an oracle; check
-verifies an interpreter's version, ABI and optional modules.
+tree laid out like this repository: DIR/cpython (the release source) and
+DIR/build/cpython (its build). The oracle is DIR/build/cpython/python, run by
+that path as the harnesses run bin/lucifer's target, build/cpython/python.
+DIR/ORACLE-INFO records the tag, commit and configure command. venv makes a
+virtual environment from such an oracle; check verifies an interpreter's
+version, ABI and optional modules.
 
 Run the Python drivers with host Python 3. Keep oracle trees and dependency
 environments outside the checkout.

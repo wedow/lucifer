@@ -93,10 +93,8 @@ class BuilderTests(Commands):
                 self.oracle = self.directory / ("oracle with ' quote" + suffix)
                 result = self.build(*flags)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                # Laid out as the repository's bin/lucifer, cpython/ and build/cpython/.
-                python = self.oracle / ("bin/python3.15" + suffix)
-                self.assertEqual(os.readlink(python), "../build/cpython/python")
-                self.assertTrue(python.is_file())
+                # Laid out as the repository's cpython/ and build/cpython/.
+                self.assertTrue((self.oracle / "build/cpython/python").is_file())
                 info = (self.oracle / "ORACLE-INFO").read_text()
                 self.assertIn("TAG=v3.15.2\nCOMMIT=" + COMMIT, info)
                 line = next(line for line in info.splitlines() if line.startswith("CONFIGURE_COMMAND="))
@@ -145,7 +143,7 @@ class BuilderTests(Commands):
         result = self.build()
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.oracle / "ORACLE-INFO").exists())
-        self.assertFalse((self.oracle / "bin/python3.15").exists())
+        self.assertFalse((self.oracle / "build/cpython/python").exists())
         self.assertNotEqual(self.build("--disable-gil").returncode, 0)
         del self.environment["FAKE_MAKE_FAIL"]
         result = self.build()
@@ -169,13 +167,13 @@ class BuilderTests(Commands):
         self.assertIn("provenance differs", result.stderr)
         self.assertEqual((self.oracle / "ORACLE-INFO").read_bytes(), before)
 
-    def test_venv_uses_free_threaded_binary_and_preserves_existing_dir(self):
+    def test_venv_uses_the_built_interpreter_and_preserves_existing_dir(self):
         self.assertEqual(self.build("--disable-gil").returncode, 0)
         destination = self.directory / "environment"
         command = [ROOT / "tools/oracle/venv", self.oracle, destination]
         result = self.invoke(command, env=self.environment)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.calls()[-1][:2], ["python3.15t", ["-I", "-m", "venv", str(destination)]])
+        self.assertEqual(self.calls()[-1][:2], ["python", ["-I", "-m", "venv", str(destination)]])
         destination.mkdir()
         self.assertNotEqual(self.invoke(command, env=self.environment).returncode, 0)
 
