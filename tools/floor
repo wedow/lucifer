@@ -7,7 +7,8 @@
       every test PASS in FLOOR and not PASS in DIR (a corpus DIR lacks is skipped); exit 1 if any
   floor quick [--base REF] [--jobs N]
       the per-change gate: builds, then runs kernel, difftest and jitcheck whole in their gate lanes
-      and the units results/floor/quick.tsv lists in the modes the change calls for (slice_modes),
+      and, in the modes the change calls for (slice_modes), the kernel with the tier off and the
+      units results/floor/quick.tsv lists,
       all from one queue; prints each floor pass lost against results/floor/off, PASS or FAIL, and
       the wall time from the start of the build
   floor select --budget S [--past DIR]... [--now DIR]... [--history FILE]
@@ -28,13 +29,12 @@ test whose status changed between runs is listed as flaky in the summary.
 
 Run from the repository root on a built tree. Environment:
   LUCIFER        the executable under test (default bin/lucifer)
-  ORACLE_T       the CPython 3.14t reference interpreter
-  HOST_PYTHON    CPython 3.14 for kernelcheck and compilercheck, and for make
+  ORACLE_T       the CPython 3.15.2t reference interpreter, which also runs kernelcheck
   TEST_PREFIX    command words put in front of each unit's harness run
   NUMPY_SITE, NUMPY_CACHE   prepared site-packages and wheel cache (numpy)
   FT_WORK        the package workspace from tools/ftcorpus/prepare.py (ft-packages)
   PYPI_CACHE     the wheel and source cache (pypi)
-  PYPI_SITE      installed cp314t site-packages; PYPI_SITE_<package> overrides it per package
+  PYPI_SITE      installed cp315t site-packages; PYPI_SITE_<package> overrides it per package
 A corpus whose environment is missing is reported and skipped.
 """
 import argparse
@@ -53,6 +53,7 @@ import sys
 import threading
 import time
 
+sys.set_int_max_str_digits(0)  # fuzzdiff's records carry ints of any size
 ROOT = Path(__file__).resolve().parents[1]
 MODES = {
     "off": ["-X", "lucifer_jit=off"],
@@ -60,10 +61,9 @@ MODES = {
     "jit": ["-X", "lucifer_jit=always"],
     "deopt": ["-X", "lucifer_jit=always", "-X", "lucifer_stress=deopt:7"],
 }
-# The same modes in the harnesses that name them themselves.
+# The same modes as kernelcheck's lanes.
 KERNEL_LANES = {"off": "jit-off", "on": "plain", "jit": "jit", "deopt": "jit-deopt"}
-JITCHECK_MODES = {"off": "off", "on": "on", "jit": "always", "deopt": "deopt:7"}
-LINE = re.compile(r"^(PASS|FAIL|XPASS|XFAIL) (.+)$", re.M)
+LINE = re.compile(r"^(PASS|FAIL) (.+)$", re.M)
 # The harnesses' order of outcomes: a test two units report (a case two Lib/test modules share) keeps the worst.
 RANK = {s: i for i, s in enumerate(["PASS", "SKIP", "XFAIL", "NOTRUN", "XPASS", "FAIL", "ERROR", "CRASH", "TIMEOUT"])}
 HISTORY = ROOT / "build/floor/unit-seconds.json"
@@ -95,8 +95,7 @@ def run(argv, log, cwd=ROOT, prefixed=True):
 
 
 def make(target, log, **variables):
-    flags = [f"{v}={os.environ[v]}" for v in ("ORACLE_T", "HOST_PYTHON") if v in os.environ]
-    return run(["make", target, *flags, *(f"{k}={v}" for k, v in variables.items())], log)
+    return run(["make", target, f"ORACLE_T={env('ORACLE_T')}", *(f"{k}={v}" for k, v in variables.items())], log)
 
 
 def lucifer(flags):
@@ -138,13 +137,8 @@ def deadline(past, unit, default):
 
 
 def output_lines(text):
-    """{id: status} from PASS/FAIL lines; the detail after an id (': exit ...', a count) is dropped."""
-    rows = {}
-    for status, rest in LINE.findall(text):
-        rest = re.sub(r": exit .*$| \(run \d+\)$| \(luc-\w+\)$", "", rest)
-        rest = re.sub(r"^(stress: gc:\d+) .*", r"\1", rest)
-        rows[rest] = status
-    return rows
+    """{id: status} from PASS/FAIL lines; the detail after an id (': exit ...') is dropped."""
+    return {re.sub(r": exit .*$", "", rest): status for status, rest in LINE.findall(text)}
 
 
 # --- corpora: each takes (mode, flags, work, log) and returns its units, {label: function}; -----
@@ -160,7 +154,7 @@ def kernel_programs():
 def kernelcheck(mode, selection, log):
     """kernelcheck in MODE's lane on --programs NAMES or --checks; {check: status}. One check at a time:
     the floor's own queue runs the shards at once."""
-    out = run([env("HOST_PYTHON"), "tools/kernelcheck", "--oracle", env("ORACLE_T"), "--lucifer",
+    out = run([env("ORACLE_T"), "tools/kernelcheck", "--oracle", env("ORACLE_T"), "--lucifer",
                env("LUCIFER", "bin/lucifer"), "--lane", KERNEL_LANES[mode], "--jobs", "1", *selection], log)
     rows = output_lines(out)
     total = re.search(r"\d+/(\d+) checks pass", out)
@@ -185,8 +179,7 @@ def whole(corpus):
 def difftest(mode, flags, work, log):
     """A unit per ID prefix: a directory of tests/diff, and the corpus by first letter."""
     corpus = "tests/diff/corpus/"
-    inv = json.loads((ROOT / "tests/diff/inventory.json").read_text())
-    ids = [entry["id"] for entry in inv["cases"]] if isinstance(inv, dict) and "cases" in inv else list(inv)
+    ids = json.loads((ROOT / "tests/diff/inventory.json").read_text())["cases"]
     prefixes = sorted({i[:len(corpus) + 1] if i.startswith(corpus) else i.rsplit("/", 1)[0] + "/" for i in ids})
 
     def unit(prefix):
@@ -255,7 +248,10 @@ def ftcorpus(suite):
         """ft-cpython: a unit per module and lane. ft-packages: a unit per package, its two lanes
         together, since both run in the package's one test tree."""
         extra = ["--work", env("FT_WORK")] if suite == "ft-packages" else []
-        units = json.loads((ROOT / "results" / suite / "inventory.json").read_text())["units"]
+        inventory = ROOT / "results" / suite / "inventory.json"
+        if not inventory.exists():
+            raise Missing(f"{inventory.relative_to(ROOT)} is not collected")
+        units = json.loads(inventory.read_text())["units"]
         names = sorted(units)
         if suite == "ft-cpython":
             parts = {name: (["--shard", f"{i}/{len(names)}"], [name]) for i, name in enumerate(names)}
@@ -296,21 +292,21 @@ def pypi(mode, flags, work, log):
 
 
 def fuzzdiff(mode, flags, work, log):
-    """A unit per generator and seed. Each case: match PASS, mismatch FAIL, skip SKIP, error (the oracle
-    has no result) ERROR."""
+    """A unit per generator and seed. Each case: match PASS, mismatch FAIL, error (the oracle has no
+    result) ERROR."""
     # Links the modules the generators import and unpacks the generators once, running no case.
     generators = [json.loads(line)["generator"] for line in make("fuzzdiff", log, FUZZDIFF="--cases 0").splitlines()
                   if line.startswith("{") and '"generator"' in line]
     # Each mode's results and scratch files apart, over the one unpacked tree: modes may run at once.
     fuzz = work / "fuzzdiff"
     fuzz.mkdir(exist_ok=True)
-    for name in ("python-formalization", "cpython"):
-        (fuzz / name).is_symlink() or (fuzz / name).symlink_to(ROOT / "build/fuzzdiff" / name)
-    named = {"mismatch": "FAIL", "skip": "SKIP", "error": "ERROR"}
+    tree = fuzz / "python-formalization"
+    tree.is_symlink() or tree.symlink_to(ROOT / "build/fuzzdiff" / tree.name)
+    named = {"mismatch": "FAIL", "error": "ERROR"}
     past = unit_history().get(mode, {})
 
     def unit(generator, seed):
-        out = run(["env", f"PYTHONPATH={ROOT / 'build/tests/capi/ext'}", "python3", "tools/fuzzdiff/run.py",
+        out = run(["python3", "tools/fuzzdiff/run.py",
                    "--oracle", env("ORACLE_T"), generator, "--seed", str(seed), "--python", lucifer(flags),
                    "--work", str(fuzz), "--timeout", str(deadline(past, f"fuzzdiff/{generator}-s{seed}", 300))], log)
         rows = {}
@@ -522,6 +518,8 @@ SELECTION = ROOT / "results/floor/quick.tsv"
 # Run whole on every change: the kernel programs in the plain, jit and jit-deopt lanes; difftest and
 # jitcheck compiled at first call, without and with failing guards.
 WHOLE = {"on": ["kernel"], "jit": ["kernel", "difftest", "jitcheck"], "deopt": ["kernel", "difftest", "jitcheck"]}
+# Run whole beside the slice when the change calls for the mode: the kernel programs with the tier off.
+WITH_SLICE = {"off": ["kernel"]}
 # Run as the units SELECTION lists, in the modes the change calls for.
 SLICED = ["libtest", "fuzzdiff", "ft-cpython", "pypi", "numpy"]
 
@@ -549,9 +547,8 @@ def quick(args):
     started = time.monotonic()
     modes = slice_modes(changed_paths(args.base))
     print(f"quick: slice in {', '.join(modes) or 'no mode'} (changes against {args.base})", flush=True)
-    build = ["make", f"-j{args.jobs}", "all", *(f"{v}={os.environ[v]}" for v in ("ORACLE_T", "HOST_PYTHON")
-                                              if v in os.environ)]
-    done = subprocess.run(build, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    done = subprocess.run(["make", f"-j{args.jobs}", "all"], cwd=ROOT, text=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     print(f"quick: build {round(time.monotonic() - started)} s", flush=True)
     if done.returncode:
         print(done.stdout[-5000:] + "quick: FAIL, the build failed")
@@ -562,7 +559,7 @@ def quick(args):
     out = args.out.resolve()
     shutil.rmtree(out, ignore_errors=True)
     targets = [(mode, out / mode, ROOT / "build/floor/quick-work" / mode,
-                WHOLE.get(mode, []) + (sliced if mode in modes else []), keep)
+                WHOLE.get(mode, []) + (WITH_SLICE.get(mode, []) + sliced if mode in modes else []), keep)
                for mode in MODES if WHOLE.get(mode) or mode in modes]
     failed = run_targets(targets, 1, args.jobs)
     regressed = 0
@@ -575,8 +572,7 @@ def quick(args):
                 continue
             floor, now = read_tsv(FLOOR / path.name), read_tsv(path)
             if name not in SLICED:  # a whole corpus passes whole, as its gate does, tests newer than the floor too
-                # (a divergence its own harness lists under a ticket, XFAIL or XPASS, is not a lost pass)
-                floor = {i: "PASS" for i in floor.keys() | now.keys() if now.get(i) not in ("XFAIL", "XPASS")}
+                floor = dict.fromkeys(floor.keys() | now.keys(), "PASS")
             missed = lost(floor, now, now if name in SLICED else floor)
             if name == "kernel" and missed:
                 missed = retry_kernel(mode, missed, ROOT / "build/floor/quick-work" / mode / "kernel-retry.log")
@@ -641,6 +637,8 @@ def select(args):
             seconds[unit] = max(took, seconds.get(unit, 0))
     passes, losses, broken = collections.Counter(), collections.Counter(), set()
     for corpus in SLICED:
+        if not (FLOOR / f"{corpus}.tsv").exists():
+            continue  # not in the floor yet
         owner, floor = units_of(corpus), read_tsv(FLOOR / f"{corpus}.tsv")
         for i, status in floor.items():
             for label in owner(i) if status == "PASS" else ():
