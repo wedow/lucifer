@@ -6,17 +6,17 @@
  },
  "difftest": {
   "runs": 1,
-  "seconds": 158,
+  "seconds": 204,
   "flaky": []
  },
  "fuzzdiff": {
   "runs": 1,
-  "seconds": 4404,
+  "seconds": 2781,
   "flaky": []
  },
  "kernel": {
   "runs": 1,
-  "seconds": 3574,
+  "seconds": 629,
   "flaky": []
  },
  "libtest": {
@@ -25,7 +25,7 @@
   "flaky": []
  },
  "wall": {
-  "seconds": 555,
+  "seconds": 509,
   "jobs": 8
  }
 }

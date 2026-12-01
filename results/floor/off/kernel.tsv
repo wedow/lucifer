@@ -89,7 +89,7 @@ deep_recursion	PASS
 del_raises_report	PASS
 descriptor_repr	PASS
 descriptors	PASS
-dict_capi_bad_argument	FAIL
+dict_capi_bad_argument	PASS
 dict_delete_and_hooks	PASS
 dict_identity_keys	PASS
 dict_key_fast_paths	PASS
@@ -865,7 +865,7 @@ sys_flags ['-X', 'dev'] {'PYTHONSAFEPATH': '1', 'PYTHONNOUSERSITE': '1'}	PASS
 sys_flags ['-X', 'int_max_str_digits=1000', '-X', 'foo=bar', '-X', 'baz', '-W', 'ignore']	PASS
 sys_flags [] {'PYTHONINTMAXSTRDIGITS': '2000', 'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONWARNINGS': 'ignore,error::ResourceWarning', 'PYTHONUTF8': '0', 'PYTHONHASHSEED': '7', 'PYTHONDEVMODE': '1'}	PASS
 sys_hooks	PASS
-sysconfig_build	FAIL
+sysconfig_build	PASS
 sysconfig_vars	PASS
 template_strings	PASS
 text_write_signal_reentry	PASS
@@ -883,12 +883,12 @@ threads_cache_churn	PASS
 threads_call_code_fresh	PASS
 threads_call_code_race	PASS
 threads_cell_churn	PASS
-threads_container_protocol	FAIL
+threads_container_protocol	PASS
 threads_containers	PASS
 threads_daemon_io	PASS
 threads_deferred_returns	PASS
 threads_delegation	PASS
-threads_dict_unpack_race	FAIL
+threads_dict_unpack_race	PASS
 threads_dictoffset_attrs	PASS
 threads_entry_pending	PASS
 threads_field_race	PASS
@@ -939,7 +939,7 @@ tools_toggle_points	PASS
 tools_version_many	PASS
 trace_midloop	PASS
 trace_midloop_inlined_loop	PASS
-trace_opcodes_threads	FAIL
+trace_opcodes_threads	PASS
 trace_thread_exit	PASS
 tracemalloc_off	PASS
 tstrings	PASS
