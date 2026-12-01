@@ -22,7 +22,8 @@ output, exit status and the .pyc files left behind must be identical.
 The SIGINT probe runs a -c program at both launch dispositions: default, and
 SIGINT ignored, as a background job starts. The oracle runs each program text
 twice: results that agree are kept in build/tests/kernel/oracle
-(ORACLE_RESULTS); a program whose two runs differ fails with exit "varies".
+(ORACLE_RESULTS); a program whose two runs differ fails with exit "varies",
+and one the oracle does not finish fails too.
 """
 import argparse
 import ast
@@ -333,7 +334,7 @@ def main():
         label = name if not flags and env is None else f"{name} {flags} {env or ''}".rstrip()
         oracle = located(oracle_run(args.oracle, build, LANES[args.lane] + flags, pyc, env, here), oracle_lib)
         ours = located(run(lucifer, LANES[args.lane] + flags, pyc, env, here), our_lib)
-        if oracle == ours:
+        if oracle == ours and oracle[0] != "timeout":     # a program the oracle cannot finish checks nothing
             return 0, f"PASS {label}"
         return 1, describe(label, oracle, ours)
 
