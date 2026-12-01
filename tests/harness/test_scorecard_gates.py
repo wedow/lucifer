@@ -24,7 +24,7 @@ class ScorecardGatesTest(unittest.TestCase):
             folder = self.root / 'results' / suite
             folder.mkdir(parents=True)
             (folder / 'expected.tsv').write_text('id\nalpha\nbeta\n')
-            for runtime, second in [('lucifer', 'FAIL'), ('cpython-3.14.10t', 'PASS')]:
+            for runtime, second in [('lucifer', 'FAIL'), ('cpython-3.15.2t', 'PASS')]:
                 (folder / f'{runtime}.tsv').write_text(
                     f'id\tstatus\tseconds\nalpha\tPASS\t0\nbeta\t{second}\t0\n')
             metadata = 'lucifer-shard.json' if suite == 'numpytest' else 'lucifer.json'
@@ -38,8 +38,6 @@ with open('calls.jsonl', 'a') as log:
     print(json.dumps(call), file=log)
 if call[0] == 'make':
     target = call[1]
-    if target == 'abi-audit':
-        print('functions: 4 implemented, 1 stubs, of 5')
     if target == 'check-kernel':
         print('10/10 checks pass (plain)')
     if target == 'check-kernel-jit':

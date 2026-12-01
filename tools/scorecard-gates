@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CHECKS = ('check-jit', 'check-kernel', 'check-kernel-jit')
 FIELDS = ('program', 'status', 'score', 'counts', 'date', 'detail')
 KERNEL_COUNT = re.compile(r'^(\d+)/(\d+) checks pass \(([\w-]+)\)$', re.M)
-FAILURE_ID = re.compile(r'^(?:FAIL |unexplained writable global: )([A-Za-z_][A-Za-z0-9_.-]*)(?=[:\s]|$)', re.M)
+FAILURE_ID = re.compile(r'^FAIL ([A-Za-z_][A-Za-z0-9_.-]*)(?=[:\s]|$)', re.M)
 
 
 def all_notrun(log):
@@ -66,7 +66,7 @@ def weekly_counts(board):
                 continue
             passed = int(row['PASS'])
             if name == 'libtest':
-                total = int(suites[suite, 'cpython-3.14.10t']['PASS'])
+                total = int(suites[suite, 'cpython-3.15.2t']['PASS'])
                 counts = f"{passed:,} of CPython's {total:,}"
                 sources = [folder / 'lucifer.json']
             else:
