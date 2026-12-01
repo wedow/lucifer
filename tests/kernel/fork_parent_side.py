@@ -1,6 +1,7 @@
 """The parent's side of os.fork, as CPython's os_fork_impl: the after_in_parent
 hooks run even when fork fails (logging's hook gives back the lock its before
-hook took), and the multi-threaded warning is only shown, never raised."""
+hook took), and the multi-threaded warning comes after the child is forked:
+shown, or under an error filter raised in the parent."""
 import logging
 import os
 import resource
@@ -38,10 +39,13 @@ with warnings.catch_warnings(record=True) as caught:
 os.waitpid(pid, 0)
 print([(w.category.__name__, os.path.basename(w.filename), w.lineno) for w in caught])
 warnings.simplefilter('error')
-pid = os.fork()
-if pid == 0:
-    os._exit(0)
-os.waitpid(pid, 0)
-print('error filter: parent got a pid', pid > 0)
-stop.set()
-t.join()
+try:
+    if os.fork() == 0:
+        os._exit(0)
+    print('error filter: parent got a pid')
+except DeprecationWarning as exc:
+    print('error filter: raised in the parent', type(exc).__name__)
+finally:
+    stop.set()
+    t.join()
+os.wait()
