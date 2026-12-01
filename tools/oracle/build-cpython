@@ -1,45 +1,34 @@
 #!/bin/sh
-# Build an independent release oracle, outside the repository.
+# Build an independent release oracle, outside the repository, as an uninstalled build tree laid out
+# like the repository's: DIR/cpython is the release source, DIR/build/cpython its build and
+# DIR/bin/python3.Y[t] links to the interpreter there, as bin/lucifer links into build/cpython.
+# The oracle and bin/lucifer then run from equivalent layouts: a source tree beside the interpreter,
+# the library's bytecode cached as it is imported, sysconfig answering for a build tree.
 set -eu
 
 die() { printf '%s\n' "build-cpython: $*" >&2; exit 1; }
-usage() { die 'usage: build-cpython TAG PREFIX [--disable-gil | --enable-experimental-jit] [--rebuild]'; }
+usage() { die 'usage: build-cpython TAG DIR [--disable-gil | --enable-experimental-jit]'; }
 [ "$#" -ge 2 ] || usage
 tag=$1
-prefix=$2
+dir=$2
 shift 2
 gil_flag=
 jit_flag=
-rebuild=no
 for flag do
     case $flag in
         --disable-gil) gil_flag=$flag ;;
         --enable-experimental-jit) jit_flag=--enable-experimental-jit=yes ;;
-        --rebuild) rebuild=yes ;;
         *) usage ;;
     esac
 done
 [ -z "$gil_flag" ] || [ -z "$jit_flag" ] || die 'CPython does not support JIT with free threading'
 case $tag in v3.[0-9]*.[0-9]*) ;; *) die 'TAG must be a Python 3 release tag' ;; esac
 git check-ref-format "refs/tags/$tag" || die 'invalid tag'
-case $prefix in /*) ;; *) prefix=$PWD/$prefix ;; esac
-mkdir -p "$(dirname "$prefix")"
-parent=$(CDPATH= cd -- "$(dirname "$prefix")" && pwd -P)
-prefix=$parent/$(basename "$prefix")
-[ ! -L "$prefix" ] || die 'PREFIX must not be a symlink'
-stage=$parent/.oracle-stage/$(basename "$prefix")
-case $stage/ in "$prefix/"*) die 'PREFIX overlaps the staging directory' ;; esac
-work=${ORACLE_WORKDIR:-$parent/.oracle-build/$(basename "$prefix")}
-case $work in /*) ;; *) work=$PWD/$work ;; esac
-mkdir -p "$work"
-work=$(CDPATH= cd -- "$work" && pwd -P)
-case $work/ in "$prefix/"*) die 'work directory must be outside PREFIX' ;; esac
-case $prefix/ in "$work/source/"*|"$work/build/"*|"$work/stage/"*) die 'PREFIX overlaps build data' ;; esac
-prefix_lock=$parent/.oracle-$(basename "$prefix").lock
-mkdir "$prefix_lock" 2>/dev/null || die "prefix is already locked: $prefix_lock"
-trap 'rmdir "$prefix_lock"' 0
-mkdir "$work/lock" 2>/dev/null || die "work directory is already locked: $work/lock"
-trap 'rmdir "$work/lock"; rmdir "$prefix_lock"' 0
+[ ! -L "$dir" ] || die 'DIR must not be a symlink'
+mkdir -p "$dir"
+dir=$(CDPATH= cd -- "$dir" && pwd -P)
+mkdir "$dir.lock" 2>/dev/null || die "DIR is already locked: $dir.lock"
+trap 'rmdir "$dir.lock"' 0
 trap 'exit 1' HUP INT TERM
 
 repository=https://github.com/python/cpython
@@ -59,88 +48,58 @@ case $jobs in ''|*[!0-9]*) die 'JOBS must be a positive integer' ;; esac
 CC=${CC:-cc}
 # Configured as the repository Makefile configures bin/lucifer, so comparisons are like for like.
 CFLAGS='-O2 -g'
-CPPFLAGS=${CPPFLAGS-}
-LDFLAGS=${LDFLAGS-}
-export CC CFLAGS CPPFLAGS LDFLAGS
+set -- "$dir/cpython/configure"
+[ -z "$gil_flag" ] || set -- "$@" "$gil_flag"
+set -- "$@" --enable-optimizations=no --without-ensurepip
+[ -z "$jit_flag" ] || set -- "$@" "$jit_flag"
+set -- "$@" "CC=$CC" "CFLAGS=$CFLAGS"
 # Keep arguments quoted in the recorded, replayable configure command.
 quote() { printf "'"; printf '%s' "$1" | sed "s/'/'\\\\''/g"; printf "'"; }
-configure_command=$(
-    printf 'CC='; quote "$CC"
-    printf ' CFLAGS='; quote "$CFLAGS"
-    printf ' CPPFLAGS='; quote "$CPPFLAGS"
-    printf ' LDFLAGS='; quote "$LDFLAGS"
-    printf ' '; quote "$work/source/configure"
-    printf ' '; quote "--prefix=$prefix"
-    printf ' --enable-optimizations=no --without-ensurepip'
-    [ -z "$gil_flag" ] || printf ' %s' "$gil_flag"
-    [ -z "$jit_flag" ] || printf ' %s' "$jit_flag"
-)
-{
+configure_command=$(for word do printf ' '; quote "$word"; done)
+configure_command=${configure_command# }
+request=$(
     printf 'TAG=%s\nCOMMIT=%s\nREPOSITORY=%s\n' "$tag" "$commit" "$repository"
+    printf 'CPPFLAGS=%s\nLDFLAGS=%s\n' "${CPPFLAGS-}" "${LDFLAGS-}"
     printf 'CONFIGURE_COMMAND=%s\n' "$configure_command"
     printf 'COMPILER_VERSION:\n'
     "$CC" --version
-} > "$work/REQUEST"
+)
 version=${tag#v}
 minor=${version%.*}
 suffix=
 [ -z "$gil_flag" ] || suffix=t
-python=bin/python$minor$suffix
+python=$dir/bin/python$minor$suffix
 verify() {
     "$1" -I -c 'import sys, sysconfig; assert sys.version.split()[0] == sys.argv[1]; disabled = sys.argv[2] == "t"; assert bool(sysconfig.get_config_var("Py_GIL_DISABLED")) == disabled; assert sys._is_gil_enabled() == (not disabled); assert not sys.argv[3] or sys._jit.is_available()' "$version" "$suffix" "$jit_flag"
 }
-replacing=no
-if [ -f "$prefix/ORACLE-INFO" ]; then
-    cmp -s "$work/REQUEST" "$prefix/ORACLE-INFO" || die 'existing oracle provenance differs; choose a new PREFIX and work directory'
-    verify "$prefix/$python" || die 'existing oracle failed verification'
-    if [ "$rebuild" = no ]; then
-        printf 'Oracle already installed: %s\n' "$prefix/$python"
-        exit 0
-    fi
-    replacing=yes
+if [ -f "$dir/ORACLE-INFO" ]; then
+    printf '%s\n' "$request" | cmp -s - "$dir/ORACLE-INFO" || die 'existing oracle provenance differs; choose a new DIR'
+    verify "$python" || die 'existing oracle failed verification'
+    printf 'Oracle already built: %s\n' "$python"
+    exit 0
 fi
-if [ "$replacing" = yes ]; then
-    [ ! -e "$work/previous-prefix" ] || die 'previous-prefix backup exists; recover it before rebuilding'
-elif [ -d "$prefix" ]; then
-    rmdir "$prefix" 2>/dev/null || die 'PREFIX is nonempty without ORACLE-INFO; choose an empty prefix'
-elif [ -e "$prefix" ]; then
-    die 'PREFIX exists and is not a directory'
+# A build that stopped resumes only with the request it started with.
+if [ -f "$dir/BUILD-REQUEST" ]; then
+    printf '%s\n' "$request" | cmp -s - "$dir/BUILD-REQUEST" || die 'build configuration changed; choose a new DIR'
+else
+    [ -z "$(ls -A "$dir")" ] || die 'DIR is nonempty and holds no oracle build; choose an empty directory'
+    printf '%s\n' "$request" > "$dir/BUILD-REQUEST"
 fi
-if [ ! -d "$work/source" ]; then
-    git clone --depth 1 --single-branch --branch "$tag" "$repository" "$work/source"
+if [ ! -d "$dir/cpython" ]; then
+    git clone --depth 1 --single-branch --branch "$tag" "$repository" "$dir/cpython"
 fi
-[ "$(git -C "$work/source" remote get-url origin)" = "$repository" ] || die 'source origin is not the official repository'
-[ "$(git -C "$work/source" rev-parse HEAD)" = "$commit" ] || die 'source HEAD differs from the official tag commit'
-[ "$(git -C "$work/source" rev-parse "refs/tags/$tag^{}")" = "$commit" ] || die 'local release tag differs from its official commit'
-[ -z "$(git -C "$work/source" status --porcelain --untracked-files=normal)" ] || die 'source checkout is modified'
-if [ -f "$work/BUILD-REQUEST" ]; then
-    cmp -s "$work/REQUEST" "$work/BUILD-REQUEST" || die 'build configuration changed; choose a new work directory'
-fi
-cp "$work/REQUEST" "$work/BUILD-REQUEST"
-# Stage beside PREFIX even when ORACLE_WORKDIR is on another filesystem.
-# Publishing with rename must not fall back to copying a partial installation.
-mkdir -p "$work/build" "$stage"
-cd "$work/build"
-if [ ! -f Makefile ] || [ "$rebuild" = yes ]; then
-    set -- "$work/source/configure" "--prefix=$prefix" --enable-optimizations=no --without-ensurepip
-    [ -z "$gil_flag" ] || set -- "$@" "$gil_flag"
-    [ -z "$jit_flag" ] || set -- "$@" "$jit_flag"
+[ "$(git -C "$dir/cpython" remote get-url origin)" = "$repository" ] || die 'source origin is not the official repository'
+[ "$(git -C "$dir/cpython" rev-parse HEAD)" = "$commit" ] || die 'source HEAD differs from the official tag commit'
+[ "$(git -C "$dir/cpython" rev-parse "refs/tags/$tag^{}")" = "$commit" ] || die 'local release tag differs from its official commit'
+[ -z "$(git -C "$dir/cpython" status --porcelain --untracked-files=normal)" ] || die 'source checkout is modified'
+mkdir -p "$dir/build/cpython" "$dir/bin"
+cd "$dir/build/cpython"
+if [ ! -f Makefile ]; then
     printf 'Configure: %s\n' "$configure_command"
     "$@" > configure.log 2>&1 || { tail -n 60 configure.log >&2; die 'configure failed (see configure.log)'; }
 fi
 make -j "$jobs" > build.log 2>&1 || { tail -n 80 build.log >&2; die 'build failed (see build.log)'; }
-make -j "$jobs" install DESTDIR="$stage" > install.log 2>&1 || { tail -n 80 install.log >&2; die 'install failed (see install.log)'; }
-verify "$stage$prefix/$python" || die 'staged interpreter failed verification'
-cp "$work/REQUEST" "$stage$prefix/ORACLE-INFO"
-if [ "$replacing" = yes ]; then
-    mv "$prefix" "$work/previous-prefix"
-    if ! mv "$stage$prefix" "$prefix"; then
-        mv "$work/previous-prefix" "$prefix"
-        die 'publication failed; restored the previous oracle'
-    fi
-    rm -rf "$work/previous-prefix"
-else
-    [ ! -e "$prefix" ] && [ ! -L "$prefix" ] || die 'PREFIX appeared during the build; refusing to overwrite it'
-    mv "$stage$prefix" "$prefix"
-fi
-printf 'Installed oracle: %s\n' "$prefix/$python"
+ln -sfn ../build/cpython/python "$python"
+verify "$python" || die 'built interpreter failed verification'
+mv "$dir/BUILD-REQUEST" "$dir/ORACLE-INFO"
+printf 'Built oracle: %s\n' "$python"

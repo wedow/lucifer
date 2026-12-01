@@ -44,22 +44,12 @@ elif name == "git":
         elif args[2] == "rev-parse":
             print(os.environ.get("FAKE_HEAD", commit))
 elif name == "configure":
-    prefix = next(a.split("=", 1)[1] for a in args if a.startswith("--prefix="))
-    pathlib.Path("state.json").write_text(json.dumps([prefix, "--disable-gil" in args]))
     pathlib.Path("Makefile").write_text("test toolchain\n")
 elif name == "make":
     if os.environ.get("FAKE_MAKE_FAIL"):
         sys.exit(8)
-    destination = next((a.split("=", 1)[1] for a in args if a.startswith("DESTDIR=")), None)
-    if destination:
-        prefix, disabled = json.loads(pathlib.Path("state.json").read_text())
-        directory = pathlib.Path(destination + prefix) / "bin"
-        directory.mkdir(parents=True, exist_ok=True)
-        target = directory / ("python3.15t" if disabled else "python3.15")
-        shutil.copyfile(__file__, target)
-        target.chmod(0o755)
-        if os.environ.get("FAKE_INSTALL_FAIL"):
-            sys.exit(8)
+    shutil.copyfile(__file__, "python")
+    pathlib.Path("python").chmod(0o755)
 '''
 
 
@@ -89,39 +79,43 @@ class BuilderTests(Commands):
         self.trace = self.directory / "trace.jsonl"
         self.environment = dict(os.environ, PATH=str(binary) + os.pathsep + os.environ["PATH"],
                                 TRACE=str(self.trace), CC="cc", JOBS="2", CPPFLAGS="", LDFLAGS="")
-        self.environment.pop("ORACLE_WORKDIR", None)
-        self.prefix = self.directory / "prefix with ' quote"
+        self.oracle = self.directory / "oracle with ' quote"
 
     def build(self, *flags):
-        return self.invoke([BUILD, "v3.15.2", self.prefix, *flags], env=self.environment)
+        return self.invoke([BUILD, "v3.15.2", self.oracle, *flags], env=self.environment)
 
     def calls(self):
         return [json.loads(line) for line in self.trace.read_text().splitlines()]
 
-    def test_build_publish_and_repeat_both_abis(self):
+    def test_build_and_repeat_both_abis(self):
         for suffix, flags in (("", ()), ("t", ("--disable-gil",))):
             with self.subTest(suffix=suffix):
-                self.prefix = self.directory / ("prefix with ' quote" + suffix)
+                self.oracle = self.directory / ("oracle with ' quote" + suffix)
                 result = self.build(*flags)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertTrue((self.prefix / ("bin/python3.15" + suffix)).is_file())
-                info = (self.prefix / "ORACLE-INFO").read_text()
+                # Laid out as the repository's bin/lucifer, cpython/ and build/cpython/.
+                python = self.oracle / ("bin/python3.15" + suffix)
+                self.assertEqual(os.readlink(python), "../build/cpython/python")
+                self.assertTrue(python.is_file())
+                info = (self.oracle / "ORACLE-INFO").read_text()
                 self.assertIn("TAG=v3.15.2\nCOMMIT=" + COMMIT, info)
                 line = next(line for line in info.splitlines() if line.startswith("CONFIGURE_COMMAND="))
                 words = shlex.split(line.split("=", 1)[1])
-                self.assertIn("--prefix=" + str(self.prefix), words)
+                self.assertEqual(words[0], str(self.oracle / "cpython/configure"))
+                self.assertFalse(any(word.startswith("--prefix") for word in words))
                 self.assertIn("--enable-optimizations=no", words)
                 self.assertIn("CFLAGS=-O2 -g", words)
                 self.assertIn("--without-ensurepip", words)
                 self.assertEqual("--disable-gil" in words, bool(suffix))
                 calls = self.calls()
-                clone = next(call for call in calls if call[0] == "git" and call[1][0] == "clone")
+                clone = [call for call in calls if call[0] == "git" and call[1][0] == "clone"][-1]
                 self.assertEqual(clone[1][1:6], ["--depth", "1", "--single-branch", "--branch", "v3.15.2"])
                 self.assertIn(REPOSITORY, clone[1])
+                self.assertEqual(clone[1][-1], str(self.oracle / "cpython"))
                 makes = sum(call[0] == "make" for call in calls)
                 repeat = self.build(*flags)
                 self.assertEqual(repeat.returncode, 0, repeat.stderr)
-                self.assertIn("already installed", repeat.stdout)
+                self.assertIn("already built", repeat.stdout)
                 self.assertEqual(makes, sum(call[0] == "make" for call in self.calls()))
 
     def test_reject_moved_release_tag(self):
@@ -129,25 +123,13 @@ class BuilderTests(Commands):
         result = self.build()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("pinned commit", result.stderr)
-        self.assertFalse(self.prefix.exists())
+        self.assertFalse((self.oracle / "ORACLE-INFO").exists())
         self.assertFalse(any(call[0] == "make" for call in self.calls()))
-
-    def test_rebuild_reconfigures_and_preserves_install_on_failure(self):
-        self.assertEqual(self.build().returncode, 0)
-        binary = self.prefix / 'bin/python3.15'
-        original = binary.read_bytes()
-        self.environment['FAKE_INSTALL_FAIL'] = '1'
-        self.assertNotEqual(self.build('--rebuild').returncode, 0)
-        self.assertEqual(binary.read_bytes(), original)
-        del self.environment['FAKE_INSTALL_FAIL']
-        result = self.build('--rebuild')
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(sum(call[0] == 'configure' for call in self.calls()), 3)
 
     def test_jit_configuration(self):
         result = self.build('--enable-experimental-jit')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('--enable-experimental-jit=yes', (self.prefix / 'ORACLE-INFO').read_text())
+        self.assertIn('--enable-experimental-jit=yes', (self.oracle / 'ORACLE-INFO').read_text())
         self.assertNotEqual(self.build('--enable-experimental-jit', '--disable-gil').returncode, 0)
 
     def test_reject_checkout_mismatch(self):
@@ -155,57 +137,42 @@ class BuilderTests(Commands):
         result = self.build()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("HEAD differs", result.stderr)
-        self.assertFalse(self.prefix.exists())
+        self.assertFalse((self.oracle / "ORACLE-INFO").exists())
+        self.assertFalse(any(call[0] == "make" for call in self.calls()))
 
-    def test_failed_build_is_not_published_and_can_resume(self):
+    def test_failed_build_is_not_an_oracle_and_can_resume(self):
         self.environment["FAKE_MAKE_FAIL"] = "1"
         result = self.build()
         self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(self.prefix.exists())
+        self.assertFalse((self.oracle / "ORACLE-INFO").exists())
+        self.assertFalse((self.oracle / "bin/python3.15").exists())
+        self.assertNotEqual(self.build("--disable-gil").returncode, 0)
         del self.environment["FAKE_MAKE_FAIL"]
         result = self.build()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(sum(call[0] == "configure" for call in self.calls()), 1)
 
-    def test_preserve_unrelated_prefix(self):
-        self.prefix.mkdir()
-        sentinel = self.prefix / "keep"
+    def test_preserve_unrelated_directory(self):
+        self.oracle.mkdir()
+        sentinel = self.oracle / "keep"
         sentinel.write_text("keep")
         result = self.build()
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(sentinel.read_text(), "keep")
-
-    def test_failed_install_is_not_published_and_can_resume(self):
-        self.environment["FAKE_INSTALL_FAIL"] = "1"
-        result = self.build()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(self.prefix.exists())
-        self.assertTrue(list((self.directory / ".oracle-stage").rglob("python3.15")))
-        del self.environment["FAKE_INSTALL_FAIL"]
-        result = self.build()
-        self.assertEqual(result.returncode, 0, result.stderr)
-
-    def test_custom_work_directory(self):
-        work = self.directory / "custom work"
-        self.environment["ORACLE_WORKDIR"] = str(work)
-        result = self.build()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((work / "source/configure").exists())
-        self.assertTrue((work / "build/Makefile").exists())
-        self.assertTrue((self.prefix / "ORACLE-INFO").exists())
+        self.assertEqual(os.listdir(self.oracle), ["keep"])
 
     def test_reject_changed_build_configuration(self):
         self.assertEqual(self.build().returncode, 0)
-        before = (self.prefix / "ORACLE-INFO").read_bytes()
+        before = (self.oracle / "ORACLE-INFO").read_bytes()
         result = self.build("--disable-gil")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("provenance differs", result.stderr)
-        self.assertEqual((self.prefix / "ORACLE-INFO").read_bytes(), before)
+        self.assertEqual((self.oracle / "ORACLE-INFO").read_bytes(), before)
 
     def test_venv_uses_free_threaded_binary_and_preserves_existing_dir(self):
         self.assertEqual(self.build("--disable-gil").returncode, 0)
         destination = self.directory / "environment"
-        command = [ROOT / "tools/oracle/venv", self.prefix, destination]
+        command = [ROOT / "tools/oracle/venv", self.oracle, destination]
         result = self.invoke(command, env=self.environment)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls()[-1][:2], ["python3.15t", ["-I", "-m", "venv", str(destination)]])
