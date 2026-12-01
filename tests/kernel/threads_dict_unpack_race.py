@@ -44,8 +44,10 @@ def reader(out):
             bad += 1
         if not good(g(a=1, **d)):
             bad += 1
+        # Looked up, not iterated: stock 3.15.2t's iteration of the new class's
+        # namespace sometimes raises "dictionary changed size during iteration".
         ns = type('X', (), d).__dict__
-        if not good({k: v for k, v in ns.items() if k in KEYS}):
+        if not good({k: ns[k] for k in KEYS if k in ns}):
             bad += 1
     out.append(bad)
 
