@@ -17,3 +17,9 @@ Round 3 of the harness retarget landed numpy 2.5.4, the 24-package PyPI corpus a
 
 ft-packages is collected, recorded on the oracle and in results/floor/off. The PyPI harness runs both interpreters from equivalent environments and its off run matches the oracle. The ft-cpython baseline has no load-induced timeout. A jit-mode run of each package corpus is compared against the off floor and its failures are ticketed by cause. quick.tsv is reselected over all corpora.
 
+
+## Notes
+
+**2026-12-01T22:41:33Z**
+
+2026-12-01: the ft-cpython off baseline is re-recorded against the build-tree oracle (12094 PASS, 771 SKIP, 8 XFAIL, no timeout). First jit-mode run of the package corpora: ft-cpython as noted on luc-8tit; numpy and PyPI ran no test at all because of luc-pg9b. Item 3 of this ticket is done; item 4 is blocked on luc-pg9b.

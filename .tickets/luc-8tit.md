@@ -27,3 +27,7 @@ The four programs pass in the plain, jit and jit-deopt lanes on repeated runs, a
 **2026-12-01T20:44:53Z**
 
 2026-12-01: tests/kernel/threads_shutdown's children now run with the lane's flags. In the default mode the runtime crashes at exit with daemon threads in 11 of 300 runs (5 of 100 with -X lucifer_jit=always, 0 of 300 with it off).
+
+**2026-12-01T22:41:33Z**
+
+2026-12-01: the free-threading CPython corpus with -X lucifer_jit=always: 8617 PASS, 3786 CRASH, 93 TIMEOUT, 3 ERROR, 2 FAIL of 12873 (off: 12094 PASS, no crash). A start-up segfault with a one-line reproduction is split out as luc-pg9b.

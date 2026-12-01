@@ -1,0 +1,19 @@
+---
+id: luc-pg9b
+status: open
+deps: []
+links: []
+created: 2026-12-01T22:41:33Z
+type: bug
+priority: 0
+parent: luc-dllt
+tags: [jit, crash]
+---
+# jit: segfault at startup when a module's bytecode has to be written (PYTHONPYCACHEPREFIX)
+
+Every run of 'PYTHONPYCACHEPREFIX=DIR bin/lucifer -X lucifer_jit=always -c "print(1)"' dies with signal 11 during interpreter start-up, whether DIR is empty or already populated; the default mode and -X lucifer_jit=always without the variable both exit 0. faulthandler shows the Python stack in the import system's bytecode-writing path: _path_stat, called from _path_is_mode_type, _path_isdir, set_data, _cache_bytecode, get_code, exec_module (frozen importlib._bootstrap_external), with _Py_VectorCallInstrumentation_StackRefSteal on top of the C stack. The numpy and PyPI harnesses both set this variable, so with the JIT forced on neither corpus runs a single test: numpy reports 'interpreter failed startup or NumPy import' for all 52,287 cases, and pytest returns -11 during collection for all 24 PyPI packages.
+
+## Acceptance Criteria
+
+The command above exits 0 on repeated runs and is a test in tests/jit or tests/kernel. A jit-mode floor run of the numpy and PyPI corpora executes tests.
+
