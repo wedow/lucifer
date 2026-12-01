@@ -27,5 +27,23 @@
  "wall": {
   "seconds": 509,
   "jobs": 8
+ },
+ "numpy": {
+  "runs": 1,
+  "seconds": 11295,
+  "flaky": []
+ },
+ "ft-cpython": {
+  "runs": 1,
+  "seconds": 2350,
+  "flaky": []
+ },
+ "pypi": {
+  "runs": 1,
+  "seconds": 2120,
+  "flaky": []
+ },
+ "ft-packages": {
+  "skipped": "results/ft-packages/inventory.json is not collected"
  }
 }
