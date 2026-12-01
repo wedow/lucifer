@@ -3,7 +3,7 @@
 # thread leaves the exit code alone, and joining a daemon thread from a finalizer raises
 # PythonFinalizationError instead of hanging. Daemon threads are stopped before the main module is
 # torn down, so they never see its globals gone, even while they stop the world. Each child process
-# is one exit.
+# is one exit, with this interpreter's flags (its -X options among them).
 import subprocess
 import sys
 
@@ -89,7 +89,8 @@ Cycle()
 }
 for name, code in CHILDREN.items():
     try:
-        child = subprocess.run([sys.executable, "-I", "-S", "-c", code], capture_output=True, timeout=30)
+        child = subprocess.run([sys.executable, *subprocess._args_from_interpreter_flags(), "-c", code],
+                               capture_output=True, timeout=30)
         stderr = child.stderr.decode().strip().splitlines()
         print(name, child.returncode, child.stdout.decode().split("\n"), stderr[-1:] if stderr else [])
     except subprocess.TimeoutExpired:
