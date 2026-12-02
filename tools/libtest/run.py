@@ -24,8 +24,9 @@ BRIDGE = Path(__file__).resolve().with_name('bridge.py')
 SUPERVISOR = BRIDGE.with_name('supervise.py')
 RESULTS = ROOT / 'results' / 'libtest'
 RESOURCES = 'all,-network,-urlfetch,tzdata,xpickle'
-# Modules whose deep-recursion cases outrun the default on a loaded host.
-MODULE_TIMEOUTS = {'test_capi': 600}
+# Modules that outrun the default: test_capi's deep-recursion cases on a loaded
+# host; test_tools' freeze test configures, builds and installs a whole CPython.
+MODULE_TIMEOUTS = {'test_capi': 600, 'test_tools': 900}
 # A module may take this many times the oracle's recorded duration before it
 # counts as a hang: a slower runtime is still slower, not stuck.
 ORACLE = 'cpython-3.15.2t.json'

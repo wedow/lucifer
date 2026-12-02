@@ -8,7 +8,7 @@
   },
   "excluded_cases": 0,
   "expected_sha256": "79e18f542890aa6b186635de6e7a298c8fe3dd9d1eee93cef9ca5cf6086f6fb2",
-  "jobs": 4,
+  "jobs": 1,
   "modules": {
     "test.test_asyncio.test_base_events": {
       "additional_skip_reasons": {},
@@ -16721,13 +16721,13 @@
         "-u",
         "all,-network,-urlfetch,tzdata,xpickle",
         "--junit-xml",
-        "{repo}/build/libtest-oracle3/test_peg_generator/junit.xml",
+        "{repo}/build/libtest-oracle/test_peg_generator/junit.xml",
         "--tempdir",
-        "{repo}/build/libtest-oracle3/test_peg_generator",
+        "{repo}/build/libtest-oracle/test_peg_generator",
         "test_peg_generator"
       ],
       "counts": {
-        "NOTRUN": 98
+        "PASS": 98
       },
       "environment": {
         "LC_ALL": "C.UTF-8",
@@ -16738,15 +16738,10 @@
       },
       "observation_error": false,
       "returncode": 0,
-      "seconds": 0.9434319222345948,
+      "seconds": 28.017222280614078,
       "skip_reasons": {},
       "state": "PASSED",
-      "unexpected_ids": [
-        "unittest.loader.ModuleSkipped.test.test_peg_generator.test_c_parser",
-        "unittest.loader.ModuleSkipped.test.test_peg_generator.test_first_sets",
-        "unittest.loader.ModuleSkipped.test.test_peg_generator.test_grammar_validator",
-        "unittest.loader.ModuleSkipped.test.test_peg_generator.test_pegen"
-      ]
+      "unexpected_ids": []
     },
     "test_pep646_syntax": {
       "additional_skip_reasons": {},
@@ -21810,20 +21805,19 @@
         "--python",
         "{python0} {repo}/tools/libtest/bridge.py --worker",
         "--timeout",
-        "180",
+        "1810.9957526624203",
         "--randseed",
         "0",
         "-u",
         "all,-network,-urlfetch,tzdata,xpickle",
         "--junit-xml",
-        "{repo}/build/libtest-oracle3/test_tools/junit.xml",
+        "{repo}/build/libtest-oracle/test_tools/junit.xml",
         "--tempdir",
-        "{repo}/build/libtest-oracle3/test_tools",
+        "{repo}/build/libtest-oracle/test_tools",
         "test_tools"
       ],
       "counts": {
-        "NOTRUN": 76,
-        "PASS": 1
+        "PASS": 77
       },
       "environment": {
         "LC_ALL": "C.UTF-8",
@@ -21834,18 +21828,10 @@
       },
       "observation_error": false,
       "returncode": 0,
-      "seconds": 2.345246403478086,
+      "seconds": 471.8845792012289,
       "skip_reasons": {},
       "state": "PASSED",
-      "unexpected_ids": [
-        "unittest.loader.ModuleSkipped.test.test_tools.test_compute_changes",
-        "unittest.loader.ModuleSkipped.test.test_tools.test_freeze",
-        "unittest.loader.ModuleSkipped.test.test_tools.test_i18n",
-        "unittest.loader.ModuleSkipped.test.test_tools.test_makeunicodedata",
-        "unittest.loader.ModuleSkipped.test.test_tools.test_msgfmt",
-        "unittest.loader.ModuleSkipped.test.test_tools.test_reindent",
-        "unittest.loader.ModuleSkipped.test.test_tools.test_sundry"
-      ]
+      "unexpected_ids": []
     },
     "test_trace": {
       "additional_skip_reasons": {},
@@ -28071,7 +28057,7 @@
       2
     ]
   },
-  "recorded_at": "2026-12-01T14:40:38.057788+00:00",
+  "recorded_at": "2026-12-02T03:33:56.379954+00:00",
   "resource_omitted_cases": 67,
   "resources": "all,-network,-urlfetch,tzdata,xpickle",
   "shared_cases": {
