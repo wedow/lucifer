@@ -678,6 +678,7 @@
       "version": "5.0.0"
     },
     "cramjam": {
+      "case_shards": 2,
       "ci": {
         "matches": [],
         "repository": "milesgranger/pyrus-cramjam",
@@ -700,7 +701,7 @@
       ],
       "thread_policy": "corpus-default (no threaded invocation in release CI/config)",
       "threads": 4,
-      "unit_timeout": 1500,
+      "unit_timeout": 1200,
       "version": "2.14.0"
     },
     "frozenlist": {
@@ -730,6 +731,7 @@
       "version": "1.8.0"
     },
     "joblib": {
+      "case_shards": 2,
       "ci": {
         "matches": [],
         "repository": "joblib/joblib",
@@ -751,7 +753,7 @@
       ],
       "thread_policy": "corpus-default (no threaded invocation in release CI/config)",
       "threads": 4,
-      "unit_timeout": 1500,
+      "unit_timeout": 1200,
       "version": "1.6.0",
       "wheel_overlay": "joblib"
     },
@@ -900,6 +902,7 @@
       "version": "0.22.0"
     },
     "multidict": {
+      "case_shards": 3,
       "ci": {
         "matches": [],
         "repository": "aio-libs/multidict",
@@ -925,7 +928,7 @@
       ],
       "thread_policy": "corpus-default (no threaded invocation in release CI/config)",
       "threads": 4,
-      "unit_timeout": 1800,
+      "unit_timeout": 1200,
       "version": "7.2.1"
     },
     "ndindex": {
@@ -965,6 +968,7 @@
       "wheel_overlay": "ndindex"
     },
     "packaging": {
+      "case_shards": 10,
       "ci": {
         "matches": [],
         "repository": "pypa/packaging",
@@ -985,7 +989,7 @@
       ],
       "thread_policy": "corpus-default (no threaded invocation in release CI/config)",
       "threads": 4,
-      "unit_timeout": 7200,
+      "unit_timeout": 1200,
       "version": "26.3"
     },
     "propcache": {

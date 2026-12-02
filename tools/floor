@@ -52,6 +52,9 @@ import sys
 import threading
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from caseshard import case_shard
+
 sys.set_int_max_str_digits(0)  # fuzzdiff's records carry ints of any size
 ROOT = Path(__file__).resolve().parents[1]
 MODES = {
@@ -244,8 +247,9 @@ def numpy(mode, flags, work, log):
 
 def ftcorpus(suite):
     def corpus(mode, flags, work, log):
-        """ft-cpython: a unit per module and lane. ft-packages: a unit per package, its two lanes
-        together, since both run in the package's one test tree."""
+        """ft-cpython: a unit per module and lane. ft-packages: a unit per lane, package and case
+        shard (its case_shards in the lock, default 1), so a long package runs as several bounded
+        test processes."""
         extra = ["--work", env("FT_WORK")] if suite == "ft-packages" else []
         inventory = ROOT / "results" / suite / "inventory.json"
         if not inventory.exists():
@@ -253,24 +257,30 @@ def ftcorpus(suite):
         units = json.loads(inventory.read_text())["units"]
         names = sorted(units)
         if suite == "ft-cpython":
-            parts = {name: (["--shard", f"{i}/{len(names)}"], [name]) for i, name in enumerate(names)}
+            parts = {name: (["--shard", f"{i}/{len(names)}"], {name: units[name]}) for i, name in enumerate(names)}
         else:
-            packages = sorted({n.split("/")[1] for n in names})
-            parts = {p: (["--select", p], [n for n in names if n.split("/")[1] == p]) for p in packages}
+            lock = json.loads((ROOT / "tools/ftcorpus/packages.lock.json").read_text())["packages"]
+            parts = {}
+            for name in names:
+                lane, package = name.split("/")
+                n = lock[package].get("case_shards", 1)
+                for i in range(n):
+                    parts[f"{name}/{i}of{n}"] = (["--lane", lane, "--select", package, "--case-shard", f"{i}/{n}"],
+                                                 {name: case_shard(units[name], i, n)})
 
         def unit(label, selection, owned):
             directory = work / suite / label
             results = unit_results(suite, directory)
-            # No run budget: each lane's own deadline bounds it, and a package's lanes run one after the other.
+            # No run budget: the lane's own deadline bounds the run.
             run(["python3", "tools/ftcorpus/run.py", suite, "run", "--python", lucifer(flags), "--runtime", "lucifer",
                  "--results", str(results), "--raw-dir", str(directory / "raw"), "--budget", "inf", *extra, *selection], log)
             rows = unit_manifest(results / "lucifer.tsv")
             shared = json.loads((results / "lucifer.json").read_text()).get("shared_outcomes", {})
             mine = {}
-            for name in owned:
+            for name, cases in owned.items():
                 # Package ids carry the package; CPython ids already name the module.
                 prefix = name.split("/")[0] + "/" + (name.split("/")[1] + "/" if suite == "ft-packages" else "")
-                for key in (prefix + case for case in units[name]):
+                for key in (prefix + case for case in cases):
                     mine[key] = shared.get(name, {}).get(key, [rows[key]])[0]
             return mine
         return {label: lambda l=label, s=s, o=o: unit(l, s, o) for label, (s, o) in parts.items()}
