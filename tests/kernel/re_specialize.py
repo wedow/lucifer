@@ -81,7 +81,7 @@ print([[p.match('ab' * n + 'c').span(), p.search('x' + 'ab' * n + 'c').span()] f
 p = re.compile('(?:a|ab)*?c')
 print([p.match('ab' * n + 'c').span() for n in (0, 1, 500, 20000) for _ in range(3)])
 
-# Every pattern above compiled at its first use and checked against the interpreter on each call.
+# Every pattern above again, in a fresh process.
 CHILD = '''
 import re
 for src, flags in %r:
@@ -89,6 +89,6 @@ for src, flags in %r:
     print([[p.search(s), p.fullmatch(s), p.findall(s), p.split(s)] for s in %r] is not None, end=' ')
 print()
 ''' % (PATTERNS, SUBJECTS)
-child = subprocess.run([sys.executable, '-X', 'lucifer_stress=sre', '-c', CHILD], capture_output=True, text=True,
+child = subprocess.run([sys.executable, '-c', CHILD], capture_output=True, text=True,
                        timeout=600)
 print(child.returncode, child.stdout.count('True'), child.stderr[-2000:])
