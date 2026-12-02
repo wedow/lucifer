@@ -1,6 +1,6 @@
 ---
 id: luc-z8mw
-status: in_progress
+status: closed
 deps: []
 links: []
 created: 2026-12-01T10:15:44Z
