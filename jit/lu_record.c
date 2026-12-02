@@ -1307,7 +1307,10 @@ rec_step(Recorder *R)
             PyObject *name = PyTuple_GET_ITEM(f->code->co_names, oparg >> 1);
             int method_form = oparg & 1;
             PyObject *owner = cf_peek(f, 1);
-            if (!owner) { R->aborted = 1; return -1; }
+            /* Class lookup also searches the class MRO. A metaclass lookup
+             * alone can pick the wrong descriptor and insert a spurious self.
+             * Leave the stack untouched so the interpreter binds it. */
+            if (!owner || PyType_Check(owner)) { R->aborted = 1; return -1; }
             _PyStackRef owner_cr; ShadowVal owner_sv;
             sf_pop(f, &owner_cr, &owner_sv);
 
