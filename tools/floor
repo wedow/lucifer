@@ -21,8 +21,9 @@ deopt (-X lucifer_jit=always -X lucifer_stress=deopt:7).
 Each corpus splits into units, one harness invocation each (a Lib/test module, a numpy test
 file, a fuzzdiff generator and seed, ...). Units of every corpus share one queue of --jobs
 workers (default: every CPU this process may use), longest first by the seconds each took last time
-in the mode (build/floor/unit-seconds.json; units never timed go first). A Lib/test module's and a
-fuzzdiff process's deadline is MARGIN times those seconds when that is over the harness's default.
+in the mode (build/floor/unit-seconds.json; units never timed go first). Kernel threads_ programs
+run one at a time after the other units. A Lib/test module's and a fuzzdiff process's deadline is
+MARGIN times those seconds when that is over the harness's default.
 
 With --runs N each corpus runs N times; a test is PASS only if every run passed it, and a
 test whose status changed between runs is listed as flaky in the summary.
@@ -168,9 +169,17 @@ def kernelcheck(mode, selection, log):
 def kernel(mode, flags, work, log):
     names = kernel_programs()
     # The checks that are not programs run once, as a unit of their own.
-    return {"checks": lambda: kernelcheck(mode, ["--checks"], log),
-            **{str(start): lambda p=names[start:start + KERNEL_SHARD]:
-               kernelcheck(mode, ["--programs", " ".join(p)], log) for start in range(0, len(names), KERNEL_SHARD)}}
+    units = {"checks": lambda: kernelcheck(mode, ["--checks"], log)}
+    for start in range(0, len(names), KERNEL_SHARD):
+        ordinary = []
+        for name in names[start:start + KERNEL_SHARD]:
+            if name.startswith("threads_"):
+                units[name] = lambda n=name: kernelcheck(mode, ["--programs", n], log)
+            else:
+                ordinary.append(name)
+        if ordinary:
+            units[str(start)] = lambda p=ordinary: kernelcheck(mode, ["--programs", " ".join(p)], log)
+    return units
 
 
 def whole(corpus):
@@ -423,7 +432,8 @@ def write_summary(out, mode):
 def run_targets(targets, runs, jobs):
     """Run the units of every target, (mode, out, work, corpora, keep), from one queue of jobs workers,
     longest first by the seconds each took last time in its mode (build/floor/unit-seconds.json; units
-    never timed go first). keep(corpus, label) picks a corpus's units. A target's CORPUS.tsv and summary
+    never timed go first). Threaded kernel units run alone after the rest. keep(corpus, label) picks a
+    corpus's units. A target's CORPUS.tsv and summary
     are written as each of its corpora finishes. Returns the corpora, as (mode, corpus), with a unit that produced
     no results."""
     history = unit_history()
@@ -467,10 +477,20 @@ def run_targets(targets, runs, jobs):
         left = collections.Counter({target: len(u) for target, u in units.items()})
         queue = [(target, label, unit) for target, u in units.items() for label, unit in sorted(u.items())]
         queue.sort(key=lambda q: -history[q[0][0]].get(f"{q[0][1]}/{q[1]}", math.inf))
+        parallel, serial = [], []
+        for q in queue:
+            (_, name, _), label, _ = q
+            (serial if name == "kernel" and label.startswith("threads_") else parallel).append(q)
         with ThreadPoolExecutor(jobs) as pool:
-            futures = {pool.submit(timed, *q): q[:2] for q in queue}
-            for future in as_completed(futures):
-                target, label = futures[future]
+            def completed():
+                futures = {pool.submit(timed, *q): q[:2] for q in parallel}
+                for future in as_completed(futures):
+                    yield *futures[future], future
+                # The result is collected before the next threaded unit is submitted.
+                for q in serial:
+                    yield *q[:2], pool.submit(timed, *q)
+
+            for target, label, future in completed():
                 mode, name, out = target
                 try:
                     for i, status in future.result().items():

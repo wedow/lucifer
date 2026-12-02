@@ -27,3 +27,11 @@ The kernel jit-off lane is 965 of 965 on repeated runs, with no expected-failure
 **2026-12-01T20:44:53Z**
 
 2026-12-01: landed (c992ec2f..23cd3ee6 before rebase). The oracle is now an uninstalled build tree laid out like bin/lucifer and run as DIR/build/cpython/python; kernelcheck reads each interpreter's standard-library directory as <stdlib>; a check whose oracle run times out now fails. jit-off lane: 964 of 965 on three consecutive identical runs, the one failure being kernel_stack_depth (luc-0x1o). Left to do: repeat the three lanes and re-record results/floor/off (kernel, difftest, fuzz) and the stock Lib/test record with the oracle run by its build path; ten kernel programs still start sys.executable children without the lane's -X flags, as threads_shutdown did; the floor runs threads_ programs concurrently with a 120 s limit where kernelcheck runs them alone, which causes load-induced failures in tools/floor quick. Coverage removed because stock 3.15.2t does not keep it: the small-set in-place-intersection race in threads_container_protocol, and the timing assertion in trace_opcodes_threads. threads_dict_unpack_race found that stock sometimes raises 'dictionary changed size during iteration' iterating the namespace of a class made by type('X', (), d) while another thread works: possibly an upstream free-threading bug.
+
+**2026-12-02T18:07:17Z**
+
+Kernel child launches in `blocking_syscalls`, `code_image_strings`, `os_abort`, `os_process_groups`, `perf_trampoline`, `re_specialize`, `stdlib_extensions` and `threads_daemon_io` now inherit the lane flags. The hash-seed and perf children retain their own startup settings. `sys_flags` reports `sys.executable` without launching a child. The harness check found nine unforwarded launch sites across those eight programs on the base.
+
+The floor makes each kernel `threads_` program a unit of its own and runs those units one at a time after the parallel units. The synthetic floor check reproduced overlapping thread units on the base. Both new checks pass with the changes.
+
+All nine programs passed before and after in plain, jit, jit-off and jit-deopt (13 checks per lane, including the sys_flags variants). Every oracle exit status, stdout and stderr record was unchanged. No new JIT mismatch was exposed in this slice.
