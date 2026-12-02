@@ -2879,6 +2879,12 @@ _kt_jit_loop_hook(PyThreadState *tstate,
         return 1;
     }
 
+    /* An eval-breaker exit stops at the back-edge so that the interpreter services the request
+     * there. The trace did nothing wrong: the exit is not counted and never grows a bridge. */
+    if (failed->owner->ir[failed->ir_idx].op == IR_GUARD_EVAL_BREAKER) {
+        return 1;
+    }
+
     /* If guard is hot and has no bridge yet, record & patch a side-exit bridge! */
     failed->exit_count++;
     if (failed->exit_count == KT_BRIDGE_THRESHOLD &&
