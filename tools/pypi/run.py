@@ -116,7 +116,7 @@ def setup(args, pin):
         for entry in pkg.get('test_sources', {}).values():
             artifact(entry, args.cache)
     command = target_command(args.python)
-    subprocess.run(command + ['-m', 'venv', str(args.env)], check=True)
+    subprocess.run(command + ['-m', 'venv', '--clear', str(args.env)], check=True)
     requirements = args.lock or HERE / 'requirements.lock'
     omit = pin['packages'].get(args.package, {}).get('environment_omit', [])
     if omit:
@@ -184,7 +184,7 @@ def run(args, pin):
     # opts out. A system viewer such as ImageMagick display changes pillow's collected ids.
     bins = [str(Path(command[0]).parent)] if Path(command[0]).is_absolute() else []
     env['PATH'] = os.pathsep.join(bins + (['/usr/bin', '/bin'] if pkg.get('system_path', True) else []))
-    probe = execute(command + ['-c', 'import json,sys,site; print(json.dumps({"ok":True,"version":sys.version.split()[0],"prefix":sys.prefix,"sites":site.getsitepackages()}))'],
+    probe = execute(command + ['-c', 'import json,sys,site; print(json.dumps({"ok":True,"version":sys.version.split()[0],"prefix":sys.prefix,"venv":sys.prefix!=sys.base_prefix,"sites":site.getsitepackages()}))'],
                     work, env, work / 'probe.log', min(args.timeout, 20))
     info = {}
     try:
@@ -193,6 +193,9 @@ def run(args, pin):
     except (ValueError, AttributeError):
         ready = False
     reason = 'interpreter failed startup'
+    if ready and not info.get('venv'):
+        # As the oracle does: tests start children with sys.executable and find tools in the environment's bin.
+        ready, reason = False, 'interpreter outside a virtual environment'
     data = []
     code = None
     if ready:
@@ -218,8 +221,7 @@ def run(args, pin):
         journal.unlink(missing_ok=True)
         env.update(CORPUS_JOURNAL=str(journal), CORPUS_SOURCE=str(source),
                    CORPUS_PACKAGE=args.package,
-                   CORPUS_SITE=str(args.site) if args.site else '',
-                   CORPUS_SITES=json.dumps(([str(args.site)] if args.site else []) + info.get('sites', [])),
+                   CORPUS_SITES=json.dumps(info.get('sites', [])),
                    CORPUS_IMPORTS=json.dumps(pkg.get('imports', [])),
                    CORPUS_SKIPS=json.dumps(pkg.get('skip_tests', {})),
                    CORPUS_PARAMETER_IDS=pkg.get('parameter_ids', ''),
@@ -228,7 +230,7 @@ def run(args, pin):
                    CORPUS_OVERRIDES=json.dumps(overrides),
                    PYTHONPATH=os.pathsep.join([str(HERE), str(source), *[str(source / p) for p in pkg.get('pythonpath', [])]]))
         # The target's site-packages wins over flat source packages with native modules.
-        bootstrap = ('import os,sys,site,json; s=json.loads(os.environ["CORPUS_OVERRIDES"])+([os.environ["CORPUS_SITE"]] if os.environ["CORPUS_SITE"] else [])+site.getsitepackages(); '
+        bootstrap = ('import os,sys,site,json; s=json.loads(os.environ["CORPUS_OVERRIDES"])+site.getsitepackages(); '
                      'sys.path[:]=s+[p for p in sys.path if p not in s]; '
                      'import importlib,json; [importlib.import_module(n) for n in json.loads(os.environ["CORPUS_IMPORTS"])]; ')
         argv = ['-s', '-c', bootstrap + 'import pytest; raise SystemExit(pytest.main(sys.argv[1:]))', '-p', 'recorder', '-p', 'pytest_timeout',
@@ -342,7 +344,6 @@ def main():
     parser.add_argument('--cache', type=Path, required=True)
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--env', type=Path)
-    parser.add_argument('--site', type=Path, help='reuse installed wheels, including cp315t binaries, for another runtime')
     parser.add_argument('--lock', type=Path, help='dependency lock snapshot; defaults to the current requirements.lock')
     parser.add_argument('--results', type=Path, default=ROOT / 'results/pypi')
     parser.add_argument('--timeout', type=float, default=900)
@@ -350,7 +351,7 @@ def main():
     if (not re.fullmatch(r'[A-Za-z0-9_.-]+', args.runtime) or args.runtime == 'expected'
             or not math.isfinite(args.timeout) or args.timeout <= 0):
         parser.error('invalid runtime or timeout')
-    for name in ('cache', 'work', 'env', 'site', 'results', 'lock'):
+    for name in ('cache', 'work', 'env', 'results', 'lock'):
         value = getattr(args, name)
         if value is not None:
             setattr(args, name, value.absolute())

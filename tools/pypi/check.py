@@ -15,8 +15,12 @@ HERE = Path(__file__).resolve().parent
 
 
 def main():
-    with tempfile.TemporaryDirectory() as directory:
+    with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
         root = Path(directory)
+        # Fixtures run from a venv outside the fixture root, as each suite runs from its environment.
+        venv = Path(outside) / 'env'
+        subprocess.run([sys.executable, '-m', 'venv', '--without-pip', str(venv)], check=True)
+        python = venv / 'bin' / 'python'
         harness = root / 'tools/pypi'
         harness.mkdir(parents=True)
         shutil.copy(HERE / 'run.py', harness)
@@ -46,7 +50,7 @@ if mode=='symlink' and not sys.executable.endswith('linked-python'): raise Syste
 if mode=='fail': raise SystemExit(7)
 if mode=='bad': print('not JSON'); raise SystemExit()
 if 'CORPUS_JOURNAL' not in os.environ:
- print(json.dumps({'ok':True,'version':'fixture','prefix':sys.prefix})); raise SystemExit()
+ print(json.dumps({'ok':True,'version':'fixture','prefix':sys.prefix,'venv':sys.prefix!=sys.base_prefix})); raise SystemExit()
 f=open(os.environ['CORPUS_JOURNAL'],'a',buffering=1)
 def emit(x): f.write(json.dumps(x)+'\\n')
 if mode=='viewers': emit({'collection':['a','b']+(['viewer1'] if shutil.which('display') else [])}); emit({'state':{'exitstatus':0}}); raise SystemExit()
@@ -72,21 +76,26 @@ emit({'state':{'exitstatus':0,'free_threaded':mode=='collection-skip','gil_enabl
                 '--package','fixture','--runtime',runtime,'--cache',str(root), '--work',str(root/'work'),
                 '--results',str(results_root or root/'results'),'--timeout','0.5'], capture_output=True, text=True)
         checks = 0
-        for name,command in [('missing',str(root/'absent')),('fail',f'{sys.executable} {fake} fail'),
-                              ('bad',f'{sys.executable} {fake} bad')]:
+        for name,command in [('missing',str(root/'absent')),('fail',f'{python} {fake} fail'),
+                              ('bad',f'{python} {fake} bad')]:
             p = run(command,name)
             assert p.returncode == 0, p.stderr
             assert (result/(name+'.tsv')).read_text().count('NOTRUN')==2
             checks += 1
+        # Outside an environment, children started with sys.executable cannot import the suite's packages.
+        p = run(f'{sys._base_executable} {fake} pass', 'bare')
+        assert p.returncode == 0 and (result/'bare.tsv').read_text().count('NOTRUN') == 2, p.stderr
+        assert 'outside a virtual environment' in (result/'bare.json').read_text()
+        checks += 1
         for mode,status in [('pass','XFAIL'),('timeout','TIMEOUT'),('crash','CRASH')]:
-            p = run(f'{sys.executable} {fake} {mode}',mode)
+            p = run(f'{python} {fake} {mode}',mode)
             rows=(result/(mode+'.tsv')).read_text()
             assert 'a\tPASS\t' in rows and 'b\t'+status+'\t' in rows, (p.stderr,rows)
             assert p.returncode == (0 if mode=='pass' else 1)
             checks += 1
         # A shell wrapper reports a fatal signal as exit 128+N.
         wrapper = root / 'wrapper'
-        wrapper.write_text(f'#!/bin/sh\n{sys.executable} {fake} "$@"\n')
+        wrapper.write_text(f'#!/bin/sh\n{python} {fake} "$@"\n')
         wrapper.chmod(0o755)
         p = run(f'{wrapper} segv', 'wrapper')
         rows = (result/'wrapper.tsv').read_text()
@@ -94,21 +103,21 @@ emit({'state':{'exitstatus':0,'free_threaded':mode=='collection-skip','gil_enabl
         checks += 1
         # A refused run must not leave an earlier run's passes in place.
         (result/'stale.tsv').write_text(expected.replace('NOTRUN', 'PASS'))
-        p = run(f'{sys.executable} {fake} extra', 'stale')
+        p = run(f'{python} {fake} extra', 'stale')
         assert p.returncode == 2 and 'unexpected test IDs' in p.stderr, p.stderr
         assert 'PASS' not in (result/'stale.tsv').read_text()
         checks += 1
         for attempt in range(2):
-            p = run(f'{sys.executable} {fake} hypothesis', 'hypothesis')
+            p = run(f'{python} {fake} hypothesis', 'hypothesis')
             assert 'a\tPASS\t' in (result/'hypothesis.tsv').read_text(), (attempt, p.stderr)
         checks += 1
-        linked = root / 'linked-python'
+        linked = venv / 'bin' / 'linked-python'
         linked.symlink_to(sys.executable)
         p = run(f'{linked} {fake} symlink', 'symlink')
         assert p.returncode == 0 and 'a\tPASS\t' in (result/'symlink.tsv').read_text()
         checks += 1
         p = subprocess.run([sys.executable,str(harness/'run.py'),'collect','--python',
-            f'{sys.executable} {fake} empty','--package','fixture','--runtime','empty',
+            f'{python} {fake} empty','--package','fixture','--runtime','empty',
             '--cache',str(root),'--work',str(root/'work'),'--results',str(root/'results')],
             capture_output=True,text=True)
         assert p.returncode == 1 and (result/'expected.tsv').read_text() == expected
@@ -118,45 +127,41 @@ emit({'state':{'exitstatus':0,'free_threaded':mode=='collection-skip','gil_enabl
         (skipped/'expected.tsv').write_text(expected+'c\tNOTRUN\t0\n')
         pin['packages']['fixture']['collection_skips']={'free_threaded':{'c':'upstream GIL-only case'}}
         (harness/'corpus.json').write_text(json.dumps(pin))
-        p = run(f'{sys.executable} {fake} collection-skip','skip',root/'skip-results')
+        p = run(f'{python} {fake} collection-skip','skip',root/'skip-results')
         assert p.returncode == 0 and 'c\tSKIP\t' in (skipped/'skip.tsv').read_text(), p.stderr
         checks += 1
-        # A venv outside the fixture root: its bin holds no viewer, and its prefix is the environment path.
-        with tempfile.TemporaryDirectory() as outside:
-            venv = Path(outside) / 'env'
-            subprocess.run([sys.executable, '-m', 'venv', str(venv)], check=True)
-            venv_python = venv / 'bin' / 'python'
-            # Host PATH entries must not change collected ids: only the pinned PATH reaches the suite.
-            no_viewers = root / 'no-viewers'
-            no_viewers.mkdir()
-            viewer_bin = root / 'viewer-bin'
-            viewer_bin.mkdir()
-            (viewer_bin / 'display').write_text('#!/bin/sh\nexit 0\n')
-            (viewer_bin / 'display').chmod(0o755)
-            viewers = root / 'viewer-results'
+        # The venv's bin holds no viewer, and its prefix is the environment path.
+        # Host PATH entries must not change collected ids: only the pinned PATH reaches the suite.
+        no_viewers = root / 'no-viewers'
+        no_viewers.mkdir()
+        viewer_bin = root / 'viewer-bin'
+        viewer_bin.mkdir()
+        (viewer_bin / 'display').write_text('#!/bin/sh\nexit 0\n')
+        (viewer_bin / 'display').chmod(0o755)
+        viewers = root / 'viewer-results'
 
-            def collect_on(path_entry):
-                return subprocess.run([sys.executable, str(harness / 'run.py'), 'collect', '--python',
-                    f'{venv_python} {fake} viewers', '--package', 'fixture', '--runtime', 'viewers',
-                    '--cache', str(root), '--work', str(root / 'work'), '--results', str(viewers)],
-                    capture_output=True, text=True, env={**os.environ, 'PATH': str(path_entry)})
-            p = collect_on(no_viewers)
-            assert p.returncode == 0, p.stderr
-            p = collect_on(viewer_bin)
-            assert p.returncode == 0 and 'differs' not in p.stderr, p.stderr
-            checks += 1
-            # Without --env, the environment path (the interpreter's prefix) must not reach committed evidence.
-            prefixed = root / 'prefix-results'
-            (prefixed / 'fixture').mkdir(parents=True)
-            (prefixed / 'fixture' / 'expected.tsv').write_text(expected)
-            p = subprocess.run([sys.executable, str(harness / 'run.py'), 'run', '--python', f'{venv_python} {fake} prefix',
-                '--package', 'fixture', '--runtime', 'prefix', '--cache', str(root), '--work', str(root / 'work'),
-                '--results', str(prefixed), '--timeout', '5'], capture_output=True, text=True)
-            evidence = (prefixed / 'fixture' / 'prefix.json').read_text()
-            assert str(venv) not in evidence and str(venv.resolve()) not in evidence and '<env>' in evidence, (p.stderr, evidence)
-            checks += 1
+        def collect_on(path_entry):
+            return subprocess.run([sys.executable, str(harness / 'run.py'), 'collect', '--python',
+                f'{python} {fake} viewers', '--package', 'fixture', '--runtime', 'viewers',
+                '--cache', str(root), '--work', str(root / 'work'), '--results', str(viewers)],
+                capture_output=True, text=True, env={**os.environ, 'PATH': str(path_entry)})
+        p = collect_on(no_viewers)
+        assert p.returncode == 0, p.stderr
+        p = collect_on(viewer_bin)
+        assert p.returncode == 0 and 'differs' not in p.stderr, p.stderr
+        checks += 1
+        # Without --env, the environment path (the interpreter's prefix) must not reach committed evidence.
+        prefixed = root / 'prefix-results'
+        (prefixed / 'fixture').mkdir(parents=True)
+        (prefixed / 'fixture' / 'expected.tsv').write_text(expected)
+        p = subprocess.run([sys.executable, str(harness / 'run.py'), 'run', '--python', f'{python} {fake} prefix',
+            '--package', 'fixture', '--runtime', 'prefix', '--cache', str(root), '--work', str(root / 'work'),
+            '--results', str(prefixed), '--timeout', '5'], capture_output=True, text=True)
+        evidence = (prefixed / 'fixture' / 'prefix.json').read_text()
+        assert str(venv) not in evidence and str(venv.resolve()) not in evidence and '<env>' in evidence, (p.stderr, evidence)
+        checks += 1
         archive.write_bytes(b'corrupt')
-        p = run(f'{sys.executable} {fake} pass','tamper')
+        p = run(f'{python} {fake} pass','tamper')
         assert p.returncode == 2 and 'hash mismatch' in p.stderr
         checks += 1
         scoreboard=HERE.parents[1]/'tools/scoreboard'

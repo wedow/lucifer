@@ -33,8 +33,7 @@ Run from the repository root on a built tree. Environment:
   TEST_PREFIX    command words put in front of each unit's harness run
   NUMPY_SITE, NUMPY_CACHE   prepared site-packages and wheel cache (numpy)
   FT_WORK        the package workspace from tools/ftcorpus/prepare.py (ft-packages)
-  PYPI_CACHE     the wheel and source cache (pypi)
-  PYPI_SITE      installed cp315t site-packages; PYPI_SITE_<package> overrides it per package
+  PYPI_CACHE     the wheel and source cache (pypi), from which each run installs its own environments
 A corpus whose environment is missing is reported and skipped.
 """
 import argparse
@@ -279,16 +278,28 @@ def ftcorpus(suite):
 
 
 def pypi(mode, flags, work, log):
-    cache, default_site = env("PYPI_CACHE"), env("PYPI_SITE")
+    """A unit per package, run from a venv of the locked wheels made as the oracle's is: one venv for
+    the whole lock and one per package that omits part of it, each made when a unit first needs it."""
+    cache = env("PYPI_CACHE")
+    packages = json.loads((ROOT / "tools/pypi/corpus.json").read_text())["packages"]
+    made, lock = set(), threading.Lock()
+
+    def environment(package):
+        path = work / "pypi-env" / (package if packages[package].get("environment_omit") else "all")
+        with lock:
+            if path not in made:
+                run(["python3", "tools/pypi/run.py", "setup", "--python", lucifer([]), "--package", package,
+                     "--cache", cache, "--work", str(work / "pypi-work"), "--env", str(path)], log)
+                made.add(path)
+        return path
 
     def unit(package):
         results = unit_results(f"pypi/{package}", work / "pypi" / package).parent
-        site = os.environ.get(f"PYPI_SITE_{package}", default_site)
-        run(["python3", "tools/pypi/run.py", "run", "--python", lucifer(flags), "--package", package,
-             "--runtime", "lucifer", "--cache", cache, "--work", str(work / "pypi-work"), "--site", site,
+        python = shlex.join([str(environment(package) / "bin/python"), *flags])
+        run(["python3", "tools/pypi/run.py", "run", "--python", python, "--package", package,
+             "--runtime", "lucifer", "--cache", cache, "--work", str(work / "pypi-work"),
              "--results", str(results)], log)
         return {f"{package}/{k}": v for k, v in manifest(results / package / "lucifer.tsv").items()}
-    packages = json.loads((ROOT / "tools/pypi/corpus.json").read_text())["packages"]
     return {package: lambda p=package: unit(p) for package in packages}
 
 
