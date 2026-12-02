@@ -874,12 +874,16 @@ opt_dce_and_liveness(KTTrace *tr)
             ((tr->ir[g->ir_idx].flags & KT_IR_DEAD) || tr->ir[g->ir_idx].guard_idx != gi)) {
             continue;
         }
+        /* Frame functions first: deoptimization has no other way to find them */
         for (int fi = 0; fi < g->snap.nframes; fi++) {
             KTSnapFrame *sf = &tr->snap_frames[g->snap.first_frame + fi];
             if (sf->func_ref != KT_REF_NONE) {
                 add_live(g, sf->func_ref);
                 if (sf->func_ref < tr->n_ir) used[sf->func_ref] = 1;
             }
+        }
+        for (int fi = 0; fi < g->snap.nframes; fi++) {
+            KTSnapFrame *sf = &tr->snap_frames[g->snap.first_frame + fi];
             for (int ei = 0; ei < sf->num_entries; ei++) {
                 KTSnapEntry *e = &tr->snap_entries[sf->first_entry + ei];
                 if (e->kind == KT_SV_IR_OBJ || e->kind == KT_SV_IR_INT ||

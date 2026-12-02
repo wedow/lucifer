@@ -2584,10 +2584,10 @@ kt_deopt_reconstruct(PyThreadState *tstate,
             /* Push inlined callee frame onto CPython's frame stack (growing chunk if needed) */
             PyFunctionObject *live_fn = sf->func;
             if (sf->func_ref != KT_REF_NONE) {
+                /* The trace does not hold this function: it is always live here */
                 int64_t fv = 0;
-                if (find_live_val(g, sf->func_ref, exit_vals, &fv) && fv != 0) {
-                    live_fn = (PyFunctionObject *)(uintptr_t)fv;
-                }
+                find_live_val(g, sf->func_ref, exit_vals, &fv);
+                live_fn = (PyFunctionObject *)(uintptr_t)fv;
             }
             _PyStackRef func_ref = PyStackRef_FromPyObjectNew((PyObject *)live_fn);
             _PyInterpreterFrame *nf;

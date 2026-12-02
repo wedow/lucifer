@@ -271,10 +271,12 @@ rec_make_guard(Recorder *R)
         int sf_idx = tr->n_snap_frames++;
         KTSnapFrame *sf = &tr->snap_frames[sf_idx];
         sf->code = f->code;
-        sf->func = f->func;
+        /* A frame whose function is read at run time (func_ref) must not
+         * keep that function alive: deoptimization takes it from func_ref. */
+        sf->func = f->func_ref == KT_REF_NONE ? f->func : NULL;
         sf->func_ref = f->func_ref;
         pin_obj(tr, (PyObject *)f->code);
-        pin_obj(tr, (PyObject *)f->func);
+        pin_obj(tr, (PyObject *)sf->func);
         int use_pre = (R->snap_valid && d == R->snap_depth);
         sf->pc = use_pre ? R->snap_pc : f->pc;
         sf->return_off = f->return_off;
@@ -380,14 +382,21 @@ rec_make_guard(Recorder *R)
     return gi;
 }
 
+/* Emit an instruction that exits to the interpreter when its check fails */
 static uint16_t
-emit_guard(Recorder *R, uint8_t op, uint16_t a, uint16_t b, uint64_t aux)
+emit_checked(Recorder *R, uint8_t op, uint8_t type, uint16_t a, uint16_t b, uint64_t aux)
 {
     int gi = rec_make_guard(R);
     if (gi < 0) return KT_REF_NONE;
-    uint16_t ir = emit_ir(R, op, KT_T_VOID, a, b, aux, gi);
+    uint16_t ir = emit_ir(R, op, type, a, b, aux, gi);
     if (ir != KT_REF_NONE) R->tr->guards[gi].ir_idx = ir;
     return ir;
+}
+
+static uint16_t
+emit_guard(Recorder *R, uint8_t op, uint16_t a, uint16_t b, uint64_t aux)
+{
+    return emit_checked(R, op, KT_T_VOID, a, b, aux);
 }
 
 static void
@@ -431,6 +440,19 @@ emit_func_ver_guard(Recorder *R, PyFunctionObject *fn)
         uint16_t fnc = emit_const_obj(R, (PyObject *)fn);
         emit_guard(R, IR_GUARD_FUNC_VER, fnc, KT_REF_NONE, saved_ver);
     }
+}
+
+/* Guard a function the trace does not hold. Its address may be reused by
+ * another function once it is freed, so guard what the inlined body depends
+ * on: its type, code object (pinned) and globals. The call then reads the
+ * defaults, keyword defaults and closure from it at run time. */
+static void
+emit_func_shape_guard(Recorder *R, uint16_t fn_ref, PyFunctionObject *fn)
+{
+    emit_guard(R, IR_GUARD_TYPE, fn_ref, KT_REF_NONE, (uint64_t)(uintptr_t)&PyFunction_Type);
+    pin_obj(R->tr, fn->func_code);
+    uint16_t g_ref = emit_const_obj(R, fn->func_globals);
+    emit_guard(R, IR_GUARD_FUNC_CODE, fn_ref, g_ref, (uint64_t)(uintptr_t)fn->func_code);
 }
 
 /* Convert ShadowVal to T_OBJ IR ref */
@@ -528,7 +550,7 @@ static inline void sf_pop(ShadowFrame *f, _PyStackRef *cr_out, ShadowVal *sv_out
 
 /* Push an inlined Python function call onto the recorder's frame stack */
 static int
-rec_enter_pyfunc(Recorder *R, PyFunctionObject *func, int has_self,
+rec_enter_pyfunc(Recorder *R, PyFunctionObject *func, uint16_t func_ref, int has_self,
                  _PyStackRef self_cr, ShadowVal self_sv,
                  int nargs, _PyStackRef *arg_crs, ShadowVal *arg_svs,
                  PyObject *kwnames, int caller_next_pc, int return_off)
@@ -608,19 +630,33 @@ rec_enter_pyfunc(Recorder *R, PyFunctionObject *func, int has_self,
         param_sv[found] = arg_svs[(nargs - nkw) + i];
         filled[found] = 1;
     }
-    /* Fill missing positional defaults */
+    /* Fill missing defaults: constants of a function the trace holds (its
+     * version guard covers reassignment, a watch covers keyword defaults
+     * changed in place), read at run time from any other (func_ref). */
     int ndef = func->func_defaults ? (int)PyTuple_GET_SIZE(func->func_defaults) : 0;
     int def_start = argcount - ndef;
+    uint16_t defs_ref = KT_REF_NONE;
     for (int p = 0; p < argcount; p++) {
         if (!filled[p]) {
             if (p < def_start) return 0;
             PyObject *dv = PyTuple_GET_ITEM(func->func_defaults, p - def_start);
             param_cr[p] = PyStackRef_FromPyObjectNew(dv);
-            param_sv[p] = sv_obj(emit_const_obj(R, dv), dv);
+            if (func_ref == KT_REF_NONE) {
+                param_sv[p] = sv_obj(emit_const_obj(R, dv), dv);
+            } else {
+                if (defs_ref == KT_REF_NONE) {
+                    defs_ref = emit_checked(R, IR_LOAD_INLINE_OBJ, KT_T_OBJ, func_ref, KT_REF_NONE,
+                                            offsetof(PyFunctionObject, func_defaults));
+                    uint16_t len = emit_ir(R, IR_LIST_LEN, KT_T_INT, defs_ref, KT_REF_NONE, 0, -1);
+                    emit_guard(R, IR_GUARD_INT_EQ, len, emit_const_int(R, ndef), 0);
+                }
+                param_sv[p] = sv_obj(emit_ir(R, IR_TUPLE_GET, KT_T_OBJ, defs_ref, KT_REF_NONE,
+                                             (uint64_t)(p - def_start), -1), NULL);
+            }
             filled[p] = 1;
         }
     }
-    /* Fill missing kwonly defaults */
+    uint16_t kwdefs_ref = KT_REF_NONE;
     for (int p = argcount; p < nparams; p++) {
         if (!filled[p]) {
             if (!func->func_kwdefaults) return 0;
@@ -628,7 +664,17 @@ rec_enter_pyfunc(Recorder *R, PyFunctionObject *func, int has_self,
             PyObject *dv = PyDict_GetItem(func->func_kwdefaults, pname);
             if (!dv) return 0;
             param_cr[p] = PyStackRef_FromPyObjectNew(dv);
-            param_sv[p] = sv_obj(emit_const_obj(R, dv), dv);
+            if (func_ref == KT_REF_NONE) {
+                if (!kt_watch_dict(func->func_kwdefaults)) return 0;
+                param_sv[p] = sv_obj(emit_const_obj(R, dv), dv);
+            } else {
+                if (kwdefs_ref == KT_REF_NONE) {
+                    kwdefs_ref = emit_checked(R, IR_LOAD_INLINE_OBJ, KT_T_OBJ, func_ref, KT_REF_NONE,
+                                              offsetof(PyFunctionObject, func_kwdefaults));
+                }
+                param_sv[p] = sv_obj(emit_checked(R, IR_DICT_LOOKUP_STR, KT_T_OBJ, kwdefs_ref,
+                                                  emit_const_obj(R, pname), 0), NULL);
+            }
             filled[p] = 1;
         }
     }
@@ -694,7 +740,7 @@ rec_enter_pyfunc(Recorder *R, PyFunctionObject *func, int has_self,
     callee->cf = nf;
     callee->code = code;
     callee->func = func;
-    callee->func_ref = KT_REF_NONE;
+    callee->func_ref = func_ref;
     callee->pc = 0;
     callee->return_off = return_off;
     callee->nlocals = code->co_nlocalsplus;
@@ -1636,7 +1682,7 @@ rec_step(Recorder *R)
                     uint16_t lref = ensure_obj(R, &l_sv);
                     emit_guard(R, IR_GUARD_TYPE, lref, KT_REF_NONE, (uint64_t)(uintptr_t)ltp);
                     emit_type_ver_guard(R, lref, ltp);
-                    if (rec_enter_pyfunc(R, (PyFunctionObject *)gi_fn, 1, l_cr, l_sv,
+                    if (rec_enter_pyfunc(R, (PyFunctionObject *)gi_fn, KT_REF_NONE, 1, l_cr, l_sv,
                                          1, &r_cr, &r_sv, NULL, next_pc, next_pc - instr_pc)) {
                         return 0;
                     }
@@ -1740,8 +1786,10 @@ rec_step(Recorder *R)
                     uint16_t cref = ensure_obj(R, &c_sv);
                     emit_guard(R, IR_GUARD_TYPE, cref, KT_REF_NONE, (uint64_t)(uintptr_t)&PyDict_Type);
                     if (k_sv.const_obj != key_o) {
+                        /* The slot offset belongs to this key: hold it so its address stays its own */
                         uint16_t kref = ensure_obj(R, &k_sv);
                         emit_guard(R, IR_GUARD_OBJ_EQ, kref, KT_REF_NONE, (uint64_t)(uintptr_t)key_o);
+                        pin_obj(R->tr, key_o);
                     }
                     emit_guard(R, IR_GUARD_DICT_KEYS_VER, cref, KT_REF_NONE, dver);
                     if (v_sv.type == KT_T_INT && v_sv.ref != KT_REF_NONE) {
@@ -1817,7 +1865,7 @@ rec_step(Recorder *R)
                     _PyStackRef acrs[2] = { PyStackRef_DUP(k_cr), PyStackRef_DUP(v_cr) };
                     ShadowVal asvs[2] = { k_sv, v_sv };
                     _PyStackRef c_dup = PyStackRef_DUP(c_cr);
-                    if (rec_enter_pyfunc(R, (PyFunctionObject *)si_fn, 1, c_dup, c_sv,
+                    if (rec_enter_pyfunc(R, (PyFunctionObject *)si_fn, KT_REF_NONE, 1, c_dup, c_sv,
                                          2, acrs, asvs, NULL, next_pc, next_pc - instr_pc)) {
                         R->frames[R->depth].discard_ret = 1;
                         R->in_setitem_inline = 1;
@@ -2868,26 +2916,21 @@ rec_step(Recorder *R)
                 PyFunctionObject *fn = (PyFunctionObject *)callable;
                 ShadowVal *call_sv_p = &f->slots[f->nlocals + f->sp - 2 - oparg - kw_off];
                 uint16_t fn_ref = ensure_obj(R, call_sv_p);
-                int dyn_closure = (!unwrapped_method && fn->func_closure != NULL &&
-                                   fn->func_defaults == NULL && fn->func_kwdefaults == NULL &&
-                                   call_sv_p->const_obj != callable);
-                if (dyn_closure) {
-                    /* Closure-polymorphic guard: match PyCodeObject + globals, load closure live! */
-                    emit_guard(R, IR_GUARD_TYPE, fn_ref, KT_REF_NONE, (uint64_t)(uintptr_t)&PyFunction_Type);
-                    pin_obj(R->tr, fn->func_code);
-                    uint16_t g_ref = emit_const_obj(R, fn->func_globals);
-                    emit_guard(R, IR_GUARD_FUNC_CODE, fn_ref, g_ref, (uint64_t)(uintptr_t)fn->func_code);
-                } else if (unwrapped_method) {
-                    emit_guard(R, IR_GUARD_OBJ_EQ, fn_ref, KT_REF_NONE,
-                               (uint64_t)(uintptr_t)PyStackRef_AsPyObjectBorrow(call_cr));
-                    if (fn->func_version != 0) {
-                        emit_func_ver_guard(R, fn);
-                    }
+                /* A callable the trace holds keeps its function and self: compile
+                 * them in. Any other is read at run time (see emit_func_shape_guard). */
+                uint16_t live_fn = KT_REF_NONE, live_self = KT_REF_NONE;
+                if (call_sv_p->const_obj == PyStackRef_AsPyObjectBorrow(call_cr)) {
+                    emit_func_ver_guard(R, fn);
                 } else {
-                    emit_guard(R, IR_GUARD_OBJ_EQ, fn_ref, KT_REF_NONE, (uint64_t)(uintptr_t)fn);
-                    if (fn->func_version != 0) {
-                        emit_func_ver_guard(R, fn);
+                    live_fn = fn_ref;
+                    if (unwrapped_method) {
+                        emit_guard(R, IR_GUARD_TYPE, fn_ref, KT_REF_NONE, (uint64_t)(uintptr_t)&PyMethod_Type);
+                        live_fn = emit_checked(R, IR_LOAD_INLINE_OBJ, KT_T_OBJ, fn_ref, KT_REF_NONE,
+                                               offsetof(PyMethodObject, im_func));
+                        live_self = emit_checked(R, IR_LOAD_INLINE_OBJ, KT_T_OBJ, fn_ref, KT_REF_NONE,
+                                                 offsetof(PyMethodObject, im_self));
                     }
+                    emit_func_shape_guard(R, live_fn, fn);
                 }
 
                 /* Pop kwnames, args, self, callable */
@@ -2902,13 +2945,11 @@ rec_step(Recorder *R)
 
                 if (unwrapped_method) {
                     s_cr = PyStackRef_FromPyObjectNew(self_o);
-                    s_sv = sv_obj(emit_const_obj(R, self_o), self_o);
+                    s_sv = live_self != KT_REF_NONE ? sv_obj(live_self, NULL)
+                                                    : sv_obj(emit_const_obj(R, self_o), self_o);
                 }
-                if (rec_enter_pyfunc(R, fn, has_self, s_cr, s_sv, oparg, acrs, asvs,
+                if (rec_enter_pyfunc(R, fn, live_fn, has_self, s_cr, s_sv, oparg, acrs, asvs,
                                      kwnames, next_pc, next_pc - instr_pc)) {
-                    if (dyn_closure) {
-                        R->frames[R->depth].func_ref = fn_ref;
-                    }
                     PyStackRef_CLOSE(c_cr);
                     if (is_kw) PyStackRef_CLOSE(kwn_cr);
                     return 0;
@@ -3292,13 +3333,16 @@ rec_step(Recorder *R)
                         return 0;
                     }
                 }
-                /* getattr(func, const_name, default) -> constant fold on guarded function! */
+                /* getattr(func, const_name, default) -> constant fold on a function the trace holds */
                 if (PyCFunction_Check(callable) && oparg == 3 &&
                     strcmp(((PyCFunctionObject *)callable)->m_ml->ml_name, "getattr") == 0) {
                     PyObject *dflt = cf_peek(f, 1);
                     PyObject *nm   = cf_peek(f, 2);
                     PyObject *obj  = cf_peek(f, 3);
-                    if (obj && nm && dflt && PyFunction_Check(obj) && PyUnicode_CheckExact(nm)) {
+                    if (obj && nm && dflt && PyFunction_Check(obj) && PyUnicode_CheckExact(nm) &&
+                        f->slots[f->nlocals + f->sp - 3].const_obj == obj &&
+                        f->slots[f->nlocals + f->sp - 2].const_obj == nm &&
+                        f->slots[f->nlocals + f->sp - 1].const_obj == dflt) {
                         PyFunctionObject *fn = (PyFunctionObject *)obj;
                         PyObject *fdict = fn->func_dict;
                         uint32_t fdver = (fdict && PyDict_CheckExact(fdict))
@@ -3313,8 +3357,6 @@ rec_step(Recorder *R)
                             sf_pop(f, &o_cr, &o_sv);
                             sf_pop(f, NULL, NULL);
                             sf_pop(f, NULL, NULL);
-                            uint16_t oref = ensure_obj(R, &o_sv);
-                            emit_guard(R, IR_GUARD_OBJ_EQ, oref, KT_REF_NONE, (uint64_t)(uintptr_t)obj);
                             if (fdict != NULL) {
                                 uint16_t fdref = emit_const_obj(R, fdict);
                                 emit_guard(R, IR_GUARD_DICT_KEYS_VER, fdref, KT_REF_NONE, fdver);
@@ -3524,9 +3566,12 @@ rec_step(Recorder *R)
                 sf_pop(f, &ffn, &sfn);
                 uint16_t fn_ref = ensure_obj(R, &sfn);
                 PyFunctionObject *fn = (PyFunctionObject *)fn_o;
-                emit_guard(R, IR_GUARD_OBJ_EQ, fn_ref, KT_REF_NONE, (uint64_t)(uintptr_t)fn_o);
-                if (fn->func_version != 0) {
+                uint16_t live_fn = KT_REF_NONE;
+                if (sfn.const_obj == fn_o) {
                     emit_func_ver_guard(R, fn);
+                } else {
+                    live_fn = fn_ref;
+                    emit_func_shape_guard(R, live_fn, fn);
                 }
                 _PyStackRef acrs[1]; ShadowVal asvs[1];
                 if (na == 1) {
@@ -3539,7 +3584,7 @@ rec_step(Recorder *R)
                         asvs[0] = sv_obj(emit_ir(R, IR_TUPLE_GET, KT_T_OBJ, aref, KT_REF_NONE, 0, -1), NULL);
                     }
                 }
-                if (rec_enter_pyfunc(R, fn, 0, PyStackRef_NULL, sv_null(), na, acrs, asvs,
+                if (rec_enter_pyfunc(R, fn, live_fn, 0, PyStackRef_NULL, sv_null(), na, acrs, asvs,
                                      NULL, next_pc, next_pc - instr_pc)) {
                     PyStackRef_XCLOSE(fkw); PyStackRef_CLOSE(fargs); PyStackRef_CLOSE(ffn);
                     return 0;
