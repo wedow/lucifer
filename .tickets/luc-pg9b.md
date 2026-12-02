@@ -1,6 +1,6 @@
 ---
 id: luc-pg9b
-status: in_progress
+status: closed
 deps: []
 links: []
 created: 2026-12-01T22:41:33Z
@@ -23,6 +23,10 @@ The command above exits 0 on repeated runs and is a test in tests/jit or tests/k
 **2026-12-02T13:21:20Z**
 
 2026-12-02: in work on branch luc-pg9b (coordinator's lane); another session should not start it.
+
+**2026-12-02T14:17:36Z**
+
+Cause: the recorder's generic one-argument call path (CALL of a callable that is not a Python function, with no self) popped the callable, the NULL and the argument off the live frame before making the call during recording. When the call raised, recording aborted without pushing them back, so the interpreter resumed at the CALL with its stack three entries short and called whatever lay below (a non-callable, so a segfault while formatting the error). At start-up the trace rooted in SourceFileLoader.set_data's loop over the cache directory's parents reached os.stat of a parent that does not exist yet. Fix: make the call first and pop only once it has succeeded, so an abort leaves the frame as the interpreter had it. Test: tests/kernel/jit_call_raises_recorded.py (red on master in the jit, plain and jit-deopt lanes, signal 11; green in all four lanes, 20/20 in jit). The jit-mode corpus floor run named in the acceptance criteria is the coordinator's.
 
 **2026-12-02T14:28:04Z**
 

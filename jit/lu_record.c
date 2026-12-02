@@ -3464,15 +3464,17 @@ rec_step(Recorder *R)
             /* 4. Generic 1-arg / 2-arg callable fallback (keeps trace unbroken!) */
             if (!is_kw && !has_self && (oparg == 1 || oparg == 2)) {
                 if (oparg == 1) {
-                    _PyStackRef a0_cr, n_cr, c_cr; ShadowVal a0_sv, n_sv, c_sv;
+                    /* Call before popping: if it raises, the abort leaves the
+                     * interpreter's CALL operands in place. */
+                    PyObject *a0_arr[1] = { PyStackRef_AsPyObjectBorrow(cf_sp(f)[-1]) };
+                    PyObject *ro = PyObject_Vectorcall(callable, a0_arr, 1, NULL);
+                    if (!ro) { PyErr_Clear(); R->aborted = 1; return -1; }
+                    _PyStackRef a0_cr, c_cr; ShadowVal a0_sv, c_sv;
                     sf_pop(f, &a0_cr, &a0_sv);
-                    sf_pop(f, &n_cr, &n_sv);
+                    sf_pop(f, NULL, NULL);
                     sf_pop(f, &c_cr, &c_sv);
                     uint16_t cref = ensure_obj(R, &c_sv);
                     uint16_t a0r  = ensure_obj(R, &a0_sv);
-                    PyObject *a0_arr[1] = { PyStackRef_AsPyObjectBorrow(a0_cr) };
-                    PyObject *ro = PyObject_Vectorcall(callable, a0_arr, 1, NULL);
-                    if (!ro) { PyErr_Clear(); R->aborted = 1; return -1; }
                     int gi = rec_make_guard(R);
                     uint16_t res = emit_ir(R, IR_CALL_OBJ_1, KT_T_OBJ, cref, a0r, 0, gi);
                     if (gi >= 0 && res != KT_REF_NONE) R->tr->guards[gi].ir_idx = res;
