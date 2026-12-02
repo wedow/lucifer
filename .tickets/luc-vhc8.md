@@ -27,3 +27,7 @@ ft-packages is collected, recorded on the oracle and in results/floor/off. The P
 **2026-12-02T03:52:20Z**
 
 2026-12-02: item 2 (PyPI harness environments) is in work on branch luc-vhc8-pypi. Item 1: the last ft-packages collection failed on packaging/parallel; that lane runs longer than one test unit may, so the unit has to be split (the runner has --case-shard) before the corpus can be collected and recorded.
+
+**2026-12-02T16:29:42Z**
+
+2026-12-02: item 2 done: the PyPI harness runs lucifer from its own venv and the off floor matches the stock record on all 139610 cases. Item 1: the harness change landed (a unit per lane, package and case shard; packaging runs as 20 units, the worst 455 s on stock); the stock record of the whole corpus is being recorded, the off floor follows. Left: jit-mode runs of the package corpora (item 4) and the quick slice (item 5). Known gap, same as the kernel lane: children started with sys.executable do not get the mode's -X flags, so in an off run they use the default JIT.
