@@ -2673,6 +2673,17 @@ kt_free_trace(KTTrace *tr)
     PyMem_Free(tr);
 }
 
+/* An exception is pending from the instruction the frame stands at: a call
+ * the recorder made for real, or one compiled code made before its guard
+ * exited. Hand it to the interpreter, which unwinds from that instruction as
+ * if it had raised there, so the instruction does not run a second time. */
+static int
+kt_raise_at(_PyInterpreterFrame *frame, _Py_CODEUNIT **next_instr_p)
+{
+    *next_instr_p = frame->instr_ptr + 1;
+    return -1;
+}
+
 /* ---- Main Entry Hook From JUMP_BACKWARD_NO_JIT ---- */
 
 int
@@ -2753,7 +2764,7 @@ _kt_jit_loop_hook(PyThreadState *tstate,
             PyMutex_Lock(&g_jit_mutex);
             if (slot) slot->fails++;
             PyMutex_Unlock(&g_jit_mutex);
-            return 1;
+            return _PyErr_Occurred(tstate) ? kt_raise_at(*frame_p, next_instr_p) : 1;
         }
     }
 
@@ -2794,6 +2805,9 @@ _kt_jit_loop_hook(PyThreadState *tstate,
      * THEN drain deferred decrefs so no live object could have been freed mid-iteration! */
     kt_deopt_reconstruct(tstate, frame_p, next_instr_p, sp_p, failed, exit_vals, forced);
     kt_rt_drain_defer();
+    if (_PyErr_Occurred(tstate)) {
+        return kt_raise_at(*frame_p, next_instr_p);
+    }
 
     /* Under -X lucifer_stress=deopt:N, reset counter and skip bridge patching on forced exits */
     if (forced) {
@@ -2806,7 +2820,6 @@ _kt_jit_loop_hook(PyThreadState *tstate,
     if (failed->exit_count == KT_BRIDGE_THRESHOLD &&
         failed->bridge == NULL &&
         failed->owner->bridge_depth < KT_MAX_BRIDGE_DEPTH &&
-        !_PyErr_Occurred(tstate) &&
         tstate->c_tracefunc == NULL && tstate->c_profilefunc == NULL)
     {
         _PyFrame_SetStackPointer(*frame_p, *sp_p);
@@ -2836,5 +2849,5 @@ _kt_jit_loop_hook(PyThreadState *tstate,
         }
     }
 
-    return 1;
+    return _PyErr_Occurred(tstate) ? kt_raise_at(*frame_p, next_instr_p) : 1;
 }

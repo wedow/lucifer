@@ -218,6 +218,19 @@ sv_bool(uint16_t ref)
     return s;
 }
 
+/* The instruction being recorded raised in its own operation (a call or a
+ * __setitem__ that ran for real). Abort and keep the exception: the loop hook
+ * hands it to the interpreter at this instruction, which unwinds from there
+ * as if it had raised it, and never runs it a second time. A virtual
+ * generator's frame is the recorder's own, so there the error is dropped. */
+static int
+rec_raised(Recorder *R)
+{
+    if (R->vgen_active) PyErr_Clear();
+    R->aborted = 1;
+    return -1;
+}
+
 /* ---- Snapshot Capture (Exact Pre-Instruction State for Mid-Trace Deopt) ---- */
 
 static int
@@ -1863,12 +1876,10 @@ rec_step(Recorder *R)
                 uint16_t kref = ensure_obj(R, &k_sv);
                 uint16_t vref = ensure_obj(R, &v_sv);
                 if (PyObject_SetItem(cont_o, key_o, val_o) < 0) {
-                    PyErr_Clear();
                     sf_push(f, v_cr, v_sv);
                     sf_push(f, c_cr, c_sv);
                     sf_push(f, k_cr, k_sv);
-                    R->aborted = 1;
-                    return -1;
+                    return rec_raised(R);
                 }
                 int gi = rec_make_guard(R);
                 uint16_t r = emit_ir(R, IR_SETITEM_OBJ, KT_T_VOID, cref, kref, (uint64_t)vref, gi);
@@ -2916,16 +2927,14 @@ rec_step(Recorder *R)
                         f->pc = next_pc;
                         return 0;
                     }
-                    PyErr_Clear();
                 }
-                /* Could not inline — restore stack before aborting */
+                /* Could not inline, or the call raised — restore stack before aborting */
                 if (unwrapped_method) PyStackRef_CLOSE(s_cr);
                 sf_push(f, c_cr, c_sv);
                 sf_push(f, unwrapped_method ? PyStackRef_NULL : s_cr, unwrapped_method ? sv_null() : s_sv);
                 for (int i = 0; i < oparg; i++) sf_push(f, acrs[i], asvs[i]);
                 if (is_kw) sf_push(f, kwn_cr, sv_null());
-                R->aborted = 1;
-                return -1;
+                return rec_raised(R);
             }
 
             /* 2. Builtin fast paths (non-kw) */
@@ -3468,7 +3477,7 @@ rec_step(Recorder *R)
                      * interpreter's CALL operands in place. */
                     PyObject *a0_arr[1] = { PyStackRef_AsPyObjectBorrow(cf_sp(f)[-1]) };
                     PyObject *ro = PyObject_Vectorcall(callable, a0_arr, 1, NULL);
-                    if (!ro) { PyErr_Clear(); R->aborted = 1; return -1; }
+                    if (!ro) return rec_raised(R);
                     _PyStackRef a0_cr, c_cr; ShadowVal a0_sv, c_sv;
                     sf_pop(f, &a0_cr, &a0_sv);
                     sf_pop(f, NULL, NULL);
@@ -3550,7 +3559,6 @@ rec_step(Recorder *R)
                         f->pc = next_pc;
                         return 0;
                     }
-                    PyErr_Clear();
                     PyStackRef_CLOSE(acrs[0]);
                 }
                 sf_push(f, ffn, sfn);
@@ -3558,8 +3566,7 @@ rec_step(Recorder *R)
                 sf_push(f, fargs, sargs);
                 sf_push(f, fkw, skw);
             }
-            R->aborted = 1;
-            return -1;
+            return rec_raised(R);
         }
 
         case RETURN_VALUE: {
