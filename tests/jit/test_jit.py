@@ -9,6 +9,18 @@ ROOT = Path(__file__).resolve().parents[2]
 
 assert not sys._is_gil_enabled(), "Expected free-threaded build (GIL disabled)"
 
+# A forced exit from a passing loop guard must preserve its condition.
+def factorial_loop(n):
+    r = 1
+    i = 2
+    while i <= n:
+        r *= i
+        i += 1
+    return r
+
+product = factorial_loop(34)
+assert product == 295232799039604140847618609643520000000, product
+
 # 1. Basic unboxed integer loop + overflow + negative ints
 def sum_loop(n):
     s = 0

@@ -27,3 +27,9 @@ make check-jit runs all 193 programs in deopt mode and reports the count honestl
 **2026-12-02T13:21:20Z**
 
 2026-12-02: in work on branch luc-pyda (coordinator's lane); another session should not start it.
+
+**2026-12-02T14:17:48Z**
+
+Fusing a comparison with its branch let the optimizer put the guard failure Boolean in the exit snapshot. Forced exits can happen before the comparison is checked, so they could resume the interpreter with the opposite Boolean. Keep the failure constant for ordinary exits and preserve the real Boolean for forced exits. The factorial regression returned 40320 on the base in deopt:7 and now returns 34!. The JSON import and serialization matched stock in 20 consecutive deopt:7 runs.
+
+The targeted jit-deopt checks for bigint, int_word_edges, jit_loops, jit_caught, jit_calls, json_module, re_errors, and re_specialize all changed from fail to pass. All eight still pass in the plain, jit, and jit-off lanes. The linked import warnings repro with dev mode and the warning filters also changed from fail to pass. The JIT unit suite passed in all four modes. Deleting the snapshot optimization outright added 2.48% instructions to the integer while loop on the test host. The final fix keeps the same emitted while trace apart from addresses, and all four default-JIT instruction-count comparisons were within 0.003% of base. The rest of the kernel and the differential corpus were not run, so the ticket remains open.

@@ -2325,7 +2325,7 @@ find_live_val(const KTGuard *g, uint16_t ref, const int64_t *exit_vals, int64_t 
 }
 
 static _PyStackRef
-materialize_snap_val(const KTGuard *g, const KTSnapEntry *e, const int64_t *exit_vals)
+materialize_snap_val(const KTGuard *g, const KTSnapEntry *e, const int64_t *exit_vals, int forced)
 {
     int64_t v = 0;
     switch (e->kind) {
@@ -2346,6 +2346,9 @@ materialize_snap_val(const KTGuard *g, const KTSnapEntry *e, const int64_t *exit
             find_live_val(g, e->ref, exit_vals, &v);
             return PyStackRef_TagInt((intptr_t)v);
         case KT_SV_IR_BOOL:
+            if (!forced && e->const_obj != NULL) {
+                return e->const_obj == Py_True ? PyStackRef_True : PyStackRef_False;
+            }
             find_live_val(g, e->ref, exit_vals, &v);
             return v ? PyStackRef_True : PyStackRef_False;
         case KT_SV_VIRT_TUPLE2: {
@@ -2502,7 +2505,8 @@ kt_deopt_reconstruct(PyThreadState *tstate,
                      _Py_CODEUNIT **next_instr_p,
                      _PyStackRef **sp_p,
                      KTGuard *g,
-                     const int64_t *exit_vals)
+                     const int64_t *exit_vals,
+                     int forced)
 {
     KTTrace *tr = g->owner;
     _PyInterpreterFrame *root = *frame_p;
@@ -2546,7 +2550,7 @@ kt_deopt_reconstruct(PyThreadState *tstate,
         for (int ei = 0; ei < sf->num_entries; ei++) {
             KTSnapEntry *e = &tr->snap_entries[sf->first_entry + ei];
             if (e->slot < KT_MAX_SLOTS) {
-                tmp[e->slot] = materialize_snap_val(g, e, exit_vals);
+                tmp[e->slot] = materialize_snap_val(g, e, exit_vals, forced);
             }
         }
         if (fi == 0) {
@@ -2784,14 +2788,15 @@ _kt_jit_loop_hook(PyThreadState *tstate,
         return 0;
     }
     tr->exits++;
+    int forced = lu_jit_stress_deopt > 0 && lu_tls_deopt_ctr <= 0;
 
     /* Reconstruct exact CPython Tier-1 frame stack at the failing guard FIRST (INCREFs live objs),
      * THEN drain deferred decrefs so no live object could have been freed mid-iteration! */
-    kt_deopt_reconstruct(tstate, frame_p, next_instr_p, sp_p, failed, exit_vals);
+    kt_deopt_reconstruct(tstate, frame_p, next_instr_p, sp_p, failed, exit_vals, forced);
     kt_rt_drain_defer();
 
     /* Under -X lucifer_stress=deopt:N, reset counter and skip bridge patching on forced exits */
-    if (lu_jit_stress_deopt > 0 && lu_tls_deopt_ctr <= 0) {
+    if (forced) {
         lu_tls_deopt_ctr = lu_jit_stress_deopt;
         return 1;
     }

@@ -261,7 +261,7 @@ typedef struct {
     uint16_t ref2;      /* virt elem 1 */
     uint8_t  subkind1;  /* KT_SV_* for virt elem 0 */
     uint8_t  subkind2;  /* KT_SV_* for virt elem 1 */
-    PyObject *const_obj;
+    PyObject *const_obj; /* for KT_SV_IR_BOOL, optional constant on real guard failure */
 } KTSnapEntry;
 
 typedef struct {

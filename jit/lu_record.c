@@ -3838,7 +3838,7 @@ kt_record_bridge(PyThreadState *tstate,
         for (int ei = 0; ei < sf->num_entries; ei++) {
             KTSnapEntry *e = &parent->snap_entries[sf->first_entry + ei];
             ShadowVal sv = sv_null();
-            if (e->kind == KT_SV_CONST_OBJ && e->const_obj) {
+            if ((e->kind == KT_SV_CONST_OBJ || e->kind == KT_SV_IR_BOOL) && e->const_obj) {
                 if (e->const_obj == Py_True || e->const_obj == Py_False) {
                     sv = sv_bool(emit_const_bool(R, e->const_obj == Py_True));
                     sv.const_obj = e->const_obj;

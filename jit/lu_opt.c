@@ -600,9 +600,12 @@ opt_forward(KTTrace *tr)
                                 for (int ei = 0; ei < sf->num_entries; ei++) {
                                     KTSnapEntry *e = &tr->snap_entries[sf->first_entry + ei];
                                     if (e->kind == KT_SV_IR_BOOL && resolve_ref(st, e->ref) == orig_c) {
-                                        e->kind = KT_SV_CONST_OBJ;
                                         e->const_obj = fail_bool;
-                                        e->ref = KT_REF_NONE;
+                                        /* Only stress can exit before testing the condition. */
+                                        if (lu_jit_stress_deopt <= 0) {
+                                            e->kind = KT_SV_CONST_OBJ;
+                                            e->ref = KT_REF_NONE;
+                                        }
                                     }
                                 }
                             }
