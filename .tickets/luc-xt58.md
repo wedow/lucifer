@@ -1,6 +1,6 @@
 ---
 id: luc-xt58
-status: open
+status: in_progress
 deps: []
 links: []
 created: 2026-12-01T10:15:44Z
@@ -17,3 +17,9 @@ Once warm under -X lucifer_jit=always, int.__repr__(value) in Lib/json/encoder.p
 
 make check-jit reports 193 PASS in always mode; test_descr passes under -X lucifer_jit=always; a test in tests/jit covers an unbound method-descriptor call with explicit self, for both a no-argument and a one-argument method.
 
+
+## Notes
+
+**2026-12-02T13:21:20Z**
+
+2026-12-02: in work on branch luc-xt58 (coordinator's lane); another session should not start it.

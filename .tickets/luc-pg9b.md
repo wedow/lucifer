@@ -1,6 +1,6 @@
 ---
 id: luc-pg9b
-status: open
+status: in_progress
 deps: []
 links: []
 created: 2026-12-01T22:41:33Z
@@ -17,3 +17,9 @@ Every run of 'PYTHONPYCACHEPREFIX=DIR bin/lucifer -X lucifer_jit=always -c "prin
 
 The command above exits 0 on repeated runs and is a test in tests/jit or tests/kernel. A jit-mode floor run of the numpy and PyPI corpora executes tests.
 
+
+## Notes
+
+**2026-12-02T13:21:20Z**
+
+2026-12-02: in work on branch luc-pg9b (coordinator's lane); another session should not start it.

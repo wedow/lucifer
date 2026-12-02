@@ -1,6 +1,6 @@
 ---
 id: luc-pyda
-status: open
+status: in_progress
 deps: []
 links: [luc-tf2q]
 created: 2026-12-01T10:15:44Z
@@ -23,3 +23,7 @@ make check-jit runs all 193 programs in deopt mode and reports the count honestl
 **2026-12-01T12:23:29Z**
 
 2026-12-01: the same import failure makes the Lib/test slice NOTRUN (its probe imports json) and every fuzz case FAIL under deopt:7. bigint prints 40320 where 34! is expected.
+
+**2026-12-02T13:21:20Z**
+
+2026-12-02: in work on branch luc-pyda (coordinator's lane); another session should not start it.

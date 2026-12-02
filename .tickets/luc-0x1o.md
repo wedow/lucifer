@@ -1,6 +1,6 @@
 ---
 id: luc-0x1o
-status: open
+status: in_progress
 deps: []
 links: [luc-bwto]
 created: 2026-12-01T12:23:29Z
@@ -23,3 +23,7 @@ The cause is identified. kernel_stack_depth and the 47 json_diff cases match the
 **2026-12-01T20:44:53Z**
 
 2026-12-01, cause found: jit/lu_emit_x64.c declares 'static _Thread_local KTDeferBuf kt_tls_defer' (512 pointers, 4104 bytes), which raises the interpreter's static TLS from 0x30 to 0x1048 bytes (readelf -lW on both binaries). glibc takes static TLS from the top of every thread's stack, so each thread has about 4 KiB less stack even with -X lucifer_jit=off: deepest json.dumps nesting in a 64 KiB thread is 105 on stock and 85 here, and 1051 against 1031 at 256 KiB. The main thread is unaffected. Configure arguments, pyconfig.h and layout were ruled out. The 47 fuzz json_diff failures are the same thing. Fix: allocate the buffer per thread on the heap or hang it off the thread state. tests/kernel/kernel_stack_depth is the test and is the one failure left in the jit-off lane.
+
+**2026-12-02T13:21:20Z**
+
+2026-12-02: in work on branch luc-0x1o (coordinator's lane); another session should not start it.
