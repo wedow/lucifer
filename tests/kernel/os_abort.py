@@ -5,5 +5,6 @@ import sys
 
 for code in ("import os; print('before', flush=True); os.abort(); print('after')",
              "import atexit, os; atexit.register(os.abort); print('exiting', flush=True); os._exit(3)"):
-    done = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True)
+    done = subprocess.run([sys.executable, *subprocess._args_from_interpreter_flags(), '-c', code],
+                          capture_output=True, text=True)
     print(done.returncode, done.stdout.split())

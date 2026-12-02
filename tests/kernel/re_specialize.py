@@ -89,6 +89,7 @@ for src, flags in %r:
     print([[p.search(s), p.fullmatch(s), p.findall(s), p.split(s)] for s in %r] is not None, end=' ')
 print()
 ''' % (PATTERNS, SUBJECTS)
-child = subprocess.run([sys.executable, '-c', CHILD], capture_output=True, text=True,
+child = subprocess.run([sys.executable, *subprocess._args_from_interpreter_flags(), '-c', CHILD],
+                       capture_output=True, text=True,
                        timeout=600)
 print(child.returncode, child.stdout.count('True'), child.stderr[-2000:])

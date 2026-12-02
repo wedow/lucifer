@@ -115,7 +115,8 @@ os.close(slave)
 import subprocess
 import sys
 master, slave = os.openpty()
-child = subprocess.Popen([sys.executable, '-c', "import readline; readline.parse_and_bind('tab: complete'); "
+child = subprocess.Popen([sys.executable, *subprocess._args_from_interpreter_flags(), '-c',
+                          "import readline; readline.parse_and_bind('tab: complete'); "
                           "readline.set_completer(lambda text, state: [text + 'ped'][state] if state < 1 else None); "
                           "s = input('> '); print('history', readline.get_current_history_length(), repr(s))"],
                          stdin=slave, stdout=slave, stderr=slave)

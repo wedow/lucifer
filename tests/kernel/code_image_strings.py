@@ -14,8 +14,10 @@ print(hash(name) == hash("__init__"), hash("__init__") == hash(object.__init__._
 src = ("import os; print(hash('__init__'), hash('os'), hash('_frozen_importlib'), hash(b'abc'), "
        "hash(('__name__', 1)), hash(frozenset({'a', 'b'})) == hash(frozenset(['b', 'a'])))")
 for seed in ("0", "1", "12345"):
-    out = subprocess.run([sys.executable, "-S", "-c", src], env={"PYTHONHASHSEED": seed},
-                         capture_output=True, text=True)
+    # The child must honor PYTHONHASHSEED even when kernelcheck isolates the parent.
+    out = subprocess.run(
+        [sys.executable, *(arg for arg in subprocess._args_from_interpreter_flags() if arg not in ("-I", "-S")),
+         "-S", "-c", src], env={"PYTHONHASHSEED": seed}, capture_output=True, text=True)
     print(seed, out.stdout.strip(), out.returncode)
 
 x = 3

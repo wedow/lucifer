@@ -1,7 +1,7 @@
 # Stack trampolines for perf (-X perf, sys.activate_stack_trampoline): each Python function that
 # runs gets a py::QUALNAME:FILENAME symbol in /tmp/perf-PID.map, at the address of its own native
-# trampoline; a forked child starts its own map; perf_jit is a backend too. The children run with
-# the default tiers: compiled code inlines callees, which then have no trampoline of their own.
+# trampoline; a forked child starts its own map; perf_jit is a backend too. The children follow
+# the lane under test: compiled code can inline callees, which then have no trampoline of their own.
 import os
 import string
 import subprocess
@@ -13,8 +13,10 @@ def run(source, *flags):
         script = os.path.join(d, "perftest.py")
         with open(script, "w") as f:
             f.write(source)
-        p = subprocess.run([sys.executable, *flags, script], capture_output=True, text=True,
-                           env=dict(os.environ, PYTHON_JIT="0"))
+        # Keep normal startup and honor PYTHON_JIT even when the parent is isolated.
+        p = subprocess.run(
+            [sys.executable, *(arg for arg in subprocess._args_from_interpreter_flags() if arg not in ("-I", "-S")),
+             *flags, script], capture_output=True, text=True, env=dict(os.environ, PYTHON_JIT="0"))
         return script, p
 
 

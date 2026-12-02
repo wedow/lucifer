@@ -71,7 +71,8 @@ t.join()
 results.append(("poll ready", box))
 
 # waitpid waits for the child and returns its status.
-proc = subprocess.Popen([sys.executable, "-I", "-S", "-c", "import time; time.sleep(0.2); raise SystemExit(5)"])
+proc = subprocess.Popen([sys.executable, *subprocess._args_from_interpreter_flags(),
+                         "-I", "-S", "-c", "import time; time.sleep(0.2); raise SystemExit(5)"])
 t, box = in_thread(os.waitpid, proc.pid, 0)
 t.join()
 results.append(("waitpid", os.waitstatus_to_exitcode(box[0][1])))

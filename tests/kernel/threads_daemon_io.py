@@ -16,7 +16,8 @@ print('child done')
 results = []
 for _ in range(10):
     try:
-        child = subprocess.run([sys.executable, '-I', '-S', '-c', CHILD], capture_output=True, timeout=20)
+        child = subprocess.run([sys.executable, *subprocess._args_from_interpreter_flags(), '-I', '-S', '-c', CHILD],
+                               capture_output=True, timeout=20)
         results.append((child.returncode, child.stdout))
     except subprocess.TimeoutExpired:
         results.append('hung')
