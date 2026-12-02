@@ -23,3 +23,7 @@ The command above exits 0 on repeated runs and is a test in tests/jit or tests/k
 **2026-12-02T13:21:20Z**
 
 2026-12-02: in work on branch luc-pg9b (coordinator's lane); another session should not start it.
+
+**2026-12-02T14:28:04Z**
+
+2026-12-02: reviewed. Two follow-ups split out: luc-v7ke (getattr default swallows every exception) and luc-6r3w (generator frames still re-run a raising step).
