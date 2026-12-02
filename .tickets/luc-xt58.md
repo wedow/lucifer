@@ -1,6 +1,6 @@
 ---
 id: luc-xt58
-status: in_progress
+status: closed
 deps: []
 links: []
 created: 2026-12-01T10:15:44Z
@@ -23,3 +23,7 @@ make check-jit reports 193 PASS in always mode; test_descr passes under -X lucif
 **2026-12-02T13:21:20Z**
 
 2026-12-02: in work on branch luc-xt58 (coordinator's lane); another session should not start it.
+
+**2026-12-02T14:19:43Z**
+
+2026-12-02: cause: the recorder looked a name up on the owner's type only; for a class owner that is the metaclass, so int.__repr__(x) found type.__repr__ and pushed the class as self. Fix landed (a class owner ends the recording); test tests/kernel/jit_unbound_descriptors. The differential suite's always mode goes from 159 to 192 of 193; test_descr passes with the JIT forced on. The one remaining failure is a different bug, luc-4sau. Compiling class attribute loads properly is luc-dh3u.
