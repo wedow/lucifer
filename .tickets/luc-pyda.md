@@ -37,3 +37,7 @@ The targeted jit-deopt checks for bigint, int_word_edges, jit_loops, jit_caught,
 **2026-12-02T14:19:43Z**
 
 2026-12-02: first cause fixed and landed: the optimizer stored a fused comparison guard's failure value in its exit snapshot, and a forced exit leaves before the comparison, so the interpreter resumed with the opposite truth value. Forced exits now rebuild the real value; the normal path is unchanged (instruction counts equal on four loop programs). bigint, int_word_edges, jit_loops, jit_caught, jit_calls, json_module, re_errors and re_specialize now pass in jit-deopt, and import json works. Still open: the rest of the jit-deopt lane has not been re-run.
+
+**2026-12-02T17:10:31Z**
+
+2026-12-02: after the first fix the jit-deopt kernel lane fails 18 programs where the jit lane fails 17; only iter_fast_paths, threads_delegation and threads_kill_under_calls fail under forced deopt alone, and the differential suite runs and passes all 193 programs under forced deopt.
