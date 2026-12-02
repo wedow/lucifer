@@ -83,6 +83,8 @@ typedef struct {
     int            snap_pc;
     int            snap_sp;
     ShadowVal      snap_slots[KT_MAX_SLOTS];
+    /* Bridge: the IR ref loading each of the parent guard's exit values */
+    uint16_t       live_map[KT_MAX_IR];
     /* Pure virtual generator stepping state (non-escaping <genexpr>) */
     int               vgen_active;
     int               vgen_depth;
@@ -3828,7 +3830,7 @@ static uint16_t
 map_live_ref(const KTGuard *tg, const uint16_t *live_map, uint16_t orig)
 {
     for (int k = 0; k < tg->n_live; k++) {
-        if (tg->live_refs[k] == orig) return live_map[k];
+        if (tg->live[k].ref == orig) return live_map[k];
     }
     return KT_REF_NONE;
 }
@@ -3873,9 +3875,9 @@ kt_record_bridge(PyThreadState *tstate,
     R->depth = nframes - 1;
 
     /* Load live inputs transferred in exit_vals[0..n_live-1] */
-    uint16_t live_map[64];
+    uint16_t *live_map = R->live_map;
     for (int k = 0; k < trigger_guard->n_live; k++) {
-        uint16_t orig_ref = trigger_guard->live_refs[k];
+        uint16_t orig_ref = trigger_guard->live[k].ref;
         uint8_t orig_type = parent->ir[orig_ref].type;
         live_map[k] = emit_ir(R, IR_LOAD_EXIT_VAL, orig_type, KT_REF_NONE, KT_REF_NONE, (uint64_t)k, -1);
     }

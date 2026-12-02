@@ -283,24 +283,30 @@ typedef struct {
 
 typedef struct KTTrace KTTrace;
 
+/* A value a guard's exit saves to exit_vals[], with what was proven about it there */
+typedef struct {
+    uint16_t      ref;           /* IR ref */
+    uint8_t       inline_valid;
+    PyTypeObject *type;
+    PyObject     *obj;
+} KTLive;
+
 typedef struct {
     KTSnap    snap;
     uint32_t  exit_count;
     uint16_t  ir_idx;
-    uint16_t  n_live;       /* number of live IR refs saved to exit_vals[] */
-    uint16_t  live_refs[64];/* IR refs whose runtime values are saved in exit_vals[0..n_live-1] */
-    PyTypeObject *live_type[64];
-    PyObject     *live_obj[64];
-    uint8_t   live_inline_valid[64];
+    uint16_t  n_live;       /* live[0..n_live-1] are saved to exit_vals[0..n_live-1], */
+    uint16_t  cap_live;     /* one per distinct IR ref, so n_live <= KT_MAX_IR */
+    KTLive   *live;
     uint64_t  parent_global_epoch;
     PyTypeObject *parent_tp[16];
     uint32_t  parent_tp_ver[16];
     uint8_t   n_parent_tp;
     uint8_t   n_parent_heap;
     uint8_t   parent_heap_kind[32];
-    uint8_t   parent_heap_obj_k[32];
+    uint16_t  parent_heap_obj_k[32];
     int16_t   parent_heap_off[32];
-    int8_t    parent_heap_val_k[32];  /* live_refs index, or -1 if const_obj */
+    int16_t   parent_heap_val_k[32];  /* live index, or -1 if const_obj */
     PyObject *parent_heap_const[32];
     uint8_t  *patch_addr;   /* address of 4-byte rel32 jump displacement in cold stub */
     uint8_t  *jcc_addrs[8]; /* direct guard jcc rel32 addresses to patch straight to bridge */
@@ -384,7 +390,7 @@ KTTrace *kt_record_bridge(PyThreadState *tstate,
                           _PyStackRef **sp_p,
                           KTGuard *trigger_guard);
 
-void kt_optimize_trace(KTTrace *tr);
+int kt_optimize_trace(KTTrace *tr);
 int  kt_emit_x64(KTTrace *tr);
 void kt_patch_guard_bridge(KTGuard *g, KTTrace *bridge);
 void kt_free_trace(KTTrace *tr);

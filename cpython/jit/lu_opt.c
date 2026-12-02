@@ -276,6 +276,17 @@ rewrite_snapshot_refs(KTTrace *tr, const KTOptState *st)
 
 /* ---- Pass 1: Forward Optimization ---- */
 
+/* The bridge IR that loads exit value k of its parent guard, or KT_REF_NONE:
+ * a bridge starts with those loads. */
+static uint16_t
+exit_val_ir(const KTTrace *tr, int k)
+{
+    for (int i = 0; i < tr->n_ir && tr->ir[i].op == IR_LOAD_EXIT_VAL; i++) {
+        if (tr->ir[i].aux == (uint64_t)k) return (uint16_t)i;
+    }
+    return KT_REF_NONE;
+}
+
 static void
 opt_forward(KTTrace *tr)
 {
@@ -302,15 +313,10 @@ opt_forward(KTTrace *tr)
             st->checked_tp_ver[st->n_checked_tp] = pg->parent_tp_ver[k];
             st->n_checked_tp++;
         }
-        uint16_t exit_to_ir[64];
-        for (int k = 0; k < 64; k++) exit_to_ir[k] = KT_REF_NONE;
-        for (int i = 0; i < tr->n_ir && tr->ir[i].op == IR_LOAD_EXIT_VAL; i++) {
-            if (tr->ir[i].aux < 64) exit_to_ir[tr->ir[i].aux] = (uint16_t)i;
-        }
         for (int k = 0; k < pg->n_parent_heap; k++) {
-            uint16_t oref = exit_to_ir[pg->parent_heap_obj_k[k]];
+            uint16_t oref = exit_val_ir(tr, pg->parent_heap_obj_k[k]);
             if (oref == KT_REF_NONE) continue;
-            uint16_t vref = (pg->parent_heap_val_k[k] >= 0) ? exit_to_ir[pg->parent_heap_val_k[k]] : KT_REF_NONE;
+            uint16_t vref = (pg->parent_heap_val_k[k] >= 0) ? exit_val_ir(tr, pg->parent_heap_val_k[k]) : KT_REF_NONE;
             PyObject *vc = pg->parent_heap_const[k];
             if (vref != KT_REF_NONE || vc != NULL) {
                 heap_put(hc, &nhc, pg->parent_heap_kind[k], oref, pg->parent_heap_off[k], vref, vc);
@@ -343,15 +349,15 @@ opt_forward(KTTrace *tr)
 
         switch (ins->op) {
             case IR_LOAD_EXIT_VAL: {
-                if (tr->is_bridge && tr->parent_guard != NULL && ins->aux < 64) {
-                    KTGuard *pg = tr->parent_guard;
-                    if (pg->live_type[ins->aux] != NULL) {
-                        st->known_type[i] = pg->live_type[ins->aux];
+                if (tr->is_bridge && tr->parent_guard != NULL && ins->aux < tr->parent_guard->n_live) {
+                    const KTLive *lv = &tr->parent_guard->live[ins->aux];
+                    if (lv->type != NULL) {
+                        st->known_type[i] = lv->type;
                     }
-                    if (pg->live_obj[ins->aux] != NULL) {
-                        st->known_obj[i] = pg->live_obj[ins->aux];
+                    if (lv->obj != NULL) {
+                        st->known_obj[i] = lv->obj;
                     }
-                    if (pg->live_inline_valid[ins->aux]) {
+                    if (lv->inline_valid) {
                         st->known_inline_valid[i] = 1;
                     }
                 }
@@ -848,19 +854,28 @@ opt_forward(KTTrace *tr)
 
 /* ---- Pass 2: Dead Code Elimination & Snapshot Live-Ref Collection ---- */
 
-static void
-add_live(KTGuard *g, uint16_t ref)
+/* Mark ref used and saved at g's exit. Each IR ref is saved once, so the list
+ * never outgrows the trace: n_live <= n_ir <= KT_MAX_IR. */
+static int
+keep_live(KTTrace *tr, KTGuard *g, uint8_t *used, uint16_t ref)
 {
-    if (ref == KT_REF_NONE) return;
+    if (ref >= tr->n_ir) return 0;
+    used[ref] = 1;
     for (int i = 0; i < g->n_live; i++) {
-        if (g->live_refs[i] == ref) return;
+        if (g->live[i].ref == ref) return 0;
     }
-    if (g->n_live < 64) {
-        g->live_refs[g->n_live++] = ref;
+    if (g->n_live == g->cap_live) {
+        int nc = g->cap_live ? g->cap_live * 2 : 16;
+        KTLive *np = (KTLive *)PyMem_Realloc(g->live, (size_t)nc * sizeof(KTLive));
+        if (!np) return -1;
+        g->live = np;
+        g->cap_live = (uint16_t)nc;
     }
+    g->live[g->n_live++] = (KTLive){ .ref = ref };
+    return 0;
 }
 
-static void
+static int
 opt_dce_and_liveness(KTTrace *tr)
 {
     uint8_t used[KT_MAX_IR];
@@ -877,10 +892,7 @@ opt_dce_and_liveness(KTTrace *tr)
         /* Frame functions first: deoptimization has no other way to find them */
         for (int fi = 0; fi < g->snap.nframes; fi++) {
             KTSnapFrame *sf = &tr->snap_frames[g->snap.first_frame + fi];
-            if (sf->func_ref != KT_REF_NONE) {
-                add_live(g, sf->func_ref);
-                if (sf->func_ref < tr->n_ir) used[sf->func_ref] = 1;
-            }
+            if (keep_live(tr, g, used, sf->func_ref)) return -1;
         }
         for (int fi = 0; fi < g->snap.nframes; fi++) {
             KTSnapFrame *sf = &tr->snap_frames[g->snap.first_frame + fi];
@@ -888,38 +900,31 @@ opt_dce_and_liveness(KTTrace *tr)
                 KTSnapEntry *e = &tr->snap_entries[sf->first_entry + ei];
                 if (e->kind == KT_SV_IR_OBJ || e->kind == KT_SV_IR_INT ||
                     e->kind == KT_SV_IR_TAGINT || e->kind == KT_SV_IR_BOOL) {
-                    add_live(g, e->ref);
-                    if (e->ref < tr->n_ir) used[e->ref] = 1;
+                    if (keep_live(tr, g, used, e->ref)) return -1;
                 }
                 else if (e->kind == KT_SV_VIRT_RANGE || e->kind == KT_SV_VIRT_RANGEITER ||
                          e->kind == KT_SV_VIRT_REVLIST || e->kind == KT_SV_VIRT_LISTITER) {
-                    add_live(g, e->ref);
-                    if (e->ref < tr->n_ir) used[e->ref] = 1;
-                    add_live(g, e->ref2);
-                    if (e->ref2 < tr->n_ir) used[e->ref2] = 1;
+                    if (keep_live(tr, g, used, e->ref)) return -1;
+                    if (keep_live(tr, g, used, e->ref2)) return -1;
                 }
                 else if (e->kind == KT_SV_VIRT_TUPLE1) {
-                    add_live(g, e->ref);
-                    if (e->ref < tr->n_ir) used[e->ref] = 1;
+                    if (keep_live(tr, g, used, e->ref)) return -1;
                 }
                 else if (e->kind == KT_SV_VIRT_CHAIN1 || e->kind == KT_SV_VIRT_GEN1) {
                     if (e->ref != KT_REF_NONE &&
                         (e->subkind1 == KT_SV_IR_OBJ || e->subkind1 == KT_SV_IR_INT ||
                          e->subkind1 == KT_SV_IR_BOOL)) {
-                        add_live(g, e->ref);
-                        if (e->ref < tr->n_ir) used[e->ref] = 1;
+                        if (keep_live(tr, g, used, e->ref)) return -1;
                     }
                 }
                 else if (e->kind == KT_SV_VIRT_TUPLE2) {
                     if (e->subkind1 == KT_SV_IR_OBJ || e->subkind1 == KT_SV_IR_INT ||
                         e->subkind1 == KT_SV_IR_BOOL) {
-                        add_live(g, e->ref);
-                        if (e->ref < tr->n_ir) used[e->ref] = 1;
+                        if (keep_live(tr, g, used, e->ref)) return -1;
                     }
                     if (e->subkind2 == KT_SV_IR_OBJ || e->subkind2 == KT_SV_IR_INT ||
                         e->subkind2 == KT_SV_IR_BOOL) {
-                        add_live(g, e->ref2);
-                        if (e->ref2 < tr->n_ir) used[e->ref2] = 1;
+                        if (keep_live(tr, g, used, e->ref2)) return -1;
                     }
                 }
             }
@@ -949,6 +954,7 @@ opt_dce_and_liveness(KTTrace *tr)
             used[ins->aux] = 1;
         }
     }
+    return 0;
 }
 
 /* ---- Pass 2.5: Record Proven Type / Inline / Epoch Facts Onto Each Guard For Child Bridges ---- */
@@ -983,15 +989,10 @@ opt_record_guard_facts(KTTrace *tr)
             cver[n_ctp] = pg->parent_tp_ver[k];
             n_ctp++;
         }
-        uint16_t exit_to_ir[64];
-        for (int k = 0; k < 64; k++) exit_to_ir[k] = KT_REF_NONE;
-        for (int i = 0; i < tr->n_ir && tr->ir[i].op == IR_LOAD_EXIT_VAL; i++) {
-            if (tr->ir[i].aux < 64) exit_to_ir[tr->ir[i].aux] = (uint16_t)i;
-        }
         for (int k = 0; k < pg->n_parent_heap; k++) {
-            uint16_t oref = exit_to_ir[pg->parent_heap_obj_k[k]];
+            uint16_t oref = exit_val_ir(tr, pg->parent_heap_obj_k[k]);
             if (oref == KT_REF_NONE) continue;
-            uint16_t vref = (pg->parent_heap_val_k[k] >= 0) ? exit_to_ir[pg->parent_heap_val_k[k]] : KT_REF_NONE;
+            uint16_t vref = (pg->parent_heap_val_k[k] >= 0) ? exit_val_ir(tr, pg->parent_heap_val_k[k]) : KT_REF_NONE;
             PyObject *vc = pg->parent_heap_const[k];
             if (vref != KT_REF_NONE || vc != NULL) {
                 heap_put(hc, &nhc, pg->parent_heap_kind[k], oref, pg->parent_heap_off[k], vref, vc);
@@ -1021,18 +1022,18 @@ opt_record_guard_facts(KTTrace *tr)
                 g->parent_tp_ver[k] = cver[k];
             }
             for (int k = 0; k < g->n_live; k++) {
-                uint16_t r = g->live_refs[k];
-                g->live_type[k] = (r < tr->n_ir) ? kt[r] : NULL;
-                g->live_obj[k] = (r < tr->n_ir) ? ko[r] : NULL;
-                g->live_inline_valid[k] = (r < tr->n_ir) ? kiv[r] : 0;
+                uint16_t r = g->live[k].ref;
+                g->live[k].type = kt[r];
+                g->live[k].obj = ko[r];
+                g->live[k].inline_valid = kiv[r];
             }
             g->n_parent_heap = 0;
             for (int h = 0; h < nhc && g->n_parent_heap < 32; h++) {
                 if (hc[h].kind != 1 && hc[h].kind != 2) continue;
                 int ok = -1, vk = -1;
                 for (int k = 0; k < g->n_live; k++) {
-                    if (g->live_refs[k] == hc[h].obj_ref) ok = k;
-                    if (hc[h].val_ref != KT_REF_NONE && g->live_refs[k] == hc[h].val_ref) vk = k;
+                    if (g->live[k].ref == hc[h].obj_ref) ok = k;
+                    if (hc[h].val_ref != KT_REF_NONE && g->live[k].ref == hc[h].val_ref) vk = k;
                 }
                 if (ok < 0) continue;
                 PyObject *vc = hc[h].val_const;
@@ -1040,9 +1041,9 @@ opt_record_guard_facts(KTTrace *tr)
                 if (vk < 0 && vc == NULL) continue;
                 int slot = g->n_parent_heap++;
                 g->parent_heap_kind[slot] = hc[h].kind;
-                g->parent_heap_obj_k[slot] = (uint8_t)ok;
+                g->parent_heap_obj_k[slot] = (uint16_t)ok;
                 g->parent_heap_off[slot] = (int16_t)hc[h].offset;
-                g->parent_heap_val_k[slot] = (int8_t)vk;
+                g->parent_heap_val_k[slot] = (int16_t)vk;
                 g->parent_heap_const[slot] = vc;
             }
         }
@@ -1050,10 +1051,11 @@ opt_record_guard_facts(KTTrace *tr)
         /* Update post-conditions after ins succeeds */
         switch (ins->op) {
             case IR_LOAD_EXIT_VAL:
-                if (tr->is_bridge && tr->parent_guard != NULL && ins->aux < 64) {
-                    kt[i] = tr->parent_guard->live_type[ins->aux];
-                    ko[i] = tr->parent_guard->live_obj[ins->aux];
-                    kiv[i] = tr->parent_guard->live_inline_valid[ins->aux];
+                if (tr->is_bridge && tr->parent_guard != NULL && ins->aux < tr->parent_guard->n_live) {
+                    const KTLive *lv = &tr->parent_guard->live[ins->aux];
+                    kt[i] = lv->type;
+                    ko[i] = lv->obj;
+                    kiv[i] = lv->inline_valid;
                 }
                 break;
             case IR_CONST_OBJ:
@@ -1190,7 +1192,7 @@ opt_regalloc(KTTrace *tr)
         if (ins->guard_idx >= 0 && ins->guard_idx < tr->n_guards) {
             KTGuard *g = &tr->guards[ins->guard_idx];
             for (int k = 0; k < g->n_live; k++) {
-                uint16_t r = g->live_refs[k];
+                uint16_t r = g->live[k].ref;
                 if (r < tr->n_ir && i > last_use[r]) {
                     last_use[r] = i;
                 }
@@ -1232,7 +1234,7 @@ opt_regalloc(KTTrace *tr)
         for (int i = 0; i < start_ir; i++) {
             KTIR *ins = &tr->ir[i];
             if ((ins->flags & KT_IR_DEAD) || last_use[i] < i || ins->aux >= pg->n_live) continue;
-            uint16_t pref = pg->live_refs[ins->aux];
+            uint16_t pref = pg->live[ins->aux].ref;
             if (pref >= parent->n_ir) continue;
             int preg = parent->ir[pref].reg;
             if (preg >= 0 && preg < 16 && reg_owner[preg] < 0) {
@@ -1265,7 +1267,7 @@ opt_regalloc(KTTrace *tr)
             } else {
                 int sp = -1;
                 if (ins->aux < pg->n_live) {
-                    uint16_t pref = pg->live_refs[ins->aux];
+                    uint16_t pref = pg->live[ins->aux].ref;
                     if (pref < parent->n_ir) {
                         int psp = parent->ir[pref].spill;
                         if (psp >= 0 && psp < 240 && spill_owner[psp] < 0) {
@@ -1352,11 +1354,12 @@ opt_regalloc(KTTrace *tr)
     tr->n_spills = next_spill;
 }
 
-void
+int
 kt_optimize_trace(KTTrace *tr)
 {
     opt_forward(tr);
-    opt_dce_and_liveness(tr);
+    if (opt_dce_and_liveness(tr) < 0) return -1;
     opt_record_guard_facts(tr);
     opt_regalloc(tr);
+    return 0;
 }

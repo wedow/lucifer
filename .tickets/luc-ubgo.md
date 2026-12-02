@@ -1,6 +1,6 @@
 ---
 id: luc-ubgo
-status: in_progress
+status: closed
 deps: []
 links: []
 created: 2026-12-02T17:26:55Z
@@ -23,3 +23,7 @@ A test with more than 64 values live across a guard matches stock under forced d
 **2026-12-02T17:46:34Z**
 
 2026-12-02: in work (coordinator's lane); another session should not start it.
+
+**2026-12-02T18:18:37Z**
+
+Cause: the optimizer kept at most 64 live values per guard and silently ignored the rest, so an exit rebuilt the dropped locals as unbound. Reproduced with 64 or more int locals live across a loop's guards (UnboundLocalError on the 64th local in the jit lane, wrong values under forced deopt). Fix: a guard's live list grows on demand (one entry per IR ref, so never more than the trace's IR); the exit buffer is per thread and sized by the IR limit; bridge-side tables (parallel moves, exit-value lookup, recorder live map) are sized to match, and the bridge parallel move no longer drops moves past 64. Deopt now releases the root frame's old values after reading every exit value, since a release can run Python code that enters compiled code on the same thread. Test: tests/kernel/jit_wide_live.py.

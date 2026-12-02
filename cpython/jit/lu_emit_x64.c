@@ -933,6 +933,14 @@ static void e_patch_rel32(Emit *e, size_t disp_pos, size_t target_pos) {
 #define KT_OFF_DEFER_PTR (-64)
 #define KT_OFF_TID       (-72)
 
+/* exit_vals[]: a guard's live values from index 0 (at most one per IR ref),
+ * then three words the entry passes in. Per thread: an exit's values are read
+ * before any other trace can run on the thread. */
+#define KT_EV_DEFER_PTR  KT_MAX_IR
+#define KT_EV_TID        (KT_MAX_IR + 1)
+#define KT_EV_STRESS_CTR (KT_MAX_IR + 2)
+static _Thread_local int64_t kt_tls_exit_vals[KT_MAX_IR + 3];
+
 static inline int32_t spill_off(int slot) {
     return -80 - slot * 8;
 }
@@ -1052,14 +1060,15 @@ emit_bridge_parallel_move(Emit *e, const KTTrace *tr)
 {
     KTGuard *pg = tr->parent_guard;
     KTTrace *parent = pg->owner;
-    BridgeMove mv[64];
+    BridgeMove *mv = (BridgeMove *)PyMem_Malloc(((size_t)pg->n_live + 1) * sizeof(BridgeMove));
     int nmv = 0;
+    if (!mv) { e->oom = 1; return; }
 
     for (int i = 0; i < tr->n_ir && tr->ir[i].op == IR_LOAD_EXIT_VAL; i++) {
         const KTIR *ins = &tr->ir[i];
         if ((ins->flags & KT_IR_DEAD) || (ins->reg < 0 && ins->spill < 0)) continue;
         if (ins->aux >= pg->n_live) continue;
-        uint16_t pref = pg->live_refs[ins->aux];
+        uint16_t pref = pg->live[ins->aux].ref;
         if (pref >= parent->n_ir) continue;
         const KTIR *pins = &parent->ir[pref];
         BridgeMove m;
@@ -1079,7 +1088,7 @@ emit_bridge_parallel_move(Emit *e, const KTTrace *tr)
             m.dkind = 2; m.dval = ins->spill;
         }
         if (m.skind != 3 && bm_loc_eq(m.skind, m.sval, m.dkind, m.dval)) continue;
-        if (nmv < 64) mv[nmv++] = m;
+        mv[nmv++] = m;
     }
 
     while (nmv > 0) {
@@ -1111,6 +1120,7 @@ emit_bridge_parallel_move(Emit *e, const KTTrace *tr)
             }
         }
     }
+    PyMem_Free(mv);
 }
 
 /* ---- Main Trace Emitter ---- */
@@ -1174,9 +1184,9 @@ kt_emit_x64(KTTrace *tr)
         e_mov_mr64(e, RBP, KT_OFF_TSTATE, RDI);   /* [RBP - 48] = tstate */
         e_mov_rr(e, R13, RSI);                    /* R13 = root_frame */
         e_mov_mr64(e, RBP, KT_OFF_EXITVALS, RDX); /* [RBP - 56] = exit_vals */
-        e_mov_rm64(e, RAX, RDX, 64 * 8);
+        e_mov_rm64(e, RAX, RDX, KT_EV_DEFER_PTR * 8);
         e_mov_mr64(e, RBP, KT_OFF_DEFER_PTR, RAX);/* [RBP - 64] = &kt_tls_defer.n */
-        e_mov_rm64(e, RAX, RDX, 65 * 8);
+        e_mov_rm64(e, RAX, RDX, KT_EV_TID * 8);
         e_mov_mr64(e, RBP, KT_OFF_TID, RAX);      /* [RBP - 72] = cur_tid */
     } else if (direct_bridge) {
         /* Direct guard->bridge jump: shuffle parent regs/spills straight to bridge locs! */
@@ -1241,7 +1251,7 @@ kt_emit_x64(KTTrace *tr)
             ins->op >= IR_GUARD_TYPE && ins->op <= IR_GUARD_INT_NE &&
             ins->guard_idx >= 0) {
             e_mov_rm64(e, RAX, RBP, KT_OFF_EXITVALS);
-            e_mov_rm64(e, RCX, RAX, 66 * 8);
+            e_mov_rm64(e, RCX, RAX, KT_EV_STRESS_CTR * 8);
             e_mov_rm64(e, RAX, RCX, 0);
             e_sub_ri(e, RAX, 1);
             e_mov_mr64(e, RCX, 0, RAX);
@@ -2238,7 +2248,7 @@ kt_emit_x64(KTTrace *tr)
         if (g->n_live > 0) {
             e_mov_rm64(ec, RCX, RBP, KT_OFF_EXITVALS);
             for (int k = 0; k < g->n_live; k++) {
-                int r = get_val_reg(ec, tr, g->live_refs[k], RAX);
+                int r = get_val_reg(ec, tr, g->live[k].ref, RAX);
                 e_mov_mr64(ec, RCX, k * 8, r);
             }
         }
@@ -2380,7 +2390,7 @@ static int
 find_live_val(const KTGuard *g, uint16_t ref, const int64_t *exit_vals, int64_t *out)
 {
     for (int i = 0; i < g->n_live; i++) {
-        if (g->live_refs[i] == ref) {
+        if (g->live[i].ref == ref) {
             *out = exit_vals[i];
             return 1;
         }
@@ -2575,6 +2585,14 @@ kt_deopt_reconstruct(PyThreadState *tstate,
     KTTrace *tr = g->owner;
     _PyInterpreterFrame *root = *frame_p;
     _PyInterpreterFrame *cur = root;
+    /* The root's old values are released last: releasing one can run Python
+     * code, which can enter compiled code and overwrite exit_vals. */
+    _PyStackRef old[KT_MAX_SLOTS];
+    int n_old = (int)(*sp_p - root->localsplus);
+    for (int s = 0; s < n_old; s++) {
+        old[s] = root->localsplus[s];
+        root->localsplus[s] = PyStackRef_NULL;
+    }
 
     for (int fi = 0; fi < g->snap.nframes; fi++) {
         KTSnapFrame *sf = &tr->snap_frames[g->snap.first_frame + fi];
@@ -2617,14 +2635,6 @@ kt_deopt_reconstruct(PyThreadState *tstate,
                 tmp[e->slot] = materialize_snap_val(g, e, exit_vals, forced);
             }
         }
-        if (fi == 0) {
-            /* Clear old root stack slots beyond new stack depth, update slots */
-            int old_top = (int)(*sp_p - cur->localsplus);
-            for (int s = 0; s < old_top; s++) {
-                PyStackRef_XCLOSE(cur->localsplus[s]);
-                cur->localsplus[s] = PyStackRef_NULL;
-            }
-        }
         for (int s = 0; s < total && s < KT_MAX_SLOTS; s++) {
             cur->localsplus[s] = tmp[s];
         }
@@ -2644,6 +2654,9 @@ kt_deopt_reconstruct(PyThreadState *tstate,
     *frame_p = cur;
     *next_instr_p = cur->instr_ptr;
     *sp_p = cur->stackpointer;
+    for (int s = 0; s < n_old; s++) {
+        PyStackRef_XCLOSE(old[s]);
+    }
 }
 
 /* ---- Trace Table (Keyed by (PyCodeObject*, pc), Thread-Safe) ---- */
@@ -2730,6 +2743,7 @@ kt_free_trace(KTTrace *tr)
 {
     if (!tr) return;
     if (tr->ir) PyMem_Free(tr->ir);
+    for (int gi = 0; gi < tr->n_guards; gi++) PyMem_Free(tr->guards[gi].live);
     if (tr->guards) PyMem_Free(tr->guards);
     if (tr->snap_frames) PyMem_Free(tr->snap_frames);
     if (tr->snap_entries) PyMem_Free(tr->snap_entries);
@@ -2789,8 +2803,7 @@ _kt_jit_loop_hook(PyThreadState *tstate,
         _PyFrame_SetStackPointer(frame, *sp_p);
         tr = kt_record_root(tstate, frame_p, next_instr_p, sp_p, code, loop_pc);
         if (tr != NULL) {
-            kt_optimize_trace(tr);
-            if (kt_emit_x64(tr) == 0) {
+            if (kt_optimize_trace(tr) == 0 && kt_emit_x64(tr) == 0) {
                 static int kt_dbg = -1;
                 if (kt_dbg < 0) kt_dbg = (getenv("KT_DEBUG") != NULL);
                 if (kt_dbg) {
@@ -2846,13 +2859,13 @@ _kt_jit_loop_hook(PyThreadState *tstate,
     }
 
     /* Enter compiled trace-tree machine code! */
-    int64_t exit_vals[67];
-    exit_vals[64] = (int64_t)(uintptr_t)&kt_tls_defer.n;
-    exit_vals[65] = (int64_t)_Py_ThreadId();
+    int64_t *exit_vals = kt_tls_exit_vals;
+    exit_vals[KT_EV_DEFER_PTR] = (int64_t)(uintptr_t)&kt_tls_defer.n;
+    exit_vals[KT_EV_TID] = (int64_t)_Py_ThreadId();
     if (lu_jit_stress_deopt > 0 && lu_tls_deopt_ctr <= 0) {
         lu_tls_deopt_ctr = lu_jit_stress_deopt;
     }
-    exit_vals[66] = (int64_t)(uintptr_t)&lu_tls_deopt_ctr;
+    exit_vals[KT_EV_STRESS_CTR] = (int64_t)(uintptr_t)&lu_tls_deopt_ctr;
     tr->entries++;
     int prev_in_trace = kt_in_trace;
     kt_in_trace = 1;
@@ -2895,8 +2908,7 @@ _kt_jit_loop_hook(PyThreadState *tstate,
         _PyFrame_SetStackPointer(*frame_p, *sp_p);
         KTTrace *bridge = kt_record_bridge(tstate, frame_p, next_instr_p, sp_p, failed);
         if (bridge != NULL) {
-            kt_optimize_trace(bridge);
-            if (kt_emit_x64(bridge) == 0) {
+            if (kt_optimize_trace(bridge) == 0 && kt_emit_x64(bridge) == 0) {
                 static int kt_dbg_b = -1;
                 if (kt_dbg_b < 0) kt_dbg_b = (getenv("KT_DEBUG") != NULL);
                 if (kt_dbg_b) {
