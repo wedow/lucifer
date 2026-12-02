@@ -13,6 +13,7 @@
 #include "pycore_unicodeobject.h"
 #include "pycore_range.h"
 #include "pycore_list.h"
+#include <pthread.h>
 #include <errno.h>
 #include <limits.h>
 #include <sys/mman.h>
@@ -934,12 +935,40 @@ static void e_patch_rel32(Emit *e, size_t disp_pos, size_t target_pos) {
 #define KT_OFF_TID       (-72)
 
 /* exit_vals[]: a guard's live values from index 0 (at most one per IR ref),
- * then three words the entry passes in. Per thread: an exit's values are read
- * before any other trace can run on the thread. */
+ * then three words the entry passes in. One per thread: an exit's values are
+ * read before any other trace can run on the thread. */
 #define KT_EV_DEFER_PTR  KT_MAX_IR
 #define KT_EV_TID        (KT_MAX_IR + 1)
 #define KT_EV_STRESS_CTR (KT_MAX_IR + 2)
-static _Thread_local int64_t kt_tls_exit_vals[KT_MAX_IR + 3];
+
+/* The thread's exit_vals, made the first time it enters compiled code and freed
+ * when it exits; NULL if it cannot be made. Static TLS would take its size out
+ * of every thread's stack. */
+static pthread_key_t kt_exit_vals_key;
+static int kt_exit_vals_key_ok;
+static pthread_once_t kt_exit_vals_once = PTHREAD_ONCE_INIT;
+
+static void
+kt_exit_vals_key_create(void)
+{
+    kt_exit_vals_key_ok = pthread_key_create(&kt_exit_vals_key, free) == 0;
+}
+
+static int64_t *
+kt_thread_exit_vals(void)
+{
+    pthread_once(&kt_exit_vals_once, kt_exit_vals_key_create);
+    if (!kt_exit_vals_key_ok) return NULL;
+    int64_t *ev = (int64_t *)pthread_getspecific(kt_exit_vals_key);
+    if (ev == NULL) {
+        ev = (int64_t *)malloc((KT_MAX_IR + 3) * sizeof(int64_t));
+        if (ev != NULL && pthread_setspecific(kt_exit_vals_key, ev) != 0) {
+            free(ev);
+            ev = NULL;
+        }
+    }
+    return ev;
+}
 
 static inline int32_t spill_off(int slot) {
     return -80 - slot * 8;
@@ -2493,8 +2522,9 @@ materialize_snap_val(const KTGuard *g, const KTSnapEntry *e, const int64_t *exit
             find_live_val(g, e->ref, exit_vals, &lv);
             find_live_val(g, e->ref2, exit_vals, &idx);
             PyObject *seq = (PyObject *)(uintptr_t)lv;
-            if (!seq) return PyStackRef_NULL;
-            PyObject *it = PyObject_GetIter(seq);
+            if (!seq || !PyList_Check(seq)) return PyStackRef_NULL;
+            /* A list's own iterator, as recorded: never a subclass's Python __iter__ */
+            PyObject *it = PyList_Type.tp_iter(seq);
             if (!it) return PyStackRef_NULL;
             for (Py_ssize_t k = 0; k < (Py_ssize_t)idx; k++) {
                 PyObject *tmp = PyIter_Next(it);
@@ -2859,7 +2889,10 @@ _kt_jit_loop_hook(PyThreadState *tstate,
     }
 
     /* Enter compiled trace-tree machine code! */
-    int64_t *exit_vals = kt_tls_exit_vals;
+    int64_t *exit_vals = kt_thread_exit_vals();
+    if (exit_vals == NULL) {
+        return 0;
+    }
     exit_vals[KT_EV_DEFER_PTR] = (int64_t)(uintptr_t)&kt_tls_defer.n;
     exit_vals[KT_EV_TID] = (int64_t)_Py_ThreadId();
     if (lu_jit_stress_deopt > 0 && lu_tls_deopt_ctr <= 0) {
