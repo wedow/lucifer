@@ -389,10 +389,10 @@ int  kt_emit_x64(KTTrace *tr);
 void kt_patch_guard_bridge(KTGuard *g, KTTrace *bridge);
 void kt_free_trace(KTTrace *tr);
 
-/* Runtime JIT configuration (-X lucifer_jit=off|on|always, -X lucifer_stress=deopt:N) */
+/* Runtime JIT configuration (-X lucifer_jit=off|on|always, -X lucifer_stress=deopt[:N]) */
 PyAPI_DATA(uint16_t) lu_jit_threshold;
 extern int      lu_jit_stress_deopt;
-void _lu_jit_init_config(const PyConfig *config);
+PyStatus _lu_jit_init_config(const PyConfig *config);
 
 /* Global dict / type / function watcher epoch */
 extern uint64_t kt_global_dict_epoch;

@@ -13,42 +13,106 @@
 #include "pycore_unicodeobject.h"
 #include "pycore_range.h"
 #include "pycore_list.h"
+#include <errno.h>
+#include <limits.h>
 #include <sys/mman.h>
 #include <string.h>
 #include <stdio.h>
 #include <wchar.h>
 
-/* Runtime JIT configuration (-X lucifer_jit=off|on|always, -X lucifer_stress=deopt:N) */
+/* Runtime JIT configuration (-X lucifer_jit=off|on|always, -X lucifer_stress=deopt[:N]) */
 uint16_t lu_jit_threshold = 512;
 int      lu_jit_stress_deopt = 0;
 static _Thread_local int64_t lu_tls_deopt_ctr = 0;
 
-void
+static const wchar_t *
+xoption_value(const wchar_t *option, const wchar_t *name)
+{
+    size_t len = wcslen(name);
+    if (wcsncmp(option, name, len) != 0) {
+        return NULL;
+    }
+    if (option[len] == L'=') {
+        return option + len + 1;
+    }
+    return option[len] == L'\0' ? option + len : NULL;
+}
+
+static int
+deopt_interval(const wchar_t *value)
+{
+    if (wcscmp(value, L"deopt") == 0) {
+        return 7;
+    }
+    if (wcsncmp(value, L"deopt:", 6) != 0) {
+        return 0;
+    }
+    wchar_t *end;
+    errno = 0;
+    long interval = wcstol(value + 6, &end, 10);
+    if (errno == ERANGE || *end || interval <= 0 || interval > INT_MAX) {
+        return 0;
+    }
+    return (int)interval;
+}
+
+static PyStatus
+invalid_xoption(const char *name, const wchar_t *value)
+{
+    PyObject *arg = PyUnicode_FromWideChar(value, -1);
+    if (arg == NULL) {
+        return PyStatus_NoMemory();
+    }
+    PyObject *message = PyUnicode_FromFormat("-X %s: invalid value %R\n", name, arg);
+    Py_DECREF(arg);
+    if (message == NULL) {
+        return PyStatus_NoMemory();
+    }
+    const char *text = PyUnicode_AsUTF8(message);
+    if (text == NULL) {
+        Py_DECREF(message);
+        return PyStatus_NoMemory();
+    }
+    fputs(text, stderr);
+    Py_DECREF(message);
+    return PyStatus_Exit(2);
+}
+
+PyStatus
 _lu_jit_init_config(const PyConfig *config)
 {
-    if (!config) return;
+    if (!config) return PyStatus_Ok();
+    uint16_t threshold = lu_jit_threshold;
+    int stress_deopt = lu_jit_stress_deopt;
     for (Py_ssize_t i = 0; i < config->xoptions.length; i++) {
         const wchar_t *opt = config->xoptions.items[i];
         if (!opt) continue;
-        if (wcscmp(opt, L"lucifer_jit=off") == 0) {
-            lu_jit_threshold = 0;
-        } else if (wcscmp(opt, L"lucifer_jit=on") == 0) {
-            lu_jit_threshold = 512;
-        } else if (wcscmp(opt, L"lucifer_jit=always") == 0) {
-            lu_jit_threshold = 2;
-        } else if (wcsncmp(opt, L"lucifer_stress=", 15) == 0) {
-            const wchar_t *p = opt + 15;
-            while (*p) {
-                if (wcsncmp(p, L"deopt:", 6) == 0) {
-                    lu_jit_stress_deopt = (int)wcstol(p + 6, NULL, 10);
-                } else if (wcscmp(p, L"deopt") == 0 || wcsncmp(p, L"deopt,", 6) == 0) {
-                    lu_jit_stress_deopt = 7;
-                }
-                while (*p && *p != L',') p++;
-                if (*p == L',') p++;
+
+        const wchar_t *value = xoption_value(opt, L"lucifer_jit");
+        if (value != NULL) {
+            if (wcscmp(value, L"off") == 0) {
+                threshold = 0;
+            } else if (wcscmp(value, L"on") == 0) {
+                threshold = 512;
+            } else if (wcscmp(value, L"always") == 0) {
+                threshold = 2;
+            } else {
+                return invalid_xoption("lucifer_jit", value);
+            }
+            continue;
+        }
+
+        value = xoption_value(opt, L"lucifer_stress");
+        if (value != NULL) {
+            stress_deopt = deopt_interval(value);
+            if (stress_deopt == 0) {
+                return invalid_xoption("lucifer_stress", value);
             }
         }
     }
+    lu_jit_threshold = threshold;
+    lu_jit_stress_deopt = stress_deopt;
+    return PyStatus_Ok();
 }
 
 /* ---- Executable Code Arena (16 MB RWX for kill-test, mutex-protected) ---- */

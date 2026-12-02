@@ -14,11 +14,11 @@ threads_ programs run one at a time after the others.
 Programs in RUNS run once per (flags, environment); an environment replaces
 -I -S and the inherited environment. A lane's flags go to the oracle too.
 SEEDED programs are also run unseeded, twice: the runs must differ after the
-first line, which must equal the oracle's. FLAG_ROWS are bin/lucifer command
-lines whose exit status and stderr are checked directly. SOURCE_ROWS are
-programs given as source (-c, a .py script, standard input, imports that write
-__pycache__): the oracle and bin/lucifer run each in the same directory, and the
-output, exit status and the .pyc files left behind must be identical.
+first line, which must equal the oracle's. FLAG_ROWS run bin/lucifer command
+lines with the lane's flags and check exit status and stderr directly.
+SOURCE_ROWS are programs given as source (-c, a .py script, standard input,
+imports that write __pycache__): the oracle and bin/lucifer run each in the same
+directory, and the output, exit status and .pyc files left behind must be identical.
 The SIGINT probe runs a -c program at both launch dispositions: default, and
 SIGINT ignored, as a background job starts. The oracle runs each program text
 twice: results that agree are kept in build/tests/kernel/oracle
@@ -88,6 +88,18 @@ STDIN = {"stdio_input": "line one\nl\u00efne two\r\nlast, no newline".encode()}
 FLAG_ROWS = [
     ("int digits", ["-X", "int_max_str_digits=100", "-I", "-S", "hello.pyc"], 1, "int_max_str_digits"),
     ("no file", ["-I", "-S", "missing.pyc"], 2, "missing.pyc"),
+    *((f"{name}={value!r}", ["-X", f"{name}={value}", "-I", "-S", "hello.pyc"],
+       2, f"-X {name}: invalid value {value!r}\n")
+      for name, values in [
+          ("lucifer_jit", ("alwys", "", "bad\nvalue")),
+          ("lucifer_stress", ("bogus", "", "deopt:0", "deopt:x", "deopt:7junk", "deopt,wrong",
+                              "deopt:999999999999999999999")),
+      ]
+      for value in values),
+    ("invalid jit before valid jit", ["-X", "lucifer_jit=alwys", "-X", "lucifer_jit=on", "-I", "-S", "hello.pyc"],
+     2, "-X lucifer_jit: invalid value 'alwys'\n"),
+    ("jit on with default deopt", ["-X", "lucifer_jit=on", "-X", "lucifer_stress=deopt", "-I", "-S", "hello.pyc"],
+     0, ""),
 ]
 # signal.getsignal(SIGINT) at both launch dispositions: a process started with
 # SIGINT ignored (a background job of a non-interactive shell) keeps it ignored.
@@ -357,7 +369,7 @@ def main():
         return 1 if failed else 0
     compile_program("hello")
     for label, flags, status, text in FLAG_ROWS:
-        child = subprocess.run([lucifer, *flags], capture_output=True, timeout=TIMEOUT, cwd=BUILD)
+        child = subprocess.run([lucifer, *LANES[args.lane], *flags], capture_output=True, timeout=TIMEOUT, cwd=BUILD)
         if child.returncode == status and text.encode() in child.stderr:
             print(f"PASS flags: {label}")
         else:

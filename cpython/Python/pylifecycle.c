@@ -1359,7 +1359,10 @@ init_interp_main(PyThreadState *tstate)
     const PyConfig *config = _PyInterpreterState_GetConfig(interp);
 
     if (is_main_interp) {
-        _lu_jit_init_config(config);
+        status = _lu_jit_init_config(config);
+        if (_PyStatus_EXCEPTION(status)) {
+            return status;
+        }
     }
 
     if (!config->_install_importlib) {
