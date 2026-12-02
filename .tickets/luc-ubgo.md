@@ -1,6 +1,6 @@
 ---
 id: luc-ubgo
-status: open
+status: in_progress
 deps: []
 links: []
 created: 2026-12-02T17:26:55Z
@@ -17,3 +17,9 @@ add_live in the optimizer's liveness pass stores up to 64 references per guard a
 
 A test with more than 64 values live across a guard matches stock under forced deopt. No fixed limit remains: the list grows, or the trace is not compiled when its bookkeeping cannot hold the state.
 
+
+## Notes
+
+**2026-12-02T17:46:34Z**
+
+2026-12-02: in work (coordinator's lane); another session should not start it.

@@ -1,6 +1,6 @@
 ---
 id: luc-v7ke
-status: open
+status: in_progress
 deps: []
 links: []
 created: 2026-12-02T14:28:04Z
@@ -17,3 +17,9 @@ The recorder's fast path for getattr(obj, name, default) substitutes the default
 
 A test in tests/kernel or tests/jit shows the ValueError propagating in every lane as on stock, for a property and for __getattr__, on the recorded iteration and on compiled ones.
 
+
+## Notes
+
+**2026-12-02T17:46:34Z**
+
+2026-12-02: in work (coordinator's lane); another session should not start it.

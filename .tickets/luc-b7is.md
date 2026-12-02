@@ -1,6 +1,6 @@
 ---
 id: luc-b7is
-status: open
+status: in_progress
 deps: []
 links: []
 created: 2026-12-01T06:37:35Z
@@ -23,3 +23,7 @@ The reader/writer race above is a test in tests/ that fails before the fix and p
 **2026-12-01T10:15:44Z**
 
 2026-12-01: tests/kernel/threads_iter_exhaust (default mode, every run) and tests/diff/corpus/threads_patch_mid_loop (always mode, some runs) also die with signal 11; they are listed on luc-8tit and may be this bug.
+
+**2026-12-02T17:46:34Z**
+
+2026-12-02: in work (coordinator's lane); another session should not start it.
