@@ -554,13 +554,13 @@ def changed_paths(base):
 
 
 def slice_modes(paths):
-    """Tests and docs alone: no slice. jit/ alone: the slice compiled, at first call and with failing
+    """Tests and docs alone: no slice. cpython/jit/ alone: the slice compiled, at first call and with failing
     guards. Anything else (cpython/, tools/, results/), or no change at all: the slice in those modes
     and with the tier off too."""
     light = lambda p: p.startswith(("tests/", "docs/", ".tickets/")) or p.endswith(".md")
     if paths and all(map(light, paths)):
         return []
-    if paths and all(light(p) or p.startswith("jit/") for p in paths):
+    if paths and all(light(p) or p.startswith("cpython/jit/") for p in paths):
         return ["jit", "deopt"]
     return ["off", "jit", "deopt"]
 

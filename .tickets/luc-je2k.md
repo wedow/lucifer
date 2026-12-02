@@ -23,3 +23,7 @@ The freeze test passes on bin/lucifer with the JIT off, or the source directory 
 **2026-12-02T14:20:49Z**
 
 2026-12-02: in work on branch luc-je2k (coordinator's lane); another session should not start it.
+
+**2026-12-02T14:46:14Z**
+
+The build looked for the JIT sources next to cpython/, but a copy of the interpreter source tree did not include that neighboring directory. Moving the JIT sources inside cpython/jit/ lets the copied tree build without changing how tools find or copy it.

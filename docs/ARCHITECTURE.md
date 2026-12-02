@@ -1,6 +1,6 @@
 # Lucifer Architecture
 
-Lucifer is a free-threaded Python built directly on upstream **CPython 3.15.2t** (`cpython/`, GIL disabled) with an in-process x86-64 **trace-tree JIT** (`jit/`).
+Lucifer is a free-threaded Python built directly on upstream **CPython 3.15.2t** (`cpython/`, GIL disabled) with an in-process x86-64 **trace-tree JIT** (`cpython/jit/`).
 
 ## Why CPython 3.15.2t + Trace-Tree JIT
 
@@ -25,9 +25,11 @@ Eight upstream files carry hand-written Lucifer hooks (~135 lines total); six ge
 - `Objects/codeobject.c` (`_kt_jit_code_dealloc` with a 256-bit lock-free Bloom filter for zero-cost cold shutdown).
 - `Python/pylifecycle.c` (`_lu_jit_init_config` reading `-X lucifer_jit=...` and `-X lucifer_stress=...`).
 - `Python/ceval.c` (`#include "lu_jit.h"`).
-- `Makefile.pre.in` (compiles `jit/lu_*.c` into `Python/lu_*.o` with explicit `lu_jit.h` dependencies).
+- `Makefile.pre.in` (compiles `cpython/jit/lu_*.c` into `Python/lu_*.o` with explicit `lu_jit.h` dependencies).
 
-### 2. Trace-Tree JIT Pipeline (`jit/`)
-- **Recorder (`jit/lu_record.c`):** Single-steps CPython 3.15 Tier-1 bytecodes along the executed hot path across Python calls, descriptors, generators (`<genexpr>`), and iterators (`range`, `list`, `reversed`, `itertools.chain`), recording linear SSA IR and guard snapshots. Aborts cleanly restore the live Tier-1 frame stack.
-- **Optimizer (`jit/lu_opt.c`):** Forward GVN/CSE, heap load/store forwarding, box/unbox cancellation, redundant guard elimination, constant folding, backward DCE, guard-fact propagation into child bridges, and linear-scan register allocation with parent-register coalescing for bridges.
-- **x86-64 Backend & Runtime (`jit/lu_emit_x64.c`):** Direct machine-code emission into a split hot/cold executable arena (keeping cold slow paths and deopt stubs out of L1 I-cache), direct guard-to-bridge `jcc` patching with parallel register moves, unified epoch invalidation (`PyDict_Watch` + `PyType_Watch` + `PyFunction_AddWatcher`), inline tagged-int object fields, inline small-int list stores, inline per-thread deferred-decref push/drain, and exact mid-trace Tier-1 frame reconstruction on guard failure.
+`cpython/` is the interpreter source directory reported by `sysconfig`. The JIT sources are part of that tree so a copy builds without the rest of the repository.
+
+### 2. Trace-Tree JIT Pipeline (`cpython/jit/`)
+- **Recorder (`cpython/jit/lu_record.c`):** Single-steps CPython 3.15 Tier-1 bytecodes along the executed hot path across Python calls, descriptors, generators (`<genexpr>`), and iterators (`range`, `list`, `reversed`, `itertools.chain`), recording linear SSA IR and guard snapshots. Aborts cleanly restore the live Tier-1 frame stack.
+- **Optimizer (`cpython/jit/lu_opt.c`):** Forward GVN/CSE, heap load/store forwarding, box/unbox cancellation, redundant guard elimination, constant folding, backward DCE, guard-fact propagation into child bridges, and linear-scan register allocation with parent-register coalescing for bridges.
+- **x86-64 Backend & Runtime (`cpython/jit/lu_emit_x64.c`):** Direct machine-code emission into a split hot/cold executable arena (keeping cold slow paths and deopt stubs out of L1 I-cache), direct guard-to-bridge `jcc` patching with parallel register moves, unified epoch invalidation (`PyDict_Watch` + `PyType_Watch` + `PyFunction_AddWatcher`), inline tagged-int object fields, inline small-int list stores, inline per-thread deferred-decref push/drain, and exact mid-trace Tier-1 frame reconstruction on guard failure.

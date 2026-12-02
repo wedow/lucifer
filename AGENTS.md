@@ -7,7 +7,7 @@
 ## Architecture Boundaries
 
 - `cpython/` is upstream CPython 3.15.2t with a minimal hook surface (~135 hand-edited lines across `bytecodes.c`, `dictobject.c`, `codeobject.c`, `pylifecycle.c`, `ceval.c`, `Makefile.pre.in`, `_testinternalcapi/interpreter.c`, `Tools/cases_generator/analyzer.py`, plus the six files `make regen-cases` generates from `bytecodes.c`). Interpreter hooks go in `bytecodes.c`, never in a generated file. Keep CPython diffs tiny and surgical so upstream upgrades stay cheap.
-- `jit/` holds Lucifer's in-process free-threaded trace-tree JIT (`lu_jit.h`, `lu_record.c`, `lu_opt.c`, `lu_emit_x64.c`). Put all recording, SSA optimization, register allocation, codegen, watcher logic, and deoptimization here.
+- `cpython/jit/` holds Lucifer's in-process free-threaded trace-tree JIT (`lu_jit.h`, `lu_record.c`, `lu_opt.c`, `lu_emit_x64.c`). Keep it inside `cpython/` so a copy of the interpreter source tree can build on its own. Put all recording, SSA optimization, register allocation, codegen, watcher logic, and deoptimization here.
 
 ## Workflow
 
@@ -22,6 +22,6 @@
 ## Gates
 
 - **Quick JIT gate:** `make check-jit-unit` runs `tests/jit/test_jit.py` in `off`, `on`, `always`, and `deopt:7` modes.
-- **Per-change conformance gate:** `tools/floor quick` builds `bin/lucifer` and runs kernel, difftest, jitcheck, and the `results/floor/quick.tsv` slice. Diffs touching only `jit/` run `jit` and `deopt` modes; diffs touching `cpython/` or `tools/` also run `off`.
+- **Per-change conformance gate:** `tools/floor quick` builds `bin/lucifer` and runs kernel, difftest, jitcheck, and the `results/floor/quick.tsv` slice. Diffs touching only `cpython/jit/` run `jit` and `deopt` modes. Changes elsewhere in `cpython/` or in `tools/` also run `off`.
 - **Full conformance floor:** `tools/floor run --mode jit --out DIR`, the same for `deopt`, and `tools/floor compare results/floor/off DIR`.
 - **Re-recording the off baseline:** `tools/floor run --mode off --out results/floor/off` on master after a deliberate conformance gain; never to absorb a regression.

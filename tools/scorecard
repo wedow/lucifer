@@ -393,7 +393,7 @@ def perf_child(stack, args, scratch, pid):
 def compiled_ranges(pid, runtime):
     if runtime != 'lucifer':
         return []
-    # jit/lu_emit_x64.c emits into one private anonymous read-write-execute arena.
+    # cpython/jit/lu_emit_x64.c emits into one private anonymous read-write-execute arena.
     ranges = []
     for line in Path(f'/proc/{pid}/maps').read_text().splitlines():
         fields = line.split()

@@ -5,13 +5,13 @@ A fast, free-threaded drop-in Python built directly on upstream CPython 3.15.2t 
 ## Design Goals
 
 - **100% drop-in CPython 3.15t compatibility**: full C-API, unmodified `cp315t` wheels (NumPy, Django, Flask, Pydantic, etc.), full standard library, GIL disabled by default.
-- **PyPy-class pure-Python & web-app speed**: in-process trace-tree JIT (`jit/`) compiling linear hot paths across calls, descriptors, and generators, with side-exit bridges, mid-trace deoptimization back to CPython Tier 1, unified dict/type/function epoch watchers, unboxed inline object fields, and IR-transparent lowering for hot core operations.
+- **PyPy-class pure-Python & web-app speed**: in-process trace-tree JIT (`cpython/jit/`) compiling linear hot paths across calls, descriptors, and generators, with side-exit bridges, mid-trace deoptimization back to CPython Tier 1, unified dict/type/function epoch watchers, unboxed inline object fields, and IR-transparent lowering for hot core operations.
 - **Zero cold-startup tax**: native CPython startup and stdlib when cold; JIT activates only on hot loops.
 - **Measured honestly**: paired interleaved benchmarks against stock CPython 3.15.2t and PyPy across compute, web, CLI/startup, and native workloads, with binary-level differential verification.
 
 ## Layout
 
-- `jit/` — Lucifer's in-process free-threaded trace-tree JIT (`lu_jit.h`, `lu_record.c`, `lu_opt.c`, `lu_emit_x64.c`).
+- `cpython/jit/` — Lucifer's in-process free-threaded trace-tree JIT (`lu_jit.h`, `lu_record.c`, `lu_opt.c`, `lu_emit_x64.c`). It lives inside `cpython/` so the interpreter source tree can be copied and built on its own.
 - `cpython/` — Upstream CPython 3.15.2 with minimal JIT hooks (~135 hand-edited lines across `bytecodes.c`, `dictobject.c`, `codeobject.c`, `pylifecycle.c`, `ceval.c`, `Makefile.pre.in`, `_testinternalcapi/interpreter.c`, `Tools/cases_generator/analyzer.py`, plus the six generated files that follow from `bytecodes.c`).
 - `tests/` — JIT correctness/deopt tests (`tests/jit/`), binary-level kernel & differential suites (`tests/kernel/`, `tests/diff/`), and harness tests (`tests/harness/`).
 - `tools/` — Conformance floor (`tools/floor`), daily scorecard (`tools/scorecard`), differential/fuzz/corpus harnesses.
