@@ -31,3 +31,7 @@ ft-packages is collected, recorded on the oracle and in results/floor/off. The P
 **2026-12-02T16:29:42Z**
 
 2026-12-02: item 2 done: the PyPI harness runs lucifer from its own venv and the off floor matches the stock record on all 139610 cases. Item 1: the harness change landed (a unit per lane, package and case shard; packaging runs as 20 units, the worst 455 s on stock); the stock record of the whole corpus is being recorded, the off floor follows. Left: jit-mode runs of the package corpora (item 4) and the quick slice (item 5). Known gap, same as the kernel lane: children started with sys.executable do not get the mode's -X flags, so in an off run they use the default JIT.
+
+**2026-12-02T23:00:33Z**
+
+2026-12-02: parked. The stock record of the free-threading package corpus stopped after 25 of its units; the partial record is not committed. The off floor and the jit-mode runs were not started.

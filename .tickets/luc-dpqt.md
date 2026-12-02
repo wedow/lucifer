@@ -50,3 +50,17 @@ Both kill-tests executed with paired 95% confidence intervals and instruction/cy
   - Proceed with rebasing onto upstream CPython 3.15.2t + in-process free-threaded trace-tree JIT + IR-transparent core ops + unified dict/type/function epoch watchers + unboxed inline fields (`luc-tnmx`), pending owner approval before tearing down the clean-room runtime.
   - Drop QSBR deferred-RC / immutable promotion completely; address multicore web scaling via trace-tree JIT speedup (reducing per-request CPU and lock-hold time), trace allocation sinking, and GC pause/threshold optimization.
 
+
+## Notes
+
+**2026-12-02T23:00:33Z**
+
+2026-12-02, first speed measurement of this runtime, master c3665916, the 14 AWFY programs, one fresh process per program, each runtime alone on the test host. Stock is 3.15.2t built with the same configure flags as bin/lucifer; PyPy is 3.11 v7.3.23; Go times are the 2026-11-28 scorecard's from the same host.
+
+Geometric mean of time: lucifer 0.82 of stock; lucifer with the JIT off 1.10 of stock; PyPy 0.079 of stock. Lucifer is 10.3 times PyPy and 29.9 times Go. The retired runtime on 2026-11-28 was 3.21 times PyPy and 9.92 times Go, so this one is about three times further away.
+
+Median ms per iteration (stock / lucifer / JIT off / PyPy): Bounce 1433 / 757 / 1698 / 40; CD 2825 / 3335 / 3161 / 257; DeltaBlue 685 / 780 / 768 / 77; Havlak 4372 / 4828 / 4857 / 543; Json 1031 / 1227 / 1144 / 112; List 1170 / 1254 / 1414 / 306; Mandelbrot 1369 / 1446 / 1392 / 52; NBody 2150 / 2178 / 2112 / 76; Permute 2173 / 2665 / 2337 / 179; Queens 1097 / 1228 / 1193 / 95; Richards 4714 / 227 / 5264 / 185; Sieve 2240 / 1615 / 2486 / 127; Storage 2425 / 2549 / 2500 / 286; Towers 1506 / 1752 / 1818 / 237.
+
+Reading: 11 of the 14 programs are slower than stock. Only Bounce, Sieve and Richards are faster, and Richards (21 times faster than stock, 1.2 times PyPy) is one of the two programs the recorder's shortcuts were shaped to (luc-0ikm). Without Richards the mean is 1.02 of stock and 12.2 times PyPy. On CD, Json, Mandelbrot, NBody, Permute and Queens the JIT makes the program slower than the same binary with the JIT off. With the JIT off the hooks alone cost 10 percent against stock. Float loops are not compiled at all (luc-1duu), which is Mandelbrot and NBody.
+
+The project is parked by the owner on this result until after the next usage reset; whether to resume is to be decided from these numbers.

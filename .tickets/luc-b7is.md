@@ -1,6 +1,6 @@
 ---
 id: luc-b7is
-status: in_progress
+status: open
 deps: []
 links: []
 created: 2026-12-01T06:37:35Z
@@ -45,3 +45,7 @@ Stage 3, calls (child ticket). Before every runtime call that can run Python cod
 Stage 4, containers (child ticket). List reads follow the interpreter's lock-free protocol: the list is owned by this thread or marked shared, else leave the trace; size, then array pointer, then a capacity check against the array's own header, then the item. A dict slot is read from the same keys object whose version was checked. Helper loads (enumerate over a list) use the runtime's reference-returning getters.
 
 Cost to expect and to measure at each stage with instruction counts and single-thread timing on a core lease (Richards, a field-store loop, a list loop): loads gain two compares; stores gain two locked instructions, which is the price the stock free-threaded interpreter already pays per store and is the part to watch.
+
+**2026-12-02T23:00:33Z**
+
+2026-12-02: parked. Stage 1 (compiled stores take the owner's lock) is one commit on an unpushed branch luc-b7is; stage 2 (loads) is a work-in-progress commit on top of it whose new tests passed 20 of 20 in the plain and jit lanes; the other lanes, the neighbours and the cost table were not run. Neither is reviewed.

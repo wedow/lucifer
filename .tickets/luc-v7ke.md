@@ -1,6 +1,6 @@
 ---
 id: luc-v7ke
-status: in_progress
+status: open
 deps: []
 links: []
 created: 2026-12-02T14:28:04Z
@@ -27,3 +27,7 @@ A test in tests/kernel or tests/jit shows the ValueError propagating in every la
 **2026-12-02T18:00:23Z**
 
 2026-12-02: reproduced on master in the default, forced and forced-deopt modes, narrower than first written: the fast path only covers getattr on a Python function object. Properties and __getattr__ on ordinary objects match stock. A function's lazily evaluated annotations do not: getattr(f, '__annotations__', default) where evaluating the annotations raises ValueError returns the default and skips the evaluation's side effects, where stock propagates the ValueError. No fix yet.
+
+**2026-12-02T23:00:33Z**
+
+2026-12-02: parked; reproduced, no fix started.

@@ -17,3 +17,9 @@ Close the remaining 11.6% Richards gap (218.8 ms vs PyPy 195.9 ms) and accelerat
 
 Paired pinned-core runs with 95% CIs show awfy.Richards <= 0.95x PyPy and pure-Python AWFY compute geomean <= 1.0x PyPy with exact differential output parity.
 
+
+## Notes
+
+**2026-12-02T23:00:33Z**
+
+2026-12-02: measured, see luc-dpqt: 10.3 times PyPy on the 14 AWFY programs (12.2 without Richards), against a target of 0.9.

@@ -1,6 +1,6 @@
 ---
 id: luc-0x1o
-status: in_progress
+status: open
 deps: []
 links: [luc-bwto]
 created: 2026-12-01T12:23:29Z
@@ -27,3 +27,7 @@ The cause is identified. kernel_stack_depth and the 47 json_diff cases match the
 **2026-12-02T13:21:20Z**
 
 2026-12-02: in work on branch luc-0x1o (coordinator's lane); another session should not start it.
+
+**2026-12-02T23:00:33Z**
+
+2026-12-02: parked. One unreviewed commit on an unpushed branch luc-0x1o moves the JIT's per-thread state off static TLS; it predates the exit-value buffer that luc-ubgo added and has to take that in too.
