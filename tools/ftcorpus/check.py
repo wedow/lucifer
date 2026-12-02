@@ -125,6 +125,28 @@ with open(os.environ['FT_OBSERVATIONS'],'w') as stream:
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('collection ERROR pkg serial', result.stdout)
 
+    def test_case_shard_keeps_a_class_and_a_function_together(self):
+        # A test may rely on the one before it in its class (a teardown that clears a cache).
+        ids = ['tests/test_x.py::C::test_a', 'tests/test_x.py::C::test_b', 'tests/test_x.py::test_c[1]', 'tests/test_x.py::test_c[2]']
+        (self.results / 'inventory.json').write_text(json.dumps({'units': {'serial/pkg': ids}}))
+        (self.results / 'expected.tsv').write_text('id\tstatus\tseconds\n' + ''.join('serial/pkg/' + k + '\tNOTRUN\t0\n' for k in ids))
+        work, lock, _ = self.package_workspace()
+        fake = self.root / 'fake'
+        fake.write_text("""#!/usr/bin/env python3
+import json,os,sys
+if '-c' in sys.argv:
+ print(json.dumps(dict(version=[3,15,2],implementation='cpython',free_threaded=True,gil_enabled=False)))
+ sys.exit(0)
+with open(os.environ['FT_OBSERVATIONS'],'w') as stream:
+ for row in [dict(stage='completion',free_threaded=True,gil_enabled=False)] + [
+         dict(id=i,status='PASS',seconds=.1) for i in json.load(open(os.environ['FT_SELECTION']))] + [dict(exitstatus=0)]:
+  stream.write(json.dumps(row)+'\\n')
+""")
+        fake.chmod(0o755)
+        for shard, expected in [('0/2', ['PASS', 'PASS', 'NOTRUN', 'NOTRUN']), ('1/2', ['PASS', 'PASS', 'PASS', 'PASS'])]:
+            result = self.driver('ft-packages', str(fake), '--lock', str(lock), '--work', str(work), '--case-shard', shard, '--resume')
+            self.assertEqual([r['status'] for r in self.manifest()], expected, result.stderr)
+
     def test_package_outcomes_and_watchdogs(self):
         self.fixture('ft-packages')
         work, lock, site = self.package_workspace()

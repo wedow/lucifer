@@ -23,6 +23,7 @@ from contextlib import nullcontext
 from artifacts import verify
 from prepare import stage_tests
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lib'))
+from caseshard import case_shard
 from exitcode import exit_code
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -366,7 +367,7 @@ def run(args, env, raw):
                 index, total = map(int, args.case_shard.split('/'))
                 if not 0 <= index < total:
                     raise ValueError('case shard must be zero-based INDEX/TOTAL')
-                cases = set(sorted(cases)[index::total])
+                cases = case_shard(cases, index, total)
                 if not cases:
                     continue
             outcomes = {}
@@ -462,7 +463,7 @@ def main():
     parser.add_argument('--select', nargs='+', help='unit substrings (package or module names)')
     parser.add_argument('--selectors', nargs='+', help='pytest node/file selectors for a diagnostic rerun')
     parser.add_argument('--shard', help='zero-based INDEX/TOTAL over selected units')
-    parser.add_argument('--case-shard', help='package cases: zero-based INDEX/TOTAL, stable sorted ID stripes')
+    parser.add_argument('--case-shard', help='package cases: zero-based INDEX/TOTAL, stripes of whole test classes and functions')
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
