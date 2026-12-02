@@ -1,6 +1,6 @@
 ---
 id: luc-4sau
-status: open
+status: in_progress
 deps: []
 links: []
 created: 2026-12-02T14:19:43Z
@@ -27,3 +27,9 @@ The first comprehension makes i a cell of f. Without it (i an ordinary local) th
 
 The program above matches stock in every mode on 20 runs and is a case in tests/jit or tests/kernel. make check-jit reports 193 PASS in always mode.
 
+
+## Notes
+
+**2026-12-02T14:20:49Z**
+
+2026-12-02: in work on branch luc-4sau (coordinator's lane); another session should not start it.

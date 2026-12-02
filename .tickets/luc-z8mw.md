@@ -1,6 +1,6 @@
 ---
 id: luc-z8mw
-status: open
+status: in_progress
 deps: []
 links: []
 created: 2026-12-01T10:15:44Z
@@ -17,3 +17,9 @@ An unknown value such as -X lucifer_jit=alwys or -X lucifer_stress=bogus is sile
 
 An invalid value for either option exits 2 with a message naming the option, and tools/kernelcheck FLAG_ROWS checks it again.
 
+
+## Notes
+
+**2026-12-02T14:20:49Z**
+
+2026-12-02: in work on branch luc-z8mw (coordinator's lane); another session should not start it.

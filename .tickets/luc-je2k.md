@@ -1,6 +1,6 @@
 ---
 id: luc-je2k
-status: open
+status: in_progress
 deps: []
 links: []
 created: 2026-12-02T03:52:20Z
@@ -17,3 +17,9 @@ test.test_tools.test_freeze.TestFreeze.test_freeze_simple_script copies the inte
 
 The freeze test passes on bin/lucifer with the JIT off, or the source directory the runtime reports is one that builds when copied. No skip or exclusion of the test.
 
+
+## Notes
+
+**2026-12-02T14:20:49Z**
+
+2026-12-02: in work on branch luc-je2k (coordinator's lane); another session should not start it.
