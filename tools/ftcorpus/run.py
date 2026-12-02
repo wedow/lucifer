@@ -186,17 +186,19 @@ def package_inventory(args, env, raw):
                 units[lane + '/' + package] = config['selectors']
                 print('not collected', lane, package, flush=True)
                 continue
-            if time.monotonic() + args.timeout + 5 > deadline:
+            # The package's own deadline: collecting a large parallel lane can outlast the default.
+            timeout = package_timeout(args, package)
+            if time.monotonic() + timeout + 5 > deadline:
                 raise ValueError('collection budget reached; no inventory published')
             events = raw / (package + '-' + lane + '.jsonl')
             events.unlink(missing_ok=True)
             command, local, cwd = package_command(args, package, lane, events, collect=True)
-            code, hung, _ = lib.execute(command, local, cwd, args.timeout, raw / (package + '-' + lane + '.log'))
+            code, hung, _ = lib.execute(command, local, cwd, timeout, raw / (package + '-' + lane + '.log'))
             records = lib.json_lines(events)
             cases = sorted({r['collected'] for r in records if 'collected' in r})
             if code != 0 or hung or not cases or not gil_valid(records):
                 failures.append(package + '/' + lane)
-                print('collection ERROR', package, lane, flush=True)
+                print('collection ERROR', package, lane, 'timed out' if hung else f'exit {code}', flush=True)
                 continue
             unit = lane + '/' + package
             units[unit] = cases

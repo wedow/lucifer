@@ -101,6 +101,30 @@ class DriverChecks(unittest.TestCase):
                          {'parallel/pkg/tests': 'NOTRUN', 'serial/pkg/tests': 'NOTRUN'})
         self.assertIn('no cp315t wheel', result.stdout)
 
+    def test_package_collection_has_the_package_deadline(self):
+        work, lock, _ = self.package_workspace()
+        fake = self.root / 'fake'
+        fake.write_text("""#!/usr/bin/env python3
+import json,os,sys,time
+if '-c' in sys.argv:
+ print(json.dumps(dict(version=[3,15,2],implementation='cpython',free_threaded=True,gil_enabled=False)))
+ sys.exit(0)
+time.sleep(3)
+with open(os.environ['FT_OBSERVATIONS'],'w') as stream:
+ for row in [dict(stage='collection',free_threaded=True,gil_enabled=False), dict(collected='tests/test_x.py::test_a')]:
+  stream.write(json.dumps(row)+'\\n')
+""")
+        fake.chmod(0o755)
+        collect = lambda: subprocess.run([sys.executable, str(HERE / 'run.py'), 'ft-packages', 'collect', '--python', str(fake),
+                                          '--results', str(self.results), '--lock', str(lock), '--work', str(work)],
+                                         capture_output=True, text=True, timeout=30)
+        result = collect()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lock.write_text(lock.read_text().replace('"threads": 4', '"threads": 4, "unit_timeout": 1'))
+        result = collect()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('collection ERROR pkg serial', result.stdout)
+
     def test_package_outcomes_and_watchdogs(self):
         self.fixture('ft-packages')
         work, lock, site = self.package_workspace()
