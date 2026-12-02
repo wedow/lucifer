@@ -1,6 +1,6 @@
 ---
 id: luc-je2k
-status: in_progress
+status: closed
 deps: []
 links: []
 created: 2026-12-02T03:52:20Z
@@ -27,3 +27,7 @@ The freeze test passes on bin/lucifer with the JIT off, or the source directory 
 **2026-12-02T14:46:14Z**
 
 The build looked for the JIT sources next to cpython/, but a copy of the interpreter source tree did not include that neighboring directory. Moving the JIT sources inside cpython/jit/ lets the copied tree build without changing how tools find or copy it.
+
+**2026-12-02T16:46:05Z**
+
+2026-12-02: gated after rebase: test_freeze_simple_script passes on lucifer with the JIT off (9 min 53 s), source_tree_build and five neighbours pass in all four lanes, check-jit-unit and check-harness pass. A future re-vendoring of upstream must keep cpython/jit/.
