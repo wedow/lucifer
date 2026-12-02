@@ -27,3 +27,7 @@ results/floor/off recorded on CPython 3.15.2t; tools/floor quick passes; Lib/tes
 **2026-12-01T15:48:50Z**
 
 2026-12-01: results/floor/off is recorded on master (6ab0d91c) for kernel, difftest, jitcheck, fuzz and Lib/test. First tools/floor quick on master: FAIL, 47,499 floor passes lost. off: kernel 958/965, Lib/test slice 0 lost, fuzz slice 31000/31000. on: kernel 950/965. jit: kernel 945/965, difftest 159/193, Lib/test slice 1998 lost, fuzz slice 8 FAIL. deopt: kernel 908/965, difftest, Lib/test and fuzz slices not passing at all (luc-pyda).
+
+**2026-12-02T03:52:20Z**
+
+2026-12-02: the stock Lib/test record is complete on the build-tree oracle: 52078 PASS, 6350 SKIP, 13 XFAIL, no NOTRUN (test_peg_generator 98 and test_tools 77 now run and pass). Lucifer's test_freeze error has a cause and its own ticket: luc-je2k.

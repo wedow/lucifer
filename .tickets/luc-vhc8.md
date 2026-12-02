@@ -23,3 +23,7 @@ ft-packages is collected, recorded on the oracle and in results/floor/off. The P
 **2026-12-01T22:41:33Z**
 
 2026-12-01: the ft-cpython off baseline is re-recorded against the build-tree oracle (12094 PASS, 771 SKIP, 8 XFAIL, no timeout). First jit-mode run of the package corpora: ft-cpython as noted on luc-8tit; numpy and PyPI ran no test at all because of luc-pg9b. Item 3 of this ticket is done; item 4 is blocked on luc-pg9b.
+
+**2026-12-02T03:52:20Z**
+
+2026-12-02: item 2 (PyPI harness environments) is in work on branch luc-vhc8-pypi. Item 1: the last ft-packages collection failed on packaging/parallel; that lane runs longer than one test unit may, so the unit has to be split (the runner has --case-shard) before the corpus can be collected and recorded.
