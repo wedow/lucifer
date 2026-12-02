@@ -125,9 +125,10 @@ with open(os.environ['FT_OBSERVATIONS'],'w') as stream:
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('collection ERROR pkg serial', result.stdout)
 
-    def test_case_shard_keeps_a_class_and_a_function_together(self):
-        # A test may rely on the one before it in its class (a teardown that clears a cache).
-        ids = ['tests/test_x.py::C::test_a', 'tests/test_x.py::C::test_b', 'tests/test_x.py::test_c[1]', 'tests/test_x.py::test_c[2]']
+    def test_case_shard_keeps_a_class_together_and_cuts_an_oversized_function(self):
+        # A test may rely on the one before it in its class (a teardown that clears a cache); a
+        # group over a shard's share of the cases is cut so no shard is mostly one group.
+        ids = ['tests/test_x.py::C::test_a', 'tests/test_x.py::C::test_b'] + [f'tests/test_x.py::test_c[{i}]' for i in range(1, 5)]
         (self.results / 'inventory.json').write_text(json.dumps({'units': {'serial/pkg': ids}}))
         (self.results / 'expected.tsv').write_text('id\tstatus\tseconds\n' + ''.join('serial/pkg/' + k + '\tNOTRUN\t0\n' for k in ids))
         work, lock, _ = self.package_workspace()
@@ -143,7 +144,7 @@ with open(os.environ['FT_OBSERVATIONS'],'w') as stream:
   stream.write(json.dumps(row)+'\\n')
 """)
         fake.chmod(0o755)
-        for shard, expected in [('0/2', ['PASS', 'PASS', 'NOTRUN', 'NOTRUN']), ('1/2', ['PASS', 'PASS', 'PASS', 'PASS'])]:
+        for shard, expected in [('0/2', ['PASS', 'PASS', 'NOTRUN', 'NOTRUN', 'NOTRUN', 'PASS']), ('1/2', ['PASS'] * 6)]:
             result = self.driver('ft-packages', str(fake), '--lock', str(lock), '--work', str(work), '--case-shard', shard, '--resume')
             self.assertEqual([r['status'] for r in self.manifest()], expected, result.stderr)
 
