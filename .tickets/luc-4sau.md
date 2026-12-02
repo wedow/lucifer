@@ -33,3 +33,7 @@ The program above matches stock in every mode on 20 runs and is a case in tests/
 **2026-12-02T14:20:49Z**
 
 2026-12-02: in work on branch luc-4sau (coordinator's lane); another session should not start it.
+
+**2026-12-02T14:41:54Z**
+
+2026-12-02, cause found (the title's guess about the cell is wrong): the cell only makes each lambda short-lived. The call site [g() for g in gs] is recorded with a guard that the callee is the same object as the first lambda, by address, plus its function version, and that lambda's defaults (and closure, keyword defaults, globals) are compiled in as constants. The trace does not keep the lambda alive. On a later call of f the lambda is freed, a new lambda with another default is allocated at the same address, passes the guard (functions made from one code object share a version), and returns the old default. With a version of 0 the address alone decides, so even a function with different code would pass. What should exist: a callee that is not a constant of the trace is guarded by its type, code object (kept alive by the trace) and globals, and its defaults, keyword defaults and closure are loaded from the function object at run time, as the closure-only path already does; nothing read from the object is compiled in unless the trace holds a reference to it. That also lets one trace serve every function made from the same code. A narrower patch (stop folding defaults for such callees) was tried and is not enough: closure and code have the same hole.
